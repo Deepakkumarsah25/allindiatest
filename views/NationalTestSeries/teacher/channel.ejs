@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Your Channel - RIDTECH</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ----- GLOBAL RESET ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            background-color: #f9f9f9;
+            color: #0f172a;
+            transition: background 0.2s;
+        }
+
+        body.dark-mode {
+            background-color: #0f0f0f;
+            color: #f1f5f9;
+        }
+
+        /* ===== TESTS CONTAINER ===== */
+        .tests-container {
+            flex: 1;
+            width: 100%;
+            min-width: 0;
+            max-width: none;
+            margin: 0;
+            padding: 16px 24px 48px 24px;
+        }
+
+        /* ===== HEADER & FILTER BAR ===== */
+        .tests-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        body.dark-mode .tests-header {
+            border-bottom-color: #27272a;
+        }
+
+        .tests-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tests-header h2 {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.02em;
+        }
+
+        body.dark-mode .tests-header h2 {
+            color: #f8fafc;
+        }
+
+        .channel-filters {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .filter-pill {
+            padding: 7px 15px;
+            border-radius: 999px;
+            border: 1px solid #e2e8f0;
+            background: #ffffff;
+            color: #475569;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.16s ease;
+        }
+
+        .filter-pill:hover {
+            border-color: #cbd5e1;
+            color: #0f172a;
+        }
+
+        .filter-pill.active {
+            background: #0f172a;
+            border-color: #0f172a;
+            color: #ffffff;
+        }
+
+        body.dark-mode .filter-pill {
+            background: #1e1e26;
+            border-color: #2e2e3a;
+            color: #cbd5e1;
+        }
+
+        body.dark-mode .filter-pill.active {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+
+        /* ===== GRID (Matches Home /National-Test-Series) ===== */
+        .tests-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            width: 100%;
+        }
+
+        @media (min-width: 769px) and (max-width: 1080px) {
+            .tests-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 22px 18px;
+            }
+        }
+
+        @media (min-width: 1081px) {
+            .tests-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 22px 18px;
+            }
+        }
+
+        /* ===== CARD (Matches Home /National-Test-Series) ===== */
+        .test-item {
+            background: transparent;
+            border-radius: 12px;
+            border: none;
+            box-shadow: none;
+            overflow: visible;
+            cursor: pointer;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .test-item::before {
+            content: "";
+            position: absolute;
+            inset: -10px;
+            border-radius: 16px;
+            background-color: transparent;
+            z-index: -1;
+            pointer-events: none;
+            transition: background-color 0.16s ease;
+        }
+
+        .test-item:hover::before {
+            background-color: #dcdcdc;
+        }
+
+        .test-item:hover {
+            z-index: 5;
+        }
+
+        .test-item:has(.action-menu.show),
+        .test-item.menu-open {
+            z-index: 200 !important;
+        }
+
+        .test-item:has(.action-menu.show)::before,
+        .test-item.menu-open::before {
+            background-color: #dcdcdc;
+        }
+
+        /* ===== THUMBNAIL AREA (Locked 16:9 regardless of uploaded image height) ===== */
+        .test-thumb {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            border-radius: 12px;
+            flex-shrink: 0;
+        }
+
+        .test-thumb-media {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            border-radius: 12px;
+            background: #e5e5e5;
+        }
+
+        .test-thumb-media img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+            transition: transform 0.2s ease;
+        }
+
+        .test-item:hover .test-thumb-media img {
+            transform: none;
+        }
+
+        .thumb-placeholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 18px;
+            color: #ffffff;
+            font-size: clamp(18px, 2vw, 22px);
+            font-weight: 700;
+            line-height: 1.35;
+            text-transform: capitalize;
+            word-break: break-word;
+        }
+
+        /* LIVE & DRAFT BADGES */
+        .live-badge,
+        .draft-badge {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            letter-spacing: 0.4px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            z-index: 5;
+        }
+
+        .live-badge {
+            background: #ef4444;
+            color: #ffffff;
+            box-shadow: 0 2px 10px rgba(239, 68, 68, 0.35);
+        }
+
+        .live-badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            background: #ffffff;
+            border-radius: 50%;
+            flex-shrink: 0;
+            animation: livePulse 1.2s infinite;
+        }
+
+        .draft-badge {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(4px);
+            color: #f8fafc;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.7); }
+        }
+
+        /* Three dots button in title row (clean, same as Home cards) */
+        .test-title-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .test-actions {
+            position: relative;
+            flex-shrink: 0;
+            z-index: 20;
+        }
+
+        .three-dots-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #f3f3f3;
+            border: none;
+            color: #111111;
+            font-size: 17px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.15s ease;
+            line-height: 1;
+        }
+
+        .three-dots-btn:hover {
+            background: #e5e7eb;
+        }
+
+        body.dark-mode .three-dots-btn {
+            background: #2a2a2a;
+            color: #ffffff;
+        }
+
+        body.dark-mode .three-dots-btn:hover {
+            background: #383838;
+        }
+
+        /* Clean Dropdown menu (NO icons, crisp button list) */
+        .action-menu {
+            position: absolute;
+            right: 0;
+            top: 40px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 6px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+            z-index: 200;
+            display: none;
+            min-width: 164px;
+        }
+
+        .action-menu.show {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            animation: menuFade 0.14s ease;
+        }
+
+        @keyframes menuFade {
+            from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .action-menu div {
+            padding: 9px 12px;
+            font-size: 13.5px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: background 0.14s, color 0.14s;
+            font-weight: 600;
+            color: #1e293b;
+            white-space: nowrap;
+        }
+
+        .action-menu div:hover {
+            background: #f1f5f9;
+        }
+
+        .action-menu .go-live-test:hover {
+            background: #f0fdf4;
+            color: #15803d;
+        }
+
+        .action-menu .generate-link-test:hover {
+            background: #eff6ff;
+            color: #1d4ed8;
+        }
+
+        .action-menu .delete-test {
+            color: #dc2626;
+            border-top: 1px solid #f1f5f9;
+            margin-top: 2px;
+            padding-top: 10px;
+            border-radius: 0 0 8px 8px;
+        }
+
+        .action-menu .delete-test:hover {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        /* ===== CARD BODY ===== */
+        .test-body {
+            padding: 10px 2px 4px;
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+        }
+
+        .test-avatar {
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #9e8f8f;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .test-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            border-radius: 50%;
+        }
+
+        .test-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .test-title {
+            flex: 1;
+            min-width: 0;
+            font-weight: 600;
+            font-size: 15.5px;
+            line-height: 1.38;
+            color: #0f172a;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        .test-author {
+            font-size: 13px;
+            color: #606060;
+            font-weight: 400;
+            line-height: 1.4;
+        }
+
+        .test-meta {
+            font-size: 13px;
+            color: #606060;
+            line-height: 1.4;
+            margin-top: 2px;
+        }
+
+        /* ===== DARK MODE ===== */
+        body.dark-mode .test-item {
+            background: transparent;
+            border-color: transparent;
+            box-shadow: none;
+        }
+
+        body.dark-mode .test-item:hover::before,
+        body.dark-mode .test-item:has(.action-menu.show)::before,
+        body.dark-mode .test-item.menu-open::before {
+            background-color: rgba(255, 255, 255, 0.11);
+        }
+
+        body.dark-mode .test-title {
+            color: #ffffff;
+        }
+
+        body.dark-mode .test-subject-tag {
+            background: #27272a;
+            color: #cbd5e1;
+        }
+
+        body.dark-mode .test-author,
+        body.dark-mode .test-meta {
+            color: #aaaaaa;
+        }
+
+        body.dark-mode .action-menu {
+            background: #1e1e26;
+            border-color: #333340;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+        }
+
+        body.dark-mode .action-menu div {
+            color: #e2e8f0;
+        }
+
+        body.dark-mode .action-menu div:hover {
+            background: #2a2a36;
+        }
+
+        body.dark-mode .action-menu .delete-test {
+            color: #f87171;
+            border-top-color: #2e2e3a;
+        }
+
+        body.dark-mode .action-menu .delete-test:hover {
+            background: rgba(239, 68, 68, 0.15);
+        }
+
+        /* ===== EMPTY STATE ===== */
+        .tests-empty {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 56px 20px;
+            background: #ffffff;
+            border: 1.5px dashed #cbd5e1;
+            border-radius: 18px;
+            font-size: 15px;
+            color: #64748b;
+        }
+
+        body.dark-mode .tests-empty {
+            background: #18181b;
+            border-color: #27272a;
+            color: #94a3b8;
+        }
+
+        /* ===== MOBILE TWEAKS ===== */
+        @media (max-width: 768px) {
+            .tests-container {
+                padding: 12px 14px calc(84px + env(safe-area-inset-bottom, 0px)) 14px;
+            }
+        }
+
+        /* ===== TEST LINK MODAL ===== */
+        .channel-link-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(5px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 2000;
+        }
+        .channel-link-overlay.show {
+            display: flex;
+        }
+        .channel-link-box {
+            width: 100%;
+            max-width: 460px;
+            background: #ffffff;
+            color: #0f172a;
+            border-radius: 18px;
+            padding: 22px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+        }
+        body.dark-mode .channel-link-box {
+            background: #1e1e2f;
+            color: #f1f5f9;
+            border: 1px solid #334155;
+        }
+        .channel-link-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        .channel-link-head h3 {
+            font-size: 17px;
+            font-weight: 700;
+        }
+        .channel-link-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid #cbd5e1;
+            background: #f8fafc;
+            cursor: pointer;
+        }
+        .channel-link-row {
+            display: flex;
+            gap: 8px;
+            margin: 14px 0;
+        }
+        .channel-link-row input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 13px;
+            color: #1d4ed8;
+            background: #f8fafc;
+            outline: none;
+        }
+        body.dark-mode .channel-link-row input {
+            background: #111827;
+            border-color: #374151;
+            color: #93c5fd;
+        }
+        .channel-link-copy {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 10px;
+            background: #2563eb;
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .channel-link-open {
+            display: block;
+            width: 100%;
+            text-align: center;
+            padding: 10px;
+            border-radius: 10px;
+            background: #16a34a;
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <%- include("../common/allindiatestheader.ejs") %>
+
+    <div id="testsPageContent" style="display:none;">
+        <div class="tests-container">
+            <div class="tests-header">
+                <div class="tests-title-wrap">
+                    <h2>Your Channel</h2>
+                </div>
+                <div class="channel-filters">
+                    <button type="button" class="filter-pill active" data-filter="all">All</button>
+                    <button type="button" class="filter-pill" data-filter="live">Live</button>
+                    <button type="button" class="filter-pill" data-filter="draft">Draft</button>
+                </div>
+            </div>
+
+            <div class="tests-grid" id="channelTestsGrid">
+                <% if(tests && tests.length > 0) { %>
+                    <% const gradients = [
+                        "linear-gradient(135deg,#667eea,#764ba2)",
+                        "linear-gradient(135deg,#f093fb,#f5576c)",
+                        "linear-gradient(135deg,#4facfe,#00f2fe)",
+                        "linear-gradient(135deg,#43e97b,#38f9d7)",
+                        "linear-gradient(135deg,#fa709a,#fee140)",
+                        "linear-gradient(135deg,#30cfd0,#330867)",
+                        "linear-gradient(135deg,#5ee7df,#b490ca)",
+                        "linear-gradient(135deg,#ff9966,#ff5e62)"
+                    ]; %>
+                    <% tests.forEach(test => {
+                        let hash = 0;
+                        const nameStr = test.name || "Test";
+                        for (let i = 0; i < nameStr.length; i++) hash += nameStr.charCodeAt(i);
+                        const bgColor = gradients[hash % gradients.length];
+                        const isLive = test.status === "published";
+                        const creatorDisplay = test.createdBy?.name || test.creatorName || (user && user.name) || "RIDTECH";
+                    %>
+                        <div class="test-item" data-test-id="<%= test._id %>" data-status="<%= isLive ? 'live' : 'draft' %>"
+                            onclick="if(!event.target.closest('.test-actions')) window.location.href='/National-Test-Series/test/<%= test._id %>'">
+
+                            <!-- THUMBNAIL -->
+                            <div class="test-thumb">
+
+                                <% if(isLive) { %>
+                                    <div class="live-badge">LIVE</div>
+                                <% } else { %>
+                                    <div class="draft-badge">DRAFT</div>
+                                <% } %>
+
+                                <div class="test-thumb-media">
+                                    <% if(test.thumbnail && test.thumbnail.trim() !== '') { %>
+                                        <img src="<%= test.thumbnail %>" alt="<%= test.name %>">
+                                    <% } else { %>
+                                        <div class="thumb-placeholder" style="background:<%= bgColor %>">
+                                            <span><%= test.name %></span>
+                                        </div>
+                                    <% } %>
+                                </div>
+                            </div>
+
+                            <!-- CARD BODY -->
+                            <div class="test-body">
+                                <div class="test-avatar">
+                                    <% const creatorImage = test.createdBy?.profileImage || (user && user.profileImage) || ""; %>
+                                    <% if (creatorImage && creatorImage.trim() !== "") { %>
+                                        <img src="<%= creatorImage %>" alt="<%= creatorDisplay %>">
+                                    <% } else { %>
+                                        <%= creatorDisplay.charAt(0).toUpperCase() %>
+                                    <% } %>
+                                </div>
+                                <div class="test-info">
+                                    <div class="test-title-row">
+                                        <div class="test-title"><%= test.name %></div>
+                                        <div class="test-actions" onclick="event.stopPropagation()">
+                                            <button type="button" class="three-dots-btn" title="More options">⋮</button>
+                                            <div class="action-menu">
+                                                <% if(!isLive) { %>
+                                                    <div class="go-live-test" data-id="<%= test._id %>">Publish (Public)</div>
+                                                    <div class="generate-link-test" data-id="<%= test._id %>">Test Link</div>
+                                                <% } %>
+                                                <div class="delete-test" data-id="<%= test._id %>">Delete</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="test-author"><%= creatorDisplay %> • <%= test.subject || 'General' %></div>
+                                    <div class="test-meta"><%= test.views || 0 %> views • <%= test.likes || 0 %> likes • <%= new Date(test.createdAt).toLocaleDateString() %></div>
+                                </div>
+                            </div>
+
+                        </div>
+                    <% }) %>
+                <% } else { %>
+                    <div class="tests-empty">
+                        <i class="fas fa-folder-open" style="font-size:32px;margin-bottom:12px;display:block;color:#94a3b8;"></i>
+                        No tests created yet. Click "Create Test" to begin.
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const dynamicContent = document.getElementById("dynamicContent");
+            const tempContent = document.getElementById("testsPageContent");
+
+            if (dynamicContent && tempContent) {
+                const container = tempContent.querySelector(".tests-container");
+                if (container) {
+                    dynamicContent.innerHTML = "";
+                    dynamicContent.appendChild(container);
+                }
+                tempContent.remove();
+            }
+
+            let activeStatusFilter = "all";
+            let currentQuery = "";
+
+            function applyChannelFilters() {
+                const cards = document.querySelectorAll(".test-item");
+                cards.forEach(card => {
+                    const statusMatch = activeStatusFilter === "all" || card.getAttribute("data-status") === activeStatusFilter;
+                    const textMatch = currentQuery === "" || card.innerText.toLowerCase().includes(currentQuery);
+                    const show = statusMatch && textMatch;
+                    card.style.display = show ? "flex" : "none";
+                });
+            }
+
+            document.querySelectorAll(".filter-pill").forEach(btn => {
+                btn.addEventListener("click", () => {
+                    document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    activeStatusFilter = btn.getAttribute("data-filter") || "all";
+                    applyChannelFilters();
+                });
+            });
+
+            const desktopSearchInput = document.getElementById("desktopSearchInput");
+            const desktopSearchBtn = document.getElementById("desktopSearchBtn");
+            if (desktopSearchInput) {
+                desktopSearchInput.addEventListener("input", () => {
+                    currentQuery = desktopSearchInput.value.toLowerCase().trim();
+                    applyChannelFilters();
+                });
+            }
+            if (desktopSearchBtn) {
+                desktopSearchBtn.addEventListener("click", () => {
+                    currentQuery = (desktopSearchInput?.value || "").toLowerCase().trim();
+                    applyChannelFilters();
+                });
+            }
+
+            // ---------- MENU HANDLING ----------
+            function closeAllMenus() {
+                document.querySelectorAll('.action-menu').forEach(m => m.classList.remove('show'));
+                document.querySelectorAll('.test-item.menu-open').forEach(c => c.classList.remove('menu-open'));
+            }
+
+            document.querySelectorAll('.test-actions').forEach(actionsDiv => {
+                const btn = actionsDiv.querySelector('.three-dots-btn');
+                const menu = actionsDiv.querySelector('.action-menu');
+
+                if (btn && menu) {
+                    btn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const wasOpen = menu.classList.contains('show');
+                        closeAllMenus();
+                        if (!wasOpen) {
+                            menu.classList.add('show');
+                            actionsDiv.closest('.test-item')?.classList.add('menu-open');
+                        }
+                    });
+                }
+
+                // Delete
+                const deleteOption = menu?.querySelector('.delete-test');
+                if (deleteOption) {
+                    deleteOption.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        const testId = deleteOption.getAttribute('data-id');
+                        if (!testId || !confirm("Delete this test permanently?")) return;
+
+                        try {
+                            const res = await fetch(`/National-Test-Series/delete/${testId}`, {
+                                method: "DELETE",
+                                headers: { "Content-Type": "application/json" }
+                            });
+                            const data = await res.json();
+
+                            if (res.status === 401) { alert("Please login first"); window.location.href = "/login"; return; }
+                            if (res.status === 403) { alert("You can delete only your own test"); return; }
+                            if (!res.ok || !data.success) { alert(data.msg || "Delete failed"); return; }
+
+                            const testItem = actionsDiv.closest('.test-item');
+                            if (testItem) testItem.remove();
+                            applyChannelFilters();
+
+                            const grid = document.getElementById('channelTestsGrid');
+                            if (grid && document.querySelectorAll('.test-item').length === 0) {
+                                const el = document.createElement('div');
+                                el.className = 'tests-empty';
+                                el.innerHTML = '<i class="fas fa-folder-open" style="font-size:32px;margin-bottom:12px;display:block;color:#94a3b8;"></i>No tests created yet.';
+                                grid.appendChild(el);
+                            }
+                        } catch (err) {
+                            console.error("DELETE ERROR:", err);
+                            alert("Server error");
+                        }
+                        closeAllMenus();
+                    });
+                }
+
+                // Go Live
+                const goLiveOption = menu?.querySelector('.go-live-test');
+                if (goLiveOption) {
+                    goLiveOption.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        const testId = goLiveOption.getAttribute('data-id');
+                        if (!testId) return;
+
+                        try {
+                            const res = await fetch(`/National-Test-Series/live/${testId}`, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" }
+                            });
+                            const data = await res.json();
+
+                            if (!res.ok || !data.success) {
+                                alert(data.msg || "Failed to go live");
+                                return;
+                            }
+
+                            const testItem = actionsDiv.closest('.test-item');
+                            const thumb = testItem.querySelector('.test-thumb');
+                            testItem.setAttribute('data-status', 'live');
+                            thumb.querySelector('.draft-badge')?.remove();
+
+                            if (!thumb.querySelector('.live-badge')) {
+                                const badge = document.createElement('div');
+                                badge.className = 'live-badge';
+                                badge.textContent = 'LIVE';
+                                thumb.prepend(badge);
+                            }
+
+                            goLiveOption.remove();
+                            menu?.querySelector('.generate-link-test')?.remove();
+                            applyChannelFilters();
+                            alert("Test is LIVE now");
+                        } catch (err) {
+                            console.log(err);
+                            alert("Server error");
+                        }
+                        closeAllMenus();
+                    });
+                }
+
+                // Draft Test Link
+                const linkOption = menu?.querySelector('.generate-link-test');
+                if (linkOption) {
+                    linkOption.addEventListener('click', async (e) => {
+                        e.stopPropagation();
+                        const testId = linkOption.getAttribute('data-id');
+                        if (!testId) return;
+                        try {
+                            const res = await fetch(`/National-Test-Series/generate-link/${testId}`, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" }
+                            });
+                            const data = await res.json();
+                            if (res.status === 401) {
+                                alert("Please login first");
+                                window.location.href = "/login";
+                                return;
+                            }
+                            if (!res.ok || !data.success || !data.shareLink) {
+                                alert(data.msg || "Could not generate link");
+                                return;
+                            }
+                            const fullUrl = window.location.origin + data.shareLink;
+                            document.getElementById('channelLinkInput').value = fullUrl;
+                            document.getElementById('channelLinkOpenBtn').href = fullUrl;
+                            document.getElementById('channelLinkModal').classList.add('show');
+                        } catch (err) {
+                            console.log(err);
+                            alert("Server error");
+                        }
+                        closeAllMenus();
+                    });
+                }
+            });
+
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('.test-actions')) closeAllMenus();
+            });
+        });
+
+        function closeChannelLinkModal() {
+            document.getElementById('channelLinkModal')?.classList.remove('show');
+        }
+
+        async function copyChannelLink() {
+            const inp = document.getElementById('channelLinkInput');
+            const btn = document.getElementById('channelLinkCopyBtn');
+            if (!inp || !inp.value) return;
+            try {
+                await navigator.clipboard.writeText(inp.value);
+            } catch {
+                inp.select();
+                document.execCommand('copy');
+            }
+            if (btn) {
+                btn.textContent = "Copied!";
+                setTimeout(() => btn.textContent = "Copy", 2000);
+            }
+        }
+    </script>
+
+    <!-- TEST LINK MODAL -->
+    <div id="channelLinkModal" class="channel-link-overlay" onclick="if(event.target===this) closeChannelLinkModal()">
+        <div class="channel-link-box">
+            <div class="channel-link-head">
+                <h3>Draft Test Link</h3>
+                <button type="button" class="channel-link-close" onclick="closeChannelLinkModal()">✕</button>
+            </div>
+            <p style="font-size:13px;opacity:.75;">Is link ko share karke students test open kar sakte hain:</p>
+            <div class="channel-link-row">
+                <input type="text" id="channelLinkInput" readonly>
+                <button type="button" class="channel-link-copy" id="channelLinkCopyBtn" onclick="copyChannelLink()">Copy</button>
+            </div>
+            <a href="#" id="channelLinkOpenBtn" class="channel-link-open">Open Test</a>
+        </div>
+    </div>
+
+</body>
+</html>

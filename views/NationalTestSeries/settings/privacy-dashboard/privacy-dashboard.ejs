@@ -1,0 +1,71 @@
+<div class="subpanel-wrap" id="privacyDashboardPanel" style="display:none;">
+  <div class="content-header" style="justify-content:space-between;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <i class="fas fa-shield-alt"></i>
+      <h1>Privacy Dashboard</h1>
+    </div>
+    <button type="button" class="action-button" data-back-account>Back to Account</button>
+  </div>
+
+  <% if (currentUser) { %>
+    <div class="sub-stats-grid">
+      <div class="sub-stat-card">
+        <div class="sub-stat-label">Viewed Tests</div>
+        <div class="sub-stat-num" id="subViewedCountStat" data-no-i18n="true"><%= stats.viewHistoryCount %></div>
+      </div>
+      <div class="sub-stat-card">
+        <div class="sub-stat-label">Tests Created</div>
+        <div class="sub-stat-num" data-no-i18n="true"><%= stats.createdTestsCount %></div>
+      </div>
+      <div class="sub-stat-card">
+        <div class="sub-stat-label">Followers</div>
+        <div class="sub-stat-num" data-no-i18n="true"><%= stats.followersCount %></div>
+      </div>
+      <div class="sub-stat-card">
+        <div class="sub-stat-label">Google Account</div>
+        <div class="sub-stat-num" id="subPrivacyEmailStat" style="font-size:14px;margin-top:10px;word-break:break-word;" data-no-i18n="true"><%= currentUser.email %></div>
+      </div>
+    </div>
+
+    <div class="setting-detail-list">
+      <div class="setting-option-row">
+        <div>
+          <div class="option-label">Show Profile Publicly</div>
+          <div class="option-desc">Allow students and visitors to open your public teacher profile</div>
+        </div>
+        <div class="toggle-switch privacy-toggle-switch <%= currentUser.privacySettings.showProfilePublicly ? 'active' : '' %>" data-privacy-key="showProfilePublicly"><span></span></div>
+      </div>
+
+      <div class="setting-option-row">
+        <div>
+          <div class="option-label">Save View History</div>
+          <div class="option-desc">Record tests you open in your History page</div>
+        </div>
+        <div class="toggle-switch privacy-toggle-switch <%= currentUser.privacySettings.saveViewHistory ? 'active' : '' %>" data-privacy-key="saveViewHistory"><span></span></div>
+      </div>
+
+      <div class="setting-option-row">
+        <div>
+          <div class="option-label">Pause History</div>
+          <div class="option-desc">Temporarily pause adding new items to your history</div>
+        </div>
+        <div class="toggle-switch privacy-toggle-switch <%= currentUser.privacySettings.pauseHistory ? 'active' : '' %>" data-privacy-key="pauseHistory"><span></span></div>
+      </div>
+    </div>
+
+    <div style="margin-top:22px;padding-top:18px;border-top:1px solid #e5e7eb;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div class="option-label">Clear View History</div>
+        <div class="option-desc">Remove all previously opened tests from your account history</div>
+      </div>
+      <button type="button" class="sub-btn-danger" id="subClearHistoryBtn">Clear View History</button>
+    </div>
+
+    <div id="subPrivacyStatusMsg" class="sub-status-msg" data-no-i18n="true"></div>
+  <% } else { %>
+    <div style="padding:24px 0;">
+      <p style="margin-bottom:14px;color:#64748b;">Please login first to view your Privacy Dashboard.</p>
+      <a href="/login?redirect=%2Fsetting%3Fsection%3DprivacyDashboard" class="sub-btn-primary" style="text-decoration:none;display:inline-block;">Login</a>
+    </div>
+  <% } %>
+</div>

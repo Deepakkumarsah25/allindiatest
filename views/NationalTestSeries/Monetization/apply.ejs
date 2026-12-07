@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <%
+    const isEdit = Boolean(typeof isEditMode !== 'undefined' && isEditMode);
+    const fd = (typeof formData !== 'undefined' && formData) ? formData : {};
+    const backHref = isEdit ? '/monetization/earnings' : '/setting?section=monetization';
+    const backLabel = isEdit ? 'Back to Earnings' : 'Back to Settings';
+  %>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title><%= isEdit ? 'Edit Payout Details' : 'Creator Payout Setup' %> | All India Test</title>
+  <link rel="icon" type="image/jpeg" href="/assets/Allindiatest/nationaltesticon1.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-muted: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --ink: #0f172a;
+      --ink-secondary: #475569;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --primary-ring: rgba(37, 99, 235, 0.14);
+      --success: #16a34a;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --warning: #b45309;
+      --warning-soft: #fffbeb;
+      --warning-border: #fde68a;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --radius-lg: 16px;
+      --radius-md: 11px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.03);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Top Navigation */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .back-link:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+      background: var(--surface-muted);
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 8px rgba(37, 99, 235, 0.25);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .mode-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid #dbeafe;
+      white-space: nowrap;
+    }
+
+    .mode-pill.edit {
+      background: var(--warning-soft);
+      color: var(--warning);
+      border-color: var(--warning-border);
+    }
+
+    /* Main Container */
+    .page-shell {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 26px 20px 56px;
+    }
+
+    /* Header Summary Card */
+    .intro-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .intro-copy h1 {
+      margin: 0 0 6px;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .intro-copy p {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      max-width: 560px;
+    }
+
+    .security-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: #166534;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* Banners */
+    .banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 18px;
+      border: 1px solid transparent;
+    }
+
+    .banner i {
+      margin-top: 2px;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .banner-info {
+      background: var(--primary-soft);
+      border-color: #dbeafe;
+      color: #1e40af;
+    }
+
+    .banner-warn {
+      background: var(--warning-soft);
+      border-color: var(--warning-border);
+      color: #92400e;
+    }
+
+    .banner-error {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: #991b1b;
+      font-weight: 500;
+    }
+
+    /* Section Cards */
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+      overflow: hidden;
+    }
+
+    .section-head {
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #fcfdff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-head-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .step-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .section-sub {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .section-body {
+      padding: 22px 24px;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 20px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 7px;
+    }
+
+    .req-star {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    .opt-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface-muted);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 13px;
+      color: var(--muted);
+      font-size: 13.5px;
+      pointer-events: none;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: 14px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #ffffff;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+    }
+
+    .field .has-icon input {
+      padding-left: 38px;
+    }
+
+    .field .has-toggle input {
+      padding-right: 42px;
+    }
+
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: #94a3b8;
+    }
+
+    .field input:hover,
+    .field textarea:hover {
+      border-color: var(--border-strong);
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px var(--primary-ring);
+      background: #ffffff;
+    }
+
+    .field input.uppercase {
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-weight: 600;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 86px;
+      line-height: 1.5;
+    }
+
+    .toggle-vis-btn {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .toggle-vis-btn:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    .hint-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .match-status {
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 18px;
+    }
+
+    .match-status.ok {
+      color: var(--success);
+    }
+
+    .match-status.err {
+      color: var(--danger);
+    }
+
+    /* Footer Submit Bar */
+    .submit-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .submit-note {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+      max-width: 470px;
+    }
+
+    .submit-note i {
+      color: var(--primary);
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .submit-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-secondary);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.24);
+      transition: background 0.16s ease, transform 0.12s ease, box-shadow 0.16s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.72;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Mobile Responsive Styles */
+    @media (max-width: 720px) {
+      .topbar-inner {
+        padding: 10px 14px;
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .mode-pill {
+        font-size: 11px;
+        padding: 5px 10px;
+      }
+
+      .page-shell {
+        padding: 16px 12px 40px;
+      }
+
+      .intro-card {
+        padding: 16px;
+        border-radius: 14px;
+        gap: 12px;
+      }
+
+      .intro-copy h1 {
+        font-size: 18px;
+      }
+
+      .security-tag {
+        width: 100%;
+        justify-content: center;
+      }
+
+      .section-card {
+        border-radius: 14px;
+        margin-bottom: 14px;
+      }
+
+      .section-head {
+        padding: 14px 16px;
+      }
+
+      .section-body {
+        padding: 16px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+      }
+
+      .submit-card {
+        padding: 16px;
+        border-radius: 14px;
+      }
+
+      .submit-actions {
+        width: 100%;
+        flex-direction: column-reverse;
+      }
+
+      .btn-secondary,
+      .btn-primary {
+        width: 100%;
+        min-height: 46px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="<%= backHref %>" class="back-link">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span><%= backLabel %></span>
+      </a>
+
+      <div class="brand-mark">
+        <div class="brand-icon" aria-hidden="true">
+          <i class="fa-solid fa-building-columns"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">All India Test</span>
+          <span class="brand-sub">Creator Payout Portal</span>
+        </div>
+      </div>
+
+      <span class="mode-pill <%= isEdit ? 'edit' : '' %>">
+        <i class="fa-solid <%= isEdit ? 'fa-pen-to-square' : 'fa-shield-check' %>"></i>
+        <span><%= isEdit ? 'Edit Profile' : 'Onboarding' %></span>
+      </span>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <section class="intro-card">
+      <div class="intro-copy">
+        <h1><%= isEdit ? 'Update Monetization & Bank Details' : 'Creator Monetization Application' %></h1>
+        <p>
+          <%= isEdit
+            ? 'Review or update your identity, tax, and settlement account details. Verified details ensure uninterrupted bank and UPI payouts.'
+            : 'Complete your KYC, PAN, and settlement bank details to activate test-card monetization and automated earnings withdrawals.' %>
+        </p>
+      </div>
+      <div class="security-tag">
+        <i class="fa-solid fa-lock"></i>
+        <span>256-Bit Encrypted KYC</span>
+      </div>
+    </section>
+
+    <% if (isEdit) { %>
+      <div class="banner banner-warn">
+        <i class="fa-solid fa-circle-info"></i>
+        <div>
+          <strong>Re-verification Notice:</strong> Saving changes sets your monetization status to <strong>Pending Verification</strong> until our Partner Verification Team reviews and approves the updated details.
+        </div>
+      </div>
+    <% } else { %>
+      <div class="banner banner-info">
+        <i class="fa-solid fa-circle-check"></i>
+        <div>
+          <strong>Payout Readiness:</strong> Your PAN and Bank Account holder name must match to pass settlement verification smoothly.
+        </div>
+      </div>
+    <% } %>
+
+    <% if (typeof errorMsg !== 'undefined' && errorMsg) { %>
+      <div class="banner banner-error" role="alert">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <div><%= errorMsg %></div>
+      </div>
+    <% } %>
+
+    <form action="/monetization/apply" method="POST" id="monApplyForm" novalidate>
+      <input type="hidden" name="isEditMode" value="<%= isEdit ? 'true' : 'false' %>">
+
+      <!-- Section 1: Personal & Tax Identity -->
+      <section class="section-card">
+        <div class="section-head">
+          <div class="section-head-left">
+            <span class="step-badge">1</span>
+            <div>
+              <h2 class="section-title">Personal &amp; Tax Identity</h2>
+              <p class="section-sub">Account holder identity and PAN verification details</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="fullNameInput">
+                <span>Full Name (as per Bank / PAN) <span class="req-star">*</span></span>
+              </label>
+              <div class="input-wrap has-icon">
+                <i class="fa-regular fa-user input-icon"></i>
+                <input
+                  id="fullNameInput"
+                  type="text"
+                  name="fullName"
+                  required
+                  minlength="3"
+                  maxlength="100"
+                  autocomplete="name"
+                  placeholder="Enter full legal name"
+                  value="<%= fd.fullName || '' %>"
+                >
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="mobileInput">
+                <span>Mobile Number <span class="req-star">*</span></span>
+              </label>
+              <div class="input-wrap has-icon">
+                <i class="fa-solid fa-phone input-icon"></i>
+                <input
+                  id="mobileInput"
+                  type="tel"
+                  name="mobileNumber"
+                  required
+                  pattern="[6-9][0-9]{9}"
+                  maxlength="10"
+                  inputmode="numeric"
+                  autocomplete="tel"
+                  placeholder="10-digit mobile number"
+                  value="<%= fd.mobileNumber || '' %>"
+                >
+              </div>
+              <div class="hint-row"><span>Starts with 6-9 (Indian mobile number)</span></div>
+            </div>
+
+            <div class="field">
+              <label for="emailInput">
+                <span>Email Address <span class="req-star">*</span></span>
+              </label>
+              <div class="input-wrap has-icon">
+                <i class="fa-regular fa-envelope input-icon"></i>
+                <input
+                  id="emailInput"
+                  type="email"
+                  name="email"
+                  required
+                  autocomplete="email"
+                  placeholder="creator@example.com"
+                  value="<%= fd.email || '' %>"
+                >
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="panInput">
+                <span>PAN Card Number <span class="req-star">*</span></span>
+              </label>
+              <div class="input-wrap has-icon">
+                <i class="fa-regular fa-id-card input-icon"></i>
+                <input
+                  id="panInput"
+                  type="text"
+                  name="panNumber"
+                  class="uppercase"
+                  required
+                  maxlength="10"
+                  pattern="[A-Za-z]{5}[0-9]{4}[A-Za-z]{1}"
+                  placeholder="ABCDE1234F"
+                  value="<%= fd.panNumber || '' %>"
+                >
+              </div>
+              <div class="hint-row"><span>Format: 5 letters + 4 digits + 1 letter (e.g. ABCDE1234F)</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Residential Address -->
+      <section class="section-card">
+        <div class="section-head">
+          <div class="section-head-left">
+            <span class="step-badge">2</span>
+            <div>
+              <h2 class="section-title">Residential Address</h2>
+              <p class="section-sub">Registered correspondence address for compliance records</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-body">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="addressInput">
+                <span>Street / House / Locality Address <span class="req-star">*</span></span>
+              </label>
+              <textarea
+                id="addressInput"
+                name="address"
+                required
+                maxlength="500"
+                autocomplete="street-address"
+                placeholder="House no., street name, area, landmark..."
+              ><%= fd.address || '' %></textarea>
+            </div>
+
+            <div class="field">
+              <label for="stateInput">
+                <span>State <span class="req-star">*</span></span>
+              </label>
+              <div class="input-wrap has-icon">
+                <i class="fa-regular fa-map input-icon"></i>
+                <input
+                  id="stateInput"
+                  type="text"
+                  name="state"
+                  required
+                  autocomplete="address-level1"
+                  placeholder="e.g. Uttar Pradesh"
+                  value="<%= fd.state || '' %>"
+                >
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="districtInput">
+                <span>District / City <span class="req-star">*</span></span>
+              </label>
+              <div class="input-wrap has-icon">
+                <i class="fa-solid fa-location-dot input-icon"></i>
+                <input
+                  id="districtInput"
+                  type="text"
+                  name="district"
+                  required
+                  autocomplete="address-level2"
+                  placeholder="e.g. Lucknow"
+                  value="<%= fd.district || '' %>"
+                >
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pincodeInput">
+                <span>PIN Code <span class="req-star">*</span></span>
+              </label>
+              <div class="input-wrap has-icon">
+                <i class="fa-solid fa-hashtag input-icon"></i>
+                <input
+                  id="pincodeInput"
+                  type="text"
+                  name="pincode"
+                  required
+                  pattern="[0-9]{6}"
+                  maxlength="6"
+                  inputmode="numeric"
+                  autocomplete="postal-code"
+                  placeholder="6-digit PIN code"
+                  value="<%= fd.pincode || '' %>"
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Bank & UPI Payout Details -->
+      <section class="section-card">
+        <div class="section-head">
+          <div class="section-head-left">
+            <span class="step-badge">3</span>
+            <div>
+              <h2 class="section-title">Bank &amp; UPI Settlement Account</h2>
+              <p class="section-sub">Where your approved test-card earnings will be transferred</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="section-body">
+          <div class="form-grid">
+            <div class="field">
+              <label for="bankNameInput">
+                <span>Bank Name <span class="req-star">*</span></span>
+              </label>
+              <div class="input-wrap has-icon">
+                <i class="fa-solid fa-landmark input-icon"></i>
+                <input
+                  id="bankNameInput"
+                  type="text"
+                  name="bankName"
+                  required
+                  placeholder="e.g. State Bank of India"
+                  value="<%= fd.bankName || '' %>"
+                >
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="ifscInput">
+                <span>IFSC Code <span class="req-star">*</span></span>
+              </label>
+              <div class="input-wrap has-icon">
+                <i class="fa-solid fa-code-branch input-icon"></i>
+                <input
+                  id="ifscInput"
+                  type="text"
+                  name="ifscCode"
+                  class="uppercase"
+                  required
+                  maxlength="11"
+                  pattern="[A-Za-z]{4}0[A-Za-z0-9]{6}"
+                  placeholder="SBIN0001234"
+                  value="<%= fd.ifscCode || '' %>"
+                >
+              </div>
+              <div class="hint-row"><span>11 chars: 4 letters + 0 + 6 characters (e.g. SBIN0001234)</span></div>
+            </div>
+
+            <div class="field">
+              <label for="acctInput">
+                <span>Bank Account Number <span class="req-star">*</span></span>
+              </label>
+              <div class="input-wrap has-icon has-toggle">
+                <i class="fa-solid fa-wallet input-icon"></i>
+                <input
+                  id="acctInput"
+                  type="password"
+                  name="accountNumber"
+                  required
+                  minlength="8"
+                  maxlength="20"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="Enter bank account number"
+                  value="<%= fd.accountNumber || '' %>"
+                >
+                <button type="button" class="toggle-vis-btn" id="toggleAcctVis" aria-label="Show or hide account number">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+              <div class="hint-row"><span>8 to 20 digits</span></div>
+            </div>
+
+            <div class="field">
+              <label for="confirmAcctInput">
+                <span>Confirm Account Number <span class="req-star">*</span></span>
+              </label>
+              <div class="input-wrap has-icon">
+                <i class="fa-solid fa-check-double input-icon"></i>
+                <input
+                  id="confirmAcctInput"
+                  type="text"
+                  name="confirmAccountNumber"
+                  required
+                  minlength="8"
+                  maxlength="20"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  placeholder="Re-enter bank account number"
+                  value="<%= fd.confirmAccountNumber || fd.accountNumber || '' %>"
+                >
+              </div>
+              <div id="acctMatchStatus" class="match-status" aria-live="polite"></div>
+            </div>
+
+            <div class="field full">
+              <label for="upiInput">
+                <span>UPI ID</span>
+                <span class="opt-tag">Optional</span>
+              </label>
+              <div class="input-wrap has-icon">
+                <i class="fa-solid fa-mobile-screen-button input-icon"></i>
+                <input
+                  id="upiInput"
+                  type="text"
+                  name="upiId"
+                  placeholder="e.g. yourname@okicici or 9876543210@ybl"
+                  value="<%= fd.upiId || '' %>"
+                >
+              </div>
+              <div class="hint-row"><span>Used for faster UPI payouts alongside bank NEFT/IMPS</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Submit Action Card -->
+      <section class="submit-card">
+        <div class="submit-note">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>By submitting, you confirm that the PAN and settlement bank account belong to you and are accurate for payout processing.</span>
+        </div>
+
+        <div class="submit-actions">
+          <a href="<%= backHref %>" class="btn-secondary">Cancel</a>
+          <button type="submit" class="btn-primary" id="submitBtn">
+            <i class="fa-solid <%= isEdit ? 'fa-paper-plane' : 'fa-circle-check' %>"></i>
+            <span><%= isEdit ? 'Save & Submit for Verification' : 'Submit Monetization Application' %></span>
+          </button>
+        </div>
+      </section>
+    </form>
+  </main>
+
+  <script>
+    (function () {
+      const form = document.getElementById('monApplyForm');
+      const panInput = document.getElementById('panInput');
+      const ifscInput = document.getElementById('ifscInput');
+      const mobileInput = document.getElementById('mobileInput');
+      const pincodeInput = document.getElementById('pincodeInput');
+      const acctInput = document.getElementById('acctInput');
+      const confirmAcctInput = document.getElementById('confirmAcctInput');
+      const acctMatchStatus = document.getElementById('acctMatchStatus');
+      const toggleAcctVis = document.getElementById('toggleAcctVis');
+      const submitBtn = document.getElementById('submitBtn');
+
+      function normalizeUpperNoSpaces(el) {
+        if (!el) return;
+        el.addEventListener('input', function () {
+          this.value = this.value.toUpperCase().replace(/\s+/g, '');
+        });
+      }
+
+      function digitsOnly(el) {
+        if (!el) return;
+        el.addEventListener('input', function () {
+          this.value = this.value.replace(/\D+/g, '');
+        });
+      }
+
+      normalizeUpperNoSpaces(panInput);
+      normalizeUpperNoSpaces(ifscInput);
+      digitsOnly(mobileInput);
+      digitsOnly(pincodeInput);
+      digitsOnly(acctInput);
+      digitsOnly(confirmAcctInput);
+
+      if (toggleAcctVis && acctInput) {
+        toggleAcctVis.addEventListener('click', function () {
+          const isPwd = acctInput.type === 'password';
+          acctInput.type = isPwd ? 'text' : 'password';
+          const icon = this.querySelector('i');
+          if (icon) {
+            icon.className = isPwd ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+          }
+        });
+      }
+
+      function updateAccountMatch() {
+        if (!acctInput || !confirmAcctInput || !acctMatchStatus) return true;
+        const a = acctInput.value.trim();
+        const b = confirmAcctInput.value.trim();
+        if (!a && !b) {
+          acctMatchStatus.textContent = '';
+          acctMatchStatus.className = 'match-status';
+          confirmAcctInput.setCustomValidity('');
+          return true;
+        }
+        if (b && a !== b) {
+          acctMatchStatus.innerHTML = '<i class="fa-solid fa-circle-xmark"></i> Account numbers do not match';
+          acctMatchStatus.className = 'match-status err';
+          confirmAcctInput.setCustomValidity('Bank Account Number and Confirm Account Number must match.');
+          return false;
+        }
+        if (a && b && a === b) {
+          acctMatchStatus.innerHTML = '<i class="fa-solid fa-circle-check"></i> Account numbers match';
+          acctMatchStatus.className = 'match-status ok';
+          confirmAcctInput.setCustomValidity('');
+          return true;
+        }
+        acctMatchStatus.textContent = '';
+        acctMatchStatus.className = 'match-status';
+        confirmAcctInput.setCustomValidity('');
+        return true;
+      }
+
+      if (acctInput && confirmAcctInput) {
+        acctInput.addEventListener('input', updateAccountMatch);
+        confirmAcctInput.addEventListener('input', updateAccountMatch);
+        updateAccountMatch();
+      }
+
+      if (form) {
+        form.addEventListener('submit', function (e) {
+          const matched = updateAccountMatch();
+          if (!matched) {
+            e.preventDefault();
+            confirmAcctInput.reportValidity();
+            confirmAcctInput.focus();
+            return;
+          }
+          if (!form.checkValidity()) {
+            e.preventDefault();
+            form.reportValidity();
+            return;
+          }
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Submitting...</span>';
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

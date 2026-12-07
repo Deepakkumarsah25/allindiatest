@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
+  <title>Result Dashboard | RIDTECH</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    Chart.defaults.color = '#475569';
+    Chart.defaults.borderColor = '#e2e8f0';
+    Chart.defaults.font.family = "'Inter', sans-serif";
+    Chart.defaults.font.size = 12;
+    Chart.defaults.plugins.tooltip.backgroundColor = '#0f172a';
+    Chart.defaults.plugins.tooltip.padding = 10;
+    Chart.defaults.plugins.tooltip.cornerRadius = 8;
+  </script>
+
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --blue: #2563eb;
+      --purple: #7c3aed;
+      --amber: #d97706;
+      --cyan: #0891b2;
+      --green: #16a34a;
+      --red: #dc2626;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.05);
+    }
+
+    body {
+      background: var(--bg);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 24px 18px 44px;
+    }
+
+    .dashboard {
+      max-width: 1320px;
+      margin: 0 auto;
+    }
+
+    /* ===== TOP HEADER ===== */
+    .dashboard-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .title-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .title-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: #eff6ff;
+      border: 1px solid #dbeafe;
+      color: var(--blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .title-text h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .title-sub {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .title-sub .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--green);
+      display: inline-block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: all 0.16s ease;
+    }
+
+    .action-btn:hover {
+      background: #f8fafc;
+      border-color: var(--blue);
+      color: var(--blue);
+      transform: translateY(-1px);
+    }
+
+    /* ===== KPI GRID ===== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .kpi-item:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    .kpi-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .kpi-score .kpi-icon { background: #eff6ff; color: var(--blue); }
+    .kpi-time .kpi-icon { background: #fffbeb; color: var(--amber); }
+    .kpi-total .kpi-icon { background: #f5f3ff; color: var(--purple); }
+    .kpi-acc .kpi-icon { background: #ecfeff; color: var(--cyan); }
+    .kpi-correct .kpi-icon { background: #f0fdf4; color: var(--green); }
+    .kpi-wrong .kpi-icon { background: #fef2f2; color: var(--red); }
+
+    .kpi-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ===== CHARTS GRID ===== */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .chart-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .chart-header i {
+      font-size: 16px;
+      color: var(--blue);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: #eff6ff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chart-header h3 {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 220px;
+      width: 100%;
+    }
+
+    /* ===== ANSWER BREAKDOWN TABLE ===== */
+    .table-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-title-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-title-left i {
+      font-size: 18px;
+      color: var(--blue);
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: #eff6ff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .section-title h2 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 680px;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 13px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13.5px;
+      color: var(--text);
+      vertical-align: top;
+      background: #ffffff;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover td {
+      background: #f8fafc;
+    }
+
+    .qno-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .ans-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .correct {
+      background: #f0fdf4;
+      color: #15803d;
+      border: 1px solid #bbf7d0;
+    }
+
+    .wrong {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .skipped {
+      background: #f8fafc;
+      color: #64748b;
+      border: 1px solid #e2e8f0;
+    }
+
+    .empty-row {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1150px) {
+      .kpi-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .charts-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 14px 12px 32px;
+      }
+      .dashboard-header {
+        padding: 16px;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+      .table-card {
+        padding: 16px;
+      }
+    }
+
+    @media (max-width: 440px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .header-actions {
+        width: 100%;
+      }
+      .action-btn {
+        flex: 1;
+        justify-content: center;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .header-actions {
+        display: none;
+      }
+      .dashboard-header,
+      .kpi-item,
+      .chart-card,
+      .table-card {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="dashboard">
+
+  <!-- HEADER -->
+  <div class="dashboard-header">
+    <div class="title-area">
+      <div class="title-icon">
+        <i class="fas fa-chart-line"></i>
+      </div>
+      <div class="title-text">
+        <h1>Result Analysis Dashboard</h1>
+        <div class="title-sub">
+          <span class="dot"></span>
+          <span>All India Test · RIDTECH</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <a href="/National-Test-Series" class="action-btn">
+        <i class="fas fa-arrow-left"></i> Back to Tests
+      </a>
+      <button type="button" class="action-btn" onclick="window.print()">
+        <i class="fas fa-print"></i> Print Result
+      </button>
+    </div>
+  </div>
+
+  <!-- KPI GRID -->
+  <div class="kpi-grid">
+    <div class="kpi-item kpi-score">
+      <div class="kpi-icon"><i class="fas fa-trophy"></i></div>
+      <div class="kpi-content">
+        <div class="kpi-label">Total Score</div>
+        <div class="kpi-value" id="scoreKPI">0</div>
+      </div>
+    </div>
+
+    <div class="kpi-item kpi-time">
+      <div class="kpi-icon"><i class="fas fa-clock"></i></div>
+      <div class="kpi-content">
+        <div class="kpi-label">Time Taken</div>
+        <div class="kpi-value" id="timeKPI">0 sec</div>
+      </div>
+    </div>
+
+    <div class="kpi-item kpi-total">
+      <div class="kpi-icon"><i class="fas fa-list-check"></i></div>
+      <div class="kpi-content">
+        <div class="kpi-label">Total Questions</div>
+        <div class="kpi-value" id="totalQKPI">0</div>
+      </div>
+    </div>
+
+    <div class="kpi-item kpi-acc">
+      <div class="kpi-icon"><i class="fas fa-bullseye"></i></div>
+      <div class="kpi-content">
+        <div class="kpi-label">Accuracy</div>
+        <div class="kpi-value" id="accuracyKPI">0%</div>
+      </div>
+    </div>
+
+    <div class="kpi-item kpi-correct">
+      <div class="kpi-icon"><i class="fas fa-circle-check"></i></div>
+      <div class="kpi-content">
+        <div class="kpi-label">Correct</div>
+        <div class="kpi-value" id="correctKPI">0</div>
+      </div>
+    </div>
+
+    <div class="kpi-item kpi-wrong">
+      <div class="kpi-icon"><i class="fas fa-circle-xmark"></i></div>
+      <div class="kpi-content">
+        <div class="kpi-label">Wrong</div>
+        <div class="kpi-value" id="wrongKPI">0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHARTS GRID -->
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-header">
+        <i class="fas fa-chart-simple"></i>
+        <h3>Quiz Score Overview</h3>
+      </div>
+      <div class="chart-box">
+        <canvas id="barChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <i class="fas fa-wave-square"></i>
+        <h3>Performance Trend</h3>
+      </div>
+      <div class="chart-box">
+        <canvas id="lineChart"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-header">
+        <i class="fas fa-chart-pie"></i>
+        <h3>Attempt Distribution</h3>
+      </div>
+      <div class="chart-box">
+        <canvas id="pieChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUESTION BREAKDOWN TABLE -->
+  <div class="table-card">
+    <div class="section-title">
+      <div class="section-title-left">
+        <i class="fas fa-table-list"></i>
+        <h2>Question-wise Answer Review</h2>
+      </div>
+    </div>
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Q.No</th>
+            <th>Question</th>
+            <th>Your Answer</th>
+            <th>Correct Answer</th>
+          </tr>
+        </thead>
+        <tbody id="resultsTable"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const attempted = Number(localStorage.getItem("attempted")) || 0;
+const notAttempted = Number(localStorage.getItem("notAttempted")) || 0;
+const score = Number(localStorage.getItem("score")) || 0;
+const timeTaken = localStorage.getItem("timeTaken") || "0 sec";
+
+let questions = [];
+try {
+  questions = JSON.parse(localStorage.getItem("questions")) || [];
+} catch (e) {
+  questions = [];
+}
+
+const totalQuestions = questions.length || (attempted + notAttempted);
+
+document.getElementById("scoreKPI").innerText = score;
+document.getElementById("timeKPI").innerText = timeTaken;
+document.getElementById("totalQKPI").innerText = totalQuestions;
+
+const table = document.getElementById("resultsTable");
+table.innerHTML = "";
+
+let correctCount = 0;
+let wrongCount = 0;
+
+if (questions.length === 0) {
+  table.innerHTML = `<tr><td colspan="4" class="empty-row">No test submission data found yet. Complete a test to view detailed analysis.</td></tr>`;
+} else {
+  questions.forEach((q, i) => {
+    const options = q.options || q.options_en || q.options_hi || [];
+    const questionText = q.question_en || q.question_hi || q.text || q.q || "-";
+
+    let selectedText = "Not Attempted";
+    let isAttempted = q.selected !== undefined && q.selected !== null;
+    let isCorrect = false;
+
+    if (isAttempted) {
+      const selectedOption = options[q.selected];
+      if (typeof selectedOption === "string") {
+        selectedText = selectedOption;
+      } else if (selectedOption) {
+        selectedText = selectedOption.text || "-";
+        isCorrect = Boolean(selectedOption.isCorrect);
+      }
+    }
+
+    let correctText = "-";
+    const correctOption = options.find(opt => typeof opt === "object" && opt.isCorrect);
+    if (correctOption) {
+      correctText = correctOption.text || "-";
+    } else if (q.correctAnswer) {
+      correctText = q.correctAnswer;
+    }
+
+    if (isAttempted && selectedText === correctText) {
+      isCorrect = true;
+    }
+
+    if (isAttempted) {
+      if (isCorrect) correctCount++;
+      else wrongCount++;
+    }
+
+    const yourClass = !isAttempted ? "skipped" : (isCorrect ? "correct" : "wrong");
+    const yourIcon = !isAttempted ? "fa-minus" : (isCorrect ? "fa-check" : "fa-xmark");
+
+    table.innerHTML += `
+      <tr>
+        <td><span class="qno-badge">${i + 1}</span></td>
+        <td>${questionText}</td>
+        <td><span class="ans-pill ${yourClass}"><i class="fas ${yourIcon}"></i> ${selectedText}</span></td>
+        <td><span class="ans-pill correct"><i class="fas fa-check"></i> ${correctText}</span></td>
+      </tr>`;
+  });
+}
+
+const accuracy = attempted > 0 ? Math.round((correctCount / attempted) * 100) : 0;
+document.getElementById("accuracyKPI").innerText = accuracy + "%";
+document.getElementById("correctKPI").innerText = correctCount;
+document.getElementById("wrongKPI").innerText = wrongCount;
+
+const correctTrend = questions.map(q => {
+  const options = q.options || q.options_en || q.options_hi || [];
+  return (
+    q.selected !== undefined &&
+    q.selected !== null &&
+    options[q.selected] &&
+    options[q.selected].isCorrect
+  ) ? 1 : 0;
+});
+
+new Chart(document.getElementById("barChart"), {
+  type: "bar",
+  data: {
+    labels: ["Attempted", "Not Attempted", "Score"],
+    datasets: [{
+      data: [attempted, notAttempted, score],
+      backgroundColor: ["#2563eb", "#94a3b8", "#16a34a"],
+      borderRadius: 8,
+      maxBarThickness: 46
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, ticks: { precision: 0 } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById("lineChart"), {
+  type: "line",
+  data: {
+    labels: questions.length ? questions.map((_, i) => "Q" + (i + 1)) : ["Q1"],
+    datasets: [{
+      label: "Correct (1) / Wrong (0)",
+      data: questions.length ? correctTrend : [0],
+      borderColor: "#2563eb",
+      backgroundColor: "rgba(37, 99, 235, 0.12)",
+      pointBackgroundColor: "#2563eb",
+      borderWidth: 2.5,
+      tension: 0.35,
+      fill: true
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      y: { min: 0, max: 1, ticks: { stepSize: 1 } },
+      x: { grid: { display: false } }
+    }
+  }
+});
+
+new Chart(document.getElementById("pieChart"), {
+  type: "doughnut",
+  data: {
+    labels: ["Attempted", "Not Attempted"],
+    datasets: [{
+      data: (attempted === 0 && notAttempted === 0) ? [0, 1] : [attempted, notAttempted],
+      backgroundColor: ["#2563eb", "#e2e8f0"],
+      borderWidth: 0
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    cutout: "62%",
+    plugins: {
+      legend: { position: "bottom" }
+    }
+  }
+});
+</script>
+
+</body>
+</html>

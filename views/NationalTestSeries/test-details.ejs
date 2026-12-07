@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover"
+    />
+    <title>National Test Series · Publish Assessment | RIDTECH</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --bg: #f5f6f8;
+        --surface: #ffffff;
+        --surface-muted: #f9fafb;
+        --border: #e5e7eb;
+        --border-strong: #d1d5db;
+        --text: #111827;
+        --text-secondary: #4b5563;
+        --text-muted: #6b7280;
+        --primary: #111827;
+        --primary-hover: #1f2937;
+        --accent: #1d4ed8;
+        --success: #15803d;
+        --danger: #dc2626;
+        --radius: 8px;
+        --radius-lg: 12px;
+      }
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+        background: var(--bg);
+        min-height: 100vh;
+        color: var(--text);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ========= TOP BAR ========= */
+      .topbar {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+      }
+
+      .topbar-inner {
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 14px 20px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .brand-title {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .brand-kicker {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .topbar h1 {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--text);
+        letter-spacing: -0.015em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .step-text {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--text-secondary);
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        padding: 4px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      /* ========= MAIN LAYOUT ========= */
+      .container {
+        width: 100%;
+        max-width: 780px;
+        margin: 0 auto;
+        padding: 28px 20px 56px;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 1px 3px rgba(17, 24, 39, 0.04);
+        overflow: hidden;
+      }
+
+      .card-header {
+        padding: 20px 24px 16px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .card-header h2 {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .card-header p {
+        font-size: 13px;
+        color: var(--text-muted);
+      }
+
+      .card-body {
+        padding: 24px;
+      }
+
+      /* ========= FORM CONTROLS ========= */
+      .form-grid-top {
+        display: grid;
+        grid-template-columns: 1.7fr 1fr;
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+
+      .field-group {
+        margin-bottom: 20px;
+      }
+
+      .field-label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text);
+        margin-bottom: 6px;
+      }
+
+      .required-mark {
+        color: var(--danger);
+        margin-left: 2px;
+      }
+
+      .label-note {
+        font-weight: 400;
+        color: var(--text-muted);
+      }
+
+      .form-control {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius);
+        font-family: inherit;
+        font-size: 14px;
+        color: var(--text);
+        background: var(--surface);
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      .form-control::placeholder {
+        color: #9ca3af;
+      }
+
+      textarea.form-control {
+        min-height: 100px;
+        resize: vertical;
+        line-height: 1.55;
+      }
+
+      .form-control:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.1);
+      }
+
+      .field-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .word-counter {
+        font-weight: 600;
+        color: var(--text-secondary);
+      }
+
+      .word-counter.error {
+        color: var(--danger);
+      }
+
+      /* ========= THUMBNAIL UPLOAD ========= */
+      .thumbnail-box {
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .thumb-left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .thumb-preview-frame {
+        width: 88px;
+        height: 52px;
+        border-radius: 6px;
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-muted);
+        flex-shrink: 0;
+        overflow: hidden;
+      }
+
+      .thumb-preview-frame img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .thumb-meta {
+        min-width: 0;
+      }
+
+      .thumb-title {
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .thumb-sub {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-top: 2px;
+      }
+
+      .thumb-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .btn-upload {
+        background: var(--surface);
+        border: 1px solid var(--border-strong);
+        padding: 8px 14px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text);
+        cursor: pointer;
+        font-family: inherit;
+        white-space: nowrap;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+
+      .btn-upload:hover {
+        background: #f3f4f6;
+        border-color: #9ca3af;
+      }
+
+      .btn-remove-thumb {
+        background: transparent;
+        border: none;
+        padding: 6px 8px;
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--danger);
+        cursor: pointer;
+        font-family: inherit;
+        display: none;
+      }
+
+      .btn-remove-thumb:hover {
+        text-decoration: underline;
+      }
+
+      /* ========= DIVIDER & ACTION BAR ========= */
+      .section-divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 24px 0 20px;
+      }
+
+      .action-row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 20px;
+        min-height: 42px;
+        border-radius: var(--radius);
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease;
+        border: 1px solid var(--border-strong);
+        white-space: nowrap;
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+
+      .btn-secondary:hover:not(:disabled) {
+        background: #f3f4f6;
+        border-color: #9ca3af;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+        border-color: var(--primary);
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: var(--primary-hover);
+        border-color: var(--primary-hover);
+      }
+
+      .visibility-caption {
+        margin-top: 12px;
+        font-size: 12px;
+        color: var(--text-muted);
+        text-align: right;
+      }
+
+      .card-footer {
+        background: var(--surface-muted);
+        border-top: 1px solid var(--border);
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      /* ========= TOAST ========= */
+      .toast {
+        position: fixed;
+        bottom: 24px;
+        left: 50%;
+        transform: translateX(-50%) translateY(80px);
+        background: #111827;
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 10px 18px;
+        border-radius: 8px;
+        box-shadow: 0 10px 25px rgba(17, 24, 39, 0.22);
+        transition: transform 0.25s ease;
+        z-index: 1500;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* ========= TEST LINK MODAL ========= */
+      .link-modal-overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(17, 24, 39, 0.45);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        z-index: 1200;
+      }
+
+      .link-modal-overlay.show {
+        display: flex;
+      }
+
+      .link-modal-card {
+        width: 100%;
+        max-width: 480px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: 22px;
+        box-shadow: 0 20px 45px rgba(17, 24, 39, 0.16);
+      }
+
+      .link-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 8px;
+      }
+
+      .link-modal-header h3 {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .link-modal-close {
+        background: var(--surface-muted);
+        border: 1px solid var(--border);
+        color: var(--text-secondary);
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 12.5px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+      }
+
+      .link-modal-close:hover {
+        background: #e5e7eb;
+        color: var(--text);
+      }
+
+      .link-modal-desc {
+        font-size: 13px;
+        color: var(--text-secondary);
+        margin-bottom: 14px;
+      }
+
+      .link-input-row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .link-input-row input {
+        flex: 1;
+        min-width: 0;
+        padding: 9px 12px;
+        border-radius: var(--radius);
+        border: 1px solid var(--border-strong);
+        background: var(--surface-muted);
+        color: var(--text);
+        font-size: 13px;
+        outline: none;
+      }
+
+      .link-copy-btn {
+        padding: 9px 16px;
+        border-radius: var(--radius);
+        border: 1px solid var(--primary);
+        background: var(--primary);
+        color: #ffffff;
+        font-family: inherit;
+        font-weight: 600;
+        font-size: 13px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .link-copy-btn:hover {
+        background: var(--primary-hover);
+      }
+
+      .link-modal-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .link-action-btn {
+        flex: 1;
+        min-width: 140px;
+        text-align: center;
+        padding: 10px 14px;
+        border-radius: var(--radius);
+        font-size: 13.5px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .link-open-btn {
+        background: var(--success);
+        color: #ffffff;
+      }
+
+      .link-open-btn:hover {
+        background: #166534;
+      }
+
+      .link-channel-btn {
+        background: var(--surface);
+        color: var(--text);
+        border: 1px solid var(--border-strong);
+      }
+
+      .link-channel-btn:hover {
+        background: #f3f4f6;
+      }
+
+      /* ========= RESPONSIVE ========= */
+      @media (max-width: 680px) {
+        .topbar-inner {
+          padding: 12px 16px;
+        }
+
+        .container {
+          padding: 16px 12px 36px;
+        }
+
+        .card-header {
+          padding: 16px;
+        }
+
+        .card-body {
+          padding: 16px;
+        }
+
+        .form-grid-top {
+          grid-template-columns: 1fr;
+          gap: 16px;
+          margin-bottom: 16px;
+        }
+
+        .thumbnail-box {
+          flex-direction: column;
+          align-items: stretch;
+          gap: 12px;
+        }
+
+        .thumb-actions {
+          width: 100%;
+        }
+
+        .btn-upload {
+          flex: 1;
+          text-align: center;
+        }
+
+        .action-row {
+          flex-direction: column-reverse;
+          align-items: stretch;
+        }
+
+        .btn {
+          width: 100%;
+        }
+
+        .visibility-caption {
+          text-align: left;
+        }
+
+        .card-footer {
+          padding: 12px 16px;
+        }
+
+        .toast {
+          white-space: normal;
+          max-width: 88%;
+          text-align: center;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .step-text {
+          display: none;
+        }
+
+        .link-input-row {
+          flex-direction: column;
+        }
+
+        .link-copy-btn {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand-title">
+          <span class="brand-kicker">National Test Series</span>
+          <h1>Publish Assessment</h1>
+        </div>
+        <span class="step-text">Step 2 of 2</span>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <div class="card-header">
+          <div>
+            <h2>Test Details</h2>
+            <p>Review basic information and choose how students can access this test.</p>
+          </div>
+        </div>
+
+        <div class="card-body">
+          <!-- Test Name & Duration -->
+          <div class="form-grid-top">
+            <div>
+              <label class="field-label" for="testName">
+                Test Name <span class="required-mark">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control"
+                id="testName"
+                placeholder="e.g., SSC CGL Mock Test #1"
+                autocomplete="off"
+              />
+            </div>
+
+            <div>
+              <label class="field-label" for="durationMinutes">
+                Duration (Minutes)
+              </label>
+              <input
+                type="number"
+                class="form-control"
+                id="durationMinutes"
+                value="90"
+                min="1"
+                max="300"
+                step="1"
+              />
+              <div class="field-footer">
+                <span>Defaults to 60 minutes if empty</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="field-group">
+            <label class="field-label" for="testDesc">
+              Description <span class="label-note">(optional, max 50 words)</span>
+            </label>
+            <textarea
+              class="form-control"
+              id="testDesc"
+              placeholder="Write instructions, syllabus topics, or exam notes for students..."
+              rows="3"
+            ></textarea>
+            <div class="field-footer">
+              <span>Clear instructions help students prepare before starting.</span>
+              <span>
+                <span id="wordCountDisplay" class="word-counter">0</span> / 50 words
+              </span>
+            </div>
+          </div>
+
+          <!-- Thumbnail Upload -->
+          <div class="field-group" style="margin-bottom: 0;">
+            <label class="field-label">
+              Cover Thumbnail <span class="label-note">(optional)</span>
+            </label>
+            <div class="thumbnail-box">
+              <div class="thumb-left">
+                <div class="thumb-preview-frame" id="thumbPreviewBox">
+                  16:9
+                </div>
+                <div class="thumb-meta">
+                  <div class="thumb-title" id="thumbTitleText">No image selected</div>
+                  <div class="thumb-sub">Recommended 1920x1080 · JPG, PNG or WebP</div>
+                </div>
+              </div>
+
+              <input type="file" id="thumbnailInput" accept="image/*" hidden />
+
+              <div class="thumb-actions">
+                <button type="button" class="btn-remove-thumb" id="removeThumbBtn">
+                  Remove
+                </button>
+                <button type="button" class="btn-upload" id="uploadThumbBtn">
+                  Upload Image
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <hr class="section-divider" />
+
+          <!-- Actions -->
+          <div class="action-row">
+            <button class="btn btn-secondary" type="button" id="savePrivateBtn">
+              Test Link
+            </button>
+            <button type="button" class="btn btn-primary" id="publishBtn">
+              Publish (Public)
+            </button>
+          </div>
+
+          <p class="visibility-caption">
+            Publish (Public) lists this test on All India Test. Test Link saves it as a draft and generates a shareable URL.
+          </p>
+        </div>
+
+        <div class="card-footer">
+          <span>RIDTECH · Teacher Dashboard</span>
+          <span>Visibility: Draft Link or Public</span>
+        </div>
+      </section>
+    </main>
+
+    <div id="toastMsg" class="toast"></div>
+
+    <!-- Generated Test Link Modal -->
+    <div id="testLinkModal" class="link-modal-overlay">
+      <div class="link-modal-card" role="dialog" aria-modal="true">
+        <div class="link-modal-header">
+          <h3>Test Link Generated</h3>
+          <button type="button" class="link-modal-close" id="closeLinkModalBtn">
+            Close
+          </button>
+        </div>
+        <p class="link-modal-desc">
+          Aapka test draft ke roop mein save ho gaya hai. Is link ko share karke students test open kar sakte hain:
+        </p>
+        <div class="link-input-row">
+          <input type="text" id="generatedTestLinkInput" readonly />
+          <button type="button" class="link-copy-btn" id="copyTestLinkBtn">Copy</button>
+        </div>
+        <div class="link-modal-actions">
+          <a href="#" id="openTestLinkAnchor" class="link-action-btn link-open-btn">Open Test</a>
+          <a href="/National-Test-Series/teacher/channel" class="link-action-btn link-channel-btn">Go to Your Channel</a>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const testNameField = document.getElementById("testName");
+      const testDescField = document.getElementById("testDesc");
+      const durationField = document.getElementById("durationMinutes");
+      const wordSpan = document.getElementById("wordCountDisplay");
+      const savePrivateBtn = document.getElementById("savePrivateBtn");
+      const publishBtn = document.getElementById("publishBtn");
+      const thumbPreviewBox = document.getElementById("thumbPreviewBox");
+      const thumbTitleText = document.getElementById("thumbTitleText");
+      const removeThumbBtn = document.getElementById("removeThumbBtn");
+      const thumbnailInput = document.getElementById("thumbnailInput");
+      const uploadThumbBtn = document.getElementById("uploadThumbBtn");
+
+      function showToast(message, isError = false) {
+        const toast = document.getElementById("toastMsg");
+        toast.textContent = message;
+        toast.style.background = isError ? "#991b1b" : "#111827";
+        toast.classList.add("show");
+        setTimeout(() => {
+          toast.classList.remove("show");
+        }, 2600);
+      }
+
+      function countWords(str) {
+        if (!str.trim()) return 0;
+        return str
+          .trim()
+          .split(/\s+/)
+          .filter((w) => w.length > 0).length;
+      }
+
+      function updateWordCount() {
+        const rawText = testDescField.value;
+        const wordCount = countWords(rawText);
+        wordSpan.innerText = wordCount;
+
+        if (wordCount > 50) {
+          wordSpan.classList.add("error");
+        } else {
+          wordSpan.classList.remove("error");
+        }
+        return wordCount;
+      }
+
+      function validateForm() {
+        const name = testNameField.value.trim();
+        const description = testDescField.value.trim();
+        let duration = parseInt(durationField.value, 10);
+
+        if (!name) {
+          showToast("Test name is required", true);
+          testNameField.focus();
+          return null;
+        }
+
+        const words = countWords(description);
+        if (words > 50) {
+          showToast(`Description exceeds 50 words (${words})`, true);
+          testDescField.focus();
+          return null;
+        }
+
+        if (isNaN(duration) || duration < 1) {
+          duration = 60;
+        }
+        if (duration > 300) {
+          duration = 300;
+        }
+
+        return { name, description, duration };
+      }
+
+      function resetThumbnailUI() {
+        if (thumbnailInput) thumbnailInput.value = "";
+        thumbPreviewBox.textContent = "16:9";
+        thumbTitleText.textContent = "No image selected";
+        uploadThumbBtn.textContent = "Upload Image";
+        removeThumbBtn.style.display = "none";
+      }
+
+      testDescField.addEventListener("input", () => {
+        const words = updateWordCount();
+        testDescField.style.borderColor = words > 50 ? "#dc2626" : "var(--border-strong)";
+      });
+
+      testDescField.addEventListener("blur", () => {
+        const words = countWords(testDescField.value);
+        if (words > 50) {
+          showToast(`Description cannot exceed 50 words (current: ${words})`, true);
+          testDescField.focus();
+        } else {
+          testDescField.style.borderColor = "var(--border-strong)";
+        }
+      });
+
+      let isSubmitting = false;
+
+      async function submitTest(visibility, e) {
+        if (e) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+
+        if (isSubmitting) return;
+        isSubmitting = true;
+
+        const validation = validateForm();
+        if (!validation) {
+          isSubmitting = false;
+          return;
+        }
+
+        const { name, description, duration } = validation;
+        const activeButton = visibility === "public" ? publishBtn : savePrivateBtn;
+        const originalText = activeButton.textContent;
+
+        publishBtn.disabled = true;
+        savePrivateBtn.disabled = true;
+        activeButton.textContent =
+          visibility === "public" ? "Publishing..." : "Generating Link...";
+
+        let redirecting = false;
+
+        try {
+          const formData = new FormData();
+          formData.append("name", name);
+          formData.append("description", description);
+          formData.append("subject", "General");
+          formData.append("duration", duration);
+          formData.append("visibility", visibility);
+
+          if (thumbnailInput && thumbnailInput.files && thumbnailInput.files.length > 0) {
+            const file = thumbnailInput.files[0];
+            if (!file.type.startsWith("image/")) {
+              throw new Error("Only image files are allowed");
+            }
+            formData.append("thumbnail", file);
+          }
+
+          const response = await fetch("/National-Test-Series/create-test", {
+            method: "POST",
+            credentials: "include",
+            body: formData,
+          });
+
+          const text = await response.text();
+          let data;
+          try {
+            data = JSON.parse(text);
+          } catch {
+            throw new Error("Server returned invalid response");
+          }
+
+          if (!response.ok || !data.success) {
+            throw new Error(data.msg || "Failed to create test");
+          }
+
+          showToast(
+            visibility === "public"
+              ? "Test Published Successfully"
+              : "Test Link Generated Successfully"
+          );
+
+          resetThumbnailUI();
+
+          if (visibility === "private" && data.shareLink) {
+            const fullUrl = window.location.origin + data.shareLink;
+            const linkInput = document.getElementById("generatedTestLinkInput");
+            const openAnchor = document.getElementById("openTestLinkAnchor");
+            const modal = document.getElementById("testLinkModal");
+            if (linkInput) linkInput.value = fullUrl;
+            if (openAnchor) openAnchor.href = fullUrl;
+            if (modal) modal.classList.add("show");
+          } else {
+            redirecting = true;
+            setTimeout(() => {
+              window.location.href = "/National-Test-Series/teacher/channel";
+            }, 800);
+          }
+        } catch (err) {
+          console.error("SUBMIT ERROR:", err);
+          showToast(err.message || "Server Error", true);
+        } finally {
+          if (!redirecting) {
+            publishBtn.disabled = false;
+            savePrivateBtn.disabled = false;
+            activeButton.textContent = originalText;
+            isSubmitting = false;
+          }
+        }
+      }
+
+      savePrivateBtn.onclick = (e) => submitTest("private", e);
+      publishBtn.onclick = (e) => submitTest("public", e);
+      updateWordCount();
+
+      uploadThumbBtn.addEventListener("click", () => {
+        thumbnailInput.click();
+      });
+
+      removeThumbBtn.addEventListener("click", () => {
+        resetThumbnailUI();
+        showToast("Thumbnail removed");
+      });
+
+      thumbnailInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        if (file.type.startsWith("image/")) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            thumbPreviewBox.innerHTML = `<img src="${ev.target.result}" alt="Thumbnail preview" />`;
+          };
+          reader.readAsDataURL(file);
+        }
+
+        thumbTitleText.textContent = file.name;
+        uploadThumbBtn.textContent = "Change Image";
+        removeThumbBtn.style.display = "inline-block";
+        showToast("Thumbnail selected");
+      });
+
+      durationField.addEventListener("blur", () => {
+        const val = parseInt(durationField.value, 10);
+        if (isNaN(val) || val < 1) {
+          durationField.value = "";
+        } else if (val > 300) {
+          durationField.value = 300;
+        }
+      });
+
+      const closeLinkModalBtn = document.getElementById("closeLinkModalBtn");
+      const copyTestLinkBtn = document.getElementById("copyTestLinkBtn");
+      const testLinkModal = document.getElementById("testLinkModal");
+
+      if (closeLinkModalBtn && testLinkModal) {
+        closeLinkModalBtn.addEventListener("click", () => {
+          testLinkModal.classList.remove("show");
+        });
+      }
+      if (testLinkModal) {
+        testLinkModal.addEventListener("click", (e) => {
+          if (e.target === testLinkModal) testLinkModal.classList.remove("show");
+        });
+      }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && testLinkModal && testLinkModal.classList.contains("show")) {
+          testLinkModal.classList.remove("show");
+        }
+      });
+      if (copyTestLinkBtn) {
+        copyTestLinkBtn.addEventListener("click", async () => {
+          const inp = document.getElementById("generatedTestLinkInput");
+          if (!inp || !inp.value) return;
+          try {
+            await navigator.clipboard.writeText(inp.value);
+            copyTestLinkBtn.textContent = "Copied!";
+            setTimeout(() => (copyTestLinkBtn.textContent = "Copy"), 2000);
+          } catch {
+            inp.select();
+            document.execCommand("copy");
+            copyTestLinkBtn.textContent = "Copied!";
+            setTimeout(() => (copyTestLinkBtn.textContent = "Copy"), 2000);
+          }
+        });
+      }
+    </script>
+    <script src="/js/site-i18n.js"></script>
+  </body>
+</html>

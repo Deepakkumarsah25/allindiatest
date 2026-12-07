@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>YouTube Settings | Channel Monetization (Earn Money)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f9f9f9;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .settings-layout {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      background: #fcfcfc;
+    }
+
+    .settings-sidebar {
+      width: 260px;
+      background: #ffffff;
+      border-right: 1px solid #e8e8e8;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow-y: auto;
+      flex-shrink: 0;
+      transition: width 0.2s ease;
+    }
+
+    .sidebar-header {
+      padding: 28px 24px 20px 24px;
+      border-bottom: 1px solid #efefef;
+      position: sticky;
+      top: 0;
+      background: white;
+      z-index: 2;
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #0f0f0f, #2c2c2c);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-header h2 i {
+      background: none;
+      color: #0a6387f2;
+    }
+
+    .settings-nav {
+      flex: 1;
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      color: #202020;
+      font-weight: 500;
+      margin: 2px 0;
+    }
+
+    .nav-item i {
+      width: 28px;
+      font-size: 1.35rem;
+      text-align: center;
+      color: #4a4a4a;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item span {
+      font-size: 0.95rem;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .nav-item:hover {
+      background-color: #f2f2f2;
+    }
+
+    .nav-item.active {
+      background-color: #e8e8e8;
+      color: #0f0f0f;
+      font-weight: 600;
+    }
+
+    .nav-item.active i {
+      color: #0a6387f2;
+    }
+
+    .divider-nav {
+      height: 1px;
+      background: #ececec;
+      margin: 12px 16px;
+    }
+
+    .settings-content {
+      flex: 1;
+      min-width: 0;
+      overflow-y: auto;
+      padding: 20px 24px 24px 24px;
+      background: #f8fafc;
+    }
+
+    .content-card {
+      width: 100%;
+      max-width: none;
+      min-height: calc(100vh - 44px);
+      margin: 0;
+      background: white;
+      border-radius: 16px;
+      padding: 28px 34px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+      border: 1px solid #e5e7eb;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .content-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 28px;
+      border-bottom: 2px solid #f0f0f0;
+      padding-bottom: 20px;
+    }
+
+    .content-header i {
+      font-size: 2.2rem;
+      color: #0a6387f2;
+    }
+
+    .content-header h1 {
+      font-size: 1.85rem;
+      font-weight: 600;
+      letter-spacing: -0.3px;
+    }
+
+    .setting-detail-list {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .setting-option-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid #f5f5f5;
+      gap: 16px;
+      flex-wrap: nowrap;
+    }
+
+    .setting-option-row>div:first-child {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .option-label {
+      font-weight: 600;
+      color: #1e1e1e;
+      font-size: 1rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .option-desc {
+      font-size: 0.85rem;
+      color: #707070;
+      margin-top: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toggle-switch {
+      width: 52px;
+      height: 28px;
+      background: #cdcdcd;
+      border-radius: 40px;
+      position: relative;
+      display: inline-block;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch.active {
+      background: #0a6387f2;
+    }
+
+    .toggle-switch span {
+      width: 24px;
+      height: 24px;
+      background: white;
+      position: absolute;
+      top: 2px;
+      left: 3px;
+      border-radius: 50%;
+      transition: left 0.2s ease;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle-switch.active span {
+      left: 25px;
+    }
+
+    .select-dropdown {
+      background: #f5f5f5;
+      border: 1px solid #e0e0e0;
+      padding: 8px 16px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: #1e1e1e;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      outline: none;
+    }
+
+    .select-dropdown:hover {
+      background: #eeeeee;
+      border-color: #ccc;
+    }
+
+    .action-button {
+      background: transparent;
+      border: 1px solid #ddd;
+      padding: 8px 20px;
+      border-radius: 40px;
+      font-weight: 500;
+      font-size: 0.85rem;
+      color: #0a6387f2;
+      cursor: pointer;
+      transition: all 0.2s;
+      flex-shrink: 0;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .action-button:hover {
+      background: #f0f7fc;
+      border-color: #0a6387f2;
+    }
+
+    .badge-value {
+      background: #f2f2f2;
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      color: #2c2c2c;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .dynamic-toast-msg {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #212121;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      z-index: 9999;
+      font-family: 'Inter', sans-serif;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      backdrop-filter: blur(4px);
+    }
+
+    @media (max-width: 768px) {
+      .settings-sidebar {
+        width: 80px;
+        min-width: 80px;
+      }
+
+      .sidebar-header h2 span {
+        display: none;
+      }
+
+      .sidebar-header {
+        padding: 20px 0;
+        justify-content: center;
+      }
+
+      .sidebar-header h2 {
+        justify-content: center;
+        gap: 0;
+      }
+
+      .sidebar-header h2 i {
+        font-size: 2rem;
+      }
+
+      .settings-nav {
+        padding: 16px 8px;
+      }
+
+      .nav-item {
+        justify-content: center;
+        padding: 12px 0;
+        gap: 0;
+      }
+
+      .nav-item span {
+        display: none;
+      }
+
+      .nav-item i {
+        font-size: 1.6rem;
+        width: auto;
+      }
+
+      .settings-content {
+        padding: 16px 14px;
+      }
+
+      .content-card {
+        min-height: auto;
+        padding: 18px 16px;
+        border-radius: 14px;
+      }
+
+      .content-header h1 {
+        font-size: 1.45rem;
+      }
+
+      .content-header i {
+        font-size: 1.8rem;
+      }
+
+      .setting-option-row {
+        gap: 12px;
+      }
+
+      .option-label {
+        font-size: 0.85rem;
+      }
+
+      .option-desc {
+        font-size: 0.7rem;
+      }
+
+      .toggle-switch {
+        width: 44px;
+        height: 24px;
+      }
+
+      .toggle-switch span {
+        width: 20px;
+        height: 20px;
+        top: 2px;
+        left: 2px;
+      }
+
+      .toggle-switch.active span {
+        left: 22px;
+      }
+
+      .select-dropdown {
+        padding: 6px 12px;
+        font-size: 0.75rem;
+      }
+
+      .action-button {
+        padding: 6px 14px;
+        font-size: 0.75rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .settings-sidebar {
+        width: 72px;
+      }
+
+      .content-card {
+        padding: 14px 12px;
+      }
+
+      .option-label {
+        font-size: 0.8rem;
+      }
+
+      .option-desc {
+        font-size: 0.65rem;
+      }
+    }
+
+    body.dark-mode {
+      background: #0f0f0f;
+      color: white;
+    }
+
+    body.dark-mode .settings-layout {
+      background: #0f0f0f;
+    }
+
+    body.dark-mode .settings-sidebar {
+      background: #202020;
+      border-right: 1px solid #303030;
+    }
+
+    body.dark-mode .sidebar-header {
+      background: #202020;
+      border-bottom: 1px solid #303030;
+    }
+
+    body.dark-mode .sidebar-header h2 {
+      color: white;
+    }
+
+    body.dark-mode .nav-item {
+      color: white;
+    }
+
+    body.dark-mode .nav-item i {
+      color: #d1d5db;
+    }
+
+    body.dark-mode .nav-item:hover {
+      background: #303030;
+    }
+
+    body.dark-mode .nav-item.active {
+      background: #3f3f3f;
+    }
+
+    body.dark-mode .settings-content {
+      background: #0f0f0f;
+    }
+
+    body.dark-mode .content-card {
+      background: #202020;
+      border: 1px solid #303030;
+    }
+
+    body.dark-mode .content-header h1,
+    body.dark-mode .option-label {
+      color: white;
+    }
+
+    body.dark-mode .option-desc {
+      color: #aaaaaa;
+    }
+
+    body.dark-mode .setting-option-row {
+      border-bottom: 1px solid #303030;
+    }
+
+    body.dark-mode .select-dropdown {
+      background: #303030;
+      color: white;
+      border: 1px solid #404040;
+    }
+
+    body.dark-mode .action-button {
+      border: 1px solid #404040;
+      color: white;
+    }
+
+    body.dark-mode .action-button:hover {
+      background: #303030;
+    }
+
+    body.dark-mode .badge-value {
+      background: #303030;
+      color: white;
+    }
+
+    body.dark-mode .toggle-switch {
+      background: #555;
+    }
+
+    body.dark-mode .toggle-switch.active {
+      background: #0a6387f2;
+    }
+
+    /* Inline sub-panels (Channel Customization, Manage Account, Privacy Dashboard) */
+    .sub-header-clean {
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .sub-header-desc {
+      font-size: 13.5px;
+      color: #64748b;
+      margin-top: 4px;
+    }
+    body.dark-mode .sub-header-desc { color: #9ca3af; }
+    .sub-preview-banner {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 20px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    body.dark-mode .sub-preview-banner { background: #262626; border-color: #363636; }
+    .sub-avatar-preview {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #111827;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }
+    .sub-avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .sub-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+    .sub-banner-actions .sub-btn-secondary {
+      min-height: 36px;
+      padding: 7px 15px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    #subUploadPhotoBtn {
+      background: #111827;
+      border-color: #111827;
+      color: #ffffff;
+    }
+    #subUploadPhotoBtn:hover {
+      background: #1f2937;
+      border-color: #1f2937;
+    }
+    body.dark-mode #subUploadPhotoBtn {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+    body.dark-mode #subUploadPhotoBtn:hover {
+      background: #1d4ed8;
+    }
+    body.dark-mode .sub-avatar-preview { background: #2563eb; }
+    .sub-preview-meta { flex: 1; min-width: 200px; }
+    .sub-preview-name { font-size: 17px; font-weight: 700; color: #0f172a; }
+    body.dark-mode .sub-preview-name { color: #ffffff; }
+    .sub-preview-sub { font-size: 13px; color: #64748b; margin-top: 2px; }
+    .sub-preview-bio { font-size: 13px; color: #475569; margin-top: 5px; line-height: 1.45; word-break: break-word; }
+    body.dark-mode .sub-preview-sub,
+    body.dark-mode .sub-preview-bio { color: #9ca3af; }
+    @media (max-width: 768px) {
+      .sub-preview-banner {
+        display: grid;
+        grid-template-columns: 56px minmax(0, 1fr);
+        grid-template-areas:
+          "avatar actions"
+          "meta meta";
+        column-gap: 24px;
+        row-gap: 12px;
+        align-items: center;
+        padding: 14px;
+      }
+      .sub-avatar-preview {
+        grid-area: avatar;
+        width: 56px;
+        height: 56px;
+      }
+      .sub-banner-actions {
+        grid-area: actions;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: flex-end;
+        width: 100%;
+        margin-left: 0;
+      }
+      .sub-banner-actions .sub-btn-secondary {
+        min-height: 34px;
+        padding: 6px 13px;
+        font-size: 12.5px;
+      }
+      .sub-preview-meta {
+        grid-area: meta;
+        min-width: 0;
+      }
+    }
+    .sub-form-full {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+    .sub-field-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 16px 18px;
+      width: 100%;
+    }
+    body.dark-mode .sub-field-card { background: #222222; border-color: #323232; }
+    .sub-field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .sub-char-count { font-size: 12px; color: #64748b; font-weight: 500; }
+    body.dark-mode .sub-char-count { color: #9ca3af; }
+    .sub-field-group { margin-bottom: 18px; width: 100%; max-width: 100%; }
+    .sub-field-label { display: block; font-size: 13.5px; font-weight: 600; margin-bottom: 0; }
+    .sub-form-control {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #ffffff;
+      color: #0f172a;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .sub-form-control:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+    textarea.sub-form-control { min-height: 104px; resize: vertical; }
+    body.dark-mode .sub-form-control { background: #191919; border-color: #404040; color: #ffffff; }
+    .sub-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+    .sub-actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid #e5e7eb;
+    }
+    body.dark-mode .sub-actions-bar { border-color: #303030; }
+    .sub-actions-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-left: auto;
+    }
+    .sub-btn-primary {
+      background: #111827;
+      color: #ffffff;
+      border: 1px solid #111827;
+      padding: 10px 22px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .sub-btn-primary:hover { background: #1f2937; }
+    .sub-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+    body.dark-mode .sub-btn-primary { background: #2563eb; border-color: #2563eb; }
+    body.dark-mode .sub-btn-primary:hover { background: #1d4ed8; }
+    .sub-btn-secondary {
+      text-decoration: none;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 9px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      transition: background 0.15s ease;
+    }
+    .sub-btn-secondary:hover { background: #f1f5f9; }
+    body.dark-mode .sub-btn-secondary { background: #262626; border-color: #404040; color: #ffffff; }
+    body.dark-mode .sub-btn-secondary:hover { background: #333333; }
+    .sub-btn-danger {
+      background: #ffffff;
+      color: #dc2626;
+      border: 1px solid #fca5a5;
+      padding: 9px 18px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sub-btn-danger:hover { background: #fef2f2; }
+    body.dark-mode .sub-btn-danger { background: #262626; border-color: #7f1d1d; color: #f87171; }
+    .sub-info-grid,
+    .sub-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .sub-info-tile,
+    .sub-stat-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    body.dark-mode .sub-info-tile,
+    body.dark-mode .sub-stat-card { background: #262626; border-color: #363636; }
+    .sub-info-label,
+    .sub-stat-label { font-size: 12px; color: #64748b; font-weight: 600; margin-bottom: 4px; }
+    body.dark-mode .sub-info-label,
+    body.dark-mode .sub-stat-label { color: #9ca3af; }
+    .sub-info-val { font-size: 14.5px; font-weight: 700; word-break: break-word; }
+    .sub-stat-num { font-size: 24px; font-weight: 700; margin-top: 4px; }
+    .sub-section-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; padding-top: 16px; border-top: 1px solid #e5e7eb; }
+    body.dark-mode .sub-section-title { border-color: #303030; }
+    .sub-status-msg { margin-top: 14px; font-size: 13.5px; font-weight: 600; display: none; }
+    .sub-status-msg.ok { color: #16a34a; display: block; }
+    .sub-status-msg.err { color: #dc2626; display: block; }
+  </style>
+</head>
+
+<body>
+  <div class="settings-layout">
+    <aside class="settings-sidebar">
+      <div class="sidebar-header">
+        <h2><i class="fas fa-book-open" style="color: red;"></i> <span>Settings</span></h2>
+      </div>
+      <div class="settings-nav">
+        <div class="nav-item active" data-section="account"><i class="fas fa-user-circle"></i><span>Account</span></div>
+        <div class="nav-item" data-section="notification"><i class="fas fa-bell"></i><span>Notification</span></div>
+        <div class="nav-item" data-section="privacy"><i class="fas fa-lock"></i><span>Privacy</span></div>
+        <div class="nav-item" data-section="billing"><i class="fas fa-credit-card"></i><span>Billing</span></div>
+        <!-- Monetization section added -->
+        <div class="nav-item" data-section="monetization"><i
+            class="fas fa-money-bill-wave"></i><span>Monetization</span></div>
+        <div class="divider-nav"></div>
+        <div class="nav-item" data-section="advanced"><i class="fas fa-microchip"></i><span>Advanced</span></div>
+      </div>
+    </aside>
+
+    <main class="settings-content" id="dynamicContentArea">
+      <div class="content-card">
+        <div id="contentCard"></div>
+        <%- include("./channel-customization/edit-channel.ejs") %>
+        <%- include("./manage-account/manage-account.ejs") %>
+        <%- include("./privacy-dashboard/privacy-dashboard.ejs") %>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Dark mode
+    if (localStorage.getItem("theme") === "dark") {
+      document.body.classList.add("dark-mode");
+    }
+
+    function showToast(msg) {
+      let existing = document.querySelector('.dynamic-toast-msg');
+      if (existing) existing.remove();
+      let toast = document.createElement('div');
+      toast.className = 'dynamic-toast-msg';
+      toast.innerText = msg;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 2500);
+    }
+
+    const serverCurrentUser = <%- JSON.stringify(typeof currentUser !== 'undefined' ? currentUser : null) %>;
+    const savedPreferredLang = (serverCurrentUser && serverCurrentUser.preferredLanguage)
+      || localStorage.getItem("ridtech_lang")
+      || "English";
+    if (serverCurrentUser && serverCurrentUser.preferredLanguage) {
+      localStorage.setItem("ridtech_lang", serverCurrentUser.preferredLanguage);
+    }
+
+    // State
+    const settingsState = {
+  account: {
+    emailPref: Boolean(serverCurrentUser && serverCurrentUser.emailPreferences),
+    preferredLanguage: savedPreferredLang === "Hindi" ? "Hindi" : "English"
+  },
+  notification: {
+    push: true,
+    email: false,
+    subscriptions: true,
+    comments: true,
+    recommendations: false
+  },
+  privacy: {
+    privatePlaylists: true,
+    watchHistory: false,
+    incognitoDefault: false,
+    subscriptionsVisibility: "Private"
+  },
+  billing: {
+    autoRenewal: false,
+    premiumStatus: "Inactive"
+  },
+  monetization: {
+    enabled: false,
+    status: "Pending",
+    paymentLinked: false,
+    paymentAccount: "Not linked",
+    estimatedEarnings: "₹0.00",
+    threshold: "₹100"
+  },
+  advanced: {
+    devOptions: false,
+    debugLogging: false,
+    codecPref: "Automatic"
+  }
+};
+
+    // Content map
+    const contentMap = {
+      account: {
+        title: "Account",
+        icon: "fas fa-user-circle",
+        settings: [
+          { label: "Google Account", desc: "Manage your email and personal data", type: "info", value: (serverCurrentUser && serverCurrentUser.email) ? serverCurrentUser.email : "Not logged in", noI18nValue: Boolean(serverCurrentUser && serverCurrentUser.email) },
+          { label: "Channel customization", desc: "Change channel art and branding", type: "action", actionText: "Edit channel" },
+          { label: "Email preferences", desc: "Receive updates and promotions", type: "toggle", stateKey: "emailPref" },
+          { label: "Language & Region", desc: "Set preferred language", type: "select", options: ["English", "Hindi"], stateKey: "preferredLanguage" },
+          { label: "Manage your account", desc: "Update account security, personal info & privacy preferences", type: "action", actionText: "Manage your account" },
+          { label: "Privacy dashboard", desc: "Manage your data controls", type: "action", actionText: "Go to dashboard" }
+        ]
+      },
+      notification: {
+        title: "Notifications",
+        icon: "fas fa-bell",
+        settings: [
+          { label: "Push notifications", desc: "Real-time alerts on device", type: "toggle", stateKey: "push" },
+          { label: "Email notifications", desc: "Weekly digest updates", type: "toggle", stateKey: "email" },
+          { label: "Comment & reply alerts", desc: "Direct interaction alerts", type: "toggle", stateKey: "comments" },
+          { label: "Recommended updates", desc: "Personalized suggestions", type: "toggle", stateKey: "recommendations" }
+        ]
+      },
+      privacy: {
+        title: "Privacy",
+        icon: "fas fa-lock",
+        settings: [
+          { label: "Keep playlists private", desc: "Only you view private playlists", type: "toggle", stateKey: "privatePlaylists" },
+          { label: "Watch history", desc: "Pause watch history", type: "toggle", stateKey: "watchHistory" },
+          { label: "Search history", desc: "Clear search activity", type: "action", actionText: "Clear history" },
+          { label: "Subscriptions visibility", desc: "Who sees your subscriptions", type: "select", stateKey: "subscriptionsVisibility", options: ["Public", "Private", "Subscribers only"] },
+          { label: "Incognito default", desc: "Start in incognito mode", type: "toggle", stateKey: "incognitoDefault" }
+        ]
+      },
+      billing: {
+        title: "Billing & Payments",
+        icon: "fas fa-credit-card",
+        settings: [
+          { label: "YouTube Premium", desc: "Membership status", type: "badge", value: "Inactive" },
+          { label: "Payment methods", desc: "Manage cards & UPI", type: "action", actionText: "Manage payments" },
+          { label: "Purchase history", desc: "Super Chats & memberships", type: "action", actionText: "View history" },
+          { label: "Auto-renewal", desc: "Auto renew premium", type: "toggle", stateKey: "autoRenewal" },
+          { label: "Billing address", desc: "Default invoice address", type: "action", actionText: "Edit address" }
+        ]
+      },
+      monetization: {
+        title: "Channel Monetization",
+        icon: "fas fa-money-bill-wave",
+        settings: [
+          { label: "Monetization status", desc: "EdTech Partner", type: "dynamicBadge", getValue: (s) => s.monetization.status },
+          {
+            label: "Apply for Monetization",
+            desc: "500 Followers + 1000 Views required",
+            type: "monetizationApplyOrStatus"
+          },
+          { label: "Payment account", desc: "Where earnings are deposited", type: "dynamicBadge", getValue: (s) => s.monetization.paymentAccount },
+          { label: "Link AdSense account", desc: "Connect Google AdSense for payouts", type: "action", actionText: "Link AdSense account" },
+          { label: "Minimum payout threshold", desc: "Amount needed to receive payment", type: "badge", value: () => settingsState.monetization.threshold },
+          { label: "Estimated earnings (this month)", desc: "Based on views, engagement & ads", type: "dynamicBadge", getValue: (s) => s.monetization.estimatedEarnings },
+          { label: "Withdraw earnings", desc: "View earning records, edit bank details & request payout", type: "action", actionText: "Withdraw earnings" }
+        ]
+      },
+      advanced: {
+        title: "Advanced",
+        icon: "fas fa-microchip",
+        settings: [
+          { label: "Developer options", desc: "Experimental features", type: "toggle", stateKey: "devOptions" },
+          { label: "Network proxy", desc: "Custom proxy for streaming", type: "action", actionText: "Configure proxy" },
+          { label: "Reset settings", desc: "Restore defaults", type: "action", actionText: "Reset now" },
+          { label: "Debug logging", desc: "Share logs for support", type: "toggle", stateKey: "debugLogging" },
+          { label: "Codec preferences", desc: "Override video codec", type: "select", stateKey: "codecPref", options: ["Automatic", "H.264", "VP9", "AV1"] }
+        ]
+      }
+    };
+
+    function renderContent(sectionKey) {
+      const data = contentMap[sectionKey];
+      if (!data) return;
+      const container = document.getElementById('contentCard');
+      if (!container) return;
+
+      let settingsHtml = '';
+      data.settings.forEach(setting => {
+        if (setting.type === 'toggle') {
+          const currentState = settingsState[sectionKey][setting.stateKey];
+          settingsHtml += `
+          <div class="setting-option-row">
+            <div><div class="option-label">${setting.label}</div><div class="option-desc">${setting.desc}</div></div>
+            <div class="toggle-switch ${currentState ? 'active' : ''}" data-section="${sectionKey}" data-state-key="${setting.stateKey}"><span></span></div>
+          </div>`;
+        } else if (setting.type === 'select') {
+          const currentValue = settingsState[sectionKey][setting.stateKey];
+          let optionsHtml = '';
+          setting.options.forEach(opt => { optionsHtml += `<option value="${opt}" ${currentValue === opt ? 'selected' : ''}>${opt}</option>`; });
+          settingsHtml += `
+          <div class="setting-option-row">
+            <div><div class="option-label">${setting.label}</div><div class="option-desc">${setting.desc}</div></div>
+            <select class="select-dropdown" data-section="${sectionKey}" data-state-key="${setting.stateKey}">${optionsHtml}</select>
+          </div>`;
+        } else if (setting.type === 'badge') {
+          let displayValue = typeof setting.value === 'function' ? setting.value() : setting.value;
+          if (setting.label === 'YouTube Premium') displayValue = settingsState.billing.premiumStatus;
+          settingsHtml += `
+          <div class="setting-option-row">
+            <div><div class="option-label">${setting.label}</div><div class="option-desc">${setting.desc}</div></div>
+            <div class="badge-value">${displayValue}</div>
+          </div>`;
+        } else if (setting.type === 'dynamicBadge') {
+          let val = setting.getValue(settingsState);
+          let badgeStyle = '';
+          if (val === 'Active') badgeStyle = 'background:#dcfce7;color:#15803d;';
+          else if (val === 'Pending') badgeStyle = 'background:#fef3c7;color:#b45309;';
+          else if (val === 'Rejected') badgeStyle = 'background:#fee2e2;color:#b91c1c;';
+          settingsHtml += `
+          <div class="setting-option-row">
+            <div><div class="option-label">${setting.label}</div><div class="option-desc">${setting.desc}</div></div>
+            <div class="badge-value" ${badgeStyle ? `style="${badgeStyle}"` : ''}>${val}</div>
+          </div>`;
+        } else if (setting.type === 'monetizationApplyOrStatus') {
+          const mStatus = settingsState.monetization.status;
+          let controlHtml = `<button class="action-button" data-section="${sectionKey}" data-action="Apply Now">Apply Now</button>`;
+          if (mStatus === 'Active') {
+            controlHtml = `<div class="badge-value" style="background:#dcfce7;color:#15803d;">Active</div>`;
+          } else if (mStatus === 'Pending') {
+            controlHtml = `<div class="badge-value" style="background:#fef3c7;color:#b45309;">Pending</div>`;
+          }
+          settingsHtml += `
+          <div class="setting-option-row">
+            <div><div class="option-label">${setting.label}</div><div class="option-desc">${setting.desc}</div></div>
+            ${controlHtml}
+          </div>`;
+        } else if (setting.type === 'action') {
+          settingsHtml += `
+          <div class="setting-option-row">
+            <div><div class="option-label">${setting.label}</div><div class="option-desc">${setting.desc}</div></div>
+            <button class="action-button" data-section="${sectionKey}" data-action="${setting.actionText}">${setting.actionText}</button>
+          </div>`;
+        } else if (setting.type === 'info') {
+          settingsHtml += `
+          <div class="setting-option-row">
+            <div><div class="option-label">${setting.label}</div><div class="option-desc">${setting.desc}</div></div>
+            <div class="badge-value" ${setting.noI18nValue ? 'data-no-i18n="true"' : ''}>${setting.value}</div>
+          </div>`;
+        }
+      });
+      container.innerHTML = `
+      <div class="content-header"><i class="${data.icon}"></i><h1>${data.title}</h1></div>
+      <div class="setting-detail-list">${settingsHtml}</div>
+      <div style="margin-top: 28px; padding-top: 16px; border-top: 1px solid #f0f0f0; font-size: 0.7rem; color: #aaa; text-align: center;">
+        ⚡ Monetization EdTech Partner Partner Program | Earn from your channel
+      </div>`;
+      attachEventListeners();
+      if (window.applySiteLanguage) {
+        window.applySiteLanguage(settingsState.account.preferredLanguage);
+      }
+    }
+
+    function attachEventListeners() {
+      document.querySelectorAll('.toggle-switch').forEach(toggle => {
+        toggle.removeEventListener('click', toggleHandler);
+        toggle.addEventListener('click', toggleHandler);
+      });
+      document.querySelectorAll('.select-dropdown').forEach(select => {
+        select.removeEventListener('change', selectHandler);
+        select.addEventListener('change', selectHandler);
+      });
+      document.querySelectorAll('.action-button').forEach(btn => {
+        btn.removeEventListener('click', actionHandler);
+        btn.addEventListener('click', actionHandler);
+      });
+    }
+
+    async function toggleHandler(e) {
+      const toggle = e.currentTarget;
+      const section = toggle.getAttribute('data-section');
+      const stateKey = toggle.getAttribute('data-state-key');
+      const isActive = toggle.classList.contains('active');
+      const newState = !isActive;
+
+      if (section === 'account' && stateKey === 'emailPref') {
+        if (!serverCurrentUser) {
+          showToast("Please login first to save email preferences");
+          return;
+        }
+        settingsState.account.emailPref = newState;
+        renderContent(section);
+        try {
+          const res = await fetch('/api/settings/account-preferences', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ emailPreferences: newState })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.msg || "Failed to update email preferences");
+          showToast(
+            newState
+              ? "Email updates enabled — website & feature updates will be emailed to you"
+              : "Email updates turned OFF"
+          );
+        } catch (err) {
+          settingsState.account.emailPref = !newState;
+          renderContent(section);
+          showToast(err.message || "Error updating email preferences");
+        }
+        return;
+      }
+
+      if (section && stateKey && settingsState[section]) {
+        settingsState[section][stateKey] = newState;
+        renderContent(section);
+        showToast(`${stateKey} turned ${newState ? 'ON' : 'OFF'}`);
+      }
+    }
+
+    async function selectHandler(e) {
+      const select = e.currentTarget;
+      const section = select.getAttribute('data-section');
+      const stateKey = select.getAttribute('data-state-key');
+      const newValue = select.value;
+
+      if (section === 'account' && stateKey === 'preferredLanguage') {
+        settingsState.account.preferredLanguage = newValue;
+        if (window.setSiteLanguage) {
+          window.setSiteLanguage(newValue);
+        } else {
+          localStorage.setItem("ridtech_lang", newValue);
+        }
+        renderContent(section);
+        if (serverCurrentUser) {
+          fetch('/api/settings/account-preferences', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ preferredLanguage: newValue })
+          }).catch(() => {});
+        }
+        showToast(`Language changed to ${newValue}`);
+        return;
+      }
+
+      if (section && stateKey && settingsState[section]) {
+        settingsState[section][stateKey] = newValue;
+        renderContent(section);
+        showToast(`${stateKey} updated to ${newValue}`);
+      }
+    }
+
+    function actionHandler(e) {
+      const btn = e.currentTarget;
+      const section = btn.getAttribute('data-section');
+      const action = btn.getAttribute('data-action');
+
+      // Monetization logic
+      if (section === 'monetization') {
+        if (action === 'Apply Now') {
+
+          fetch('/api/monetization/check')
+            .then(res => res.json())
+            .then(data => {
+
+              if (!data.success) {
+                alert(data.message);
+                return;
+              }
+
+              window.location.href = "/monetization/apply";
+
+            })
+            .catch(err => {
+              console.log(err);
+              alert("Server Error");
+            });
+
+          return;
+        }
+        if (action === 'Link AdSense account') {
+          if (settingsState.monetization.paymentAccount === 'Not linked') {
+            settingsState.monetization.paymentAccount = 'AdSense (creator@gmail.com)';
+            settingsState.monetization.paymentLinked = true;
+            showToast("🔗 AdSense account linked successfully. Future payments will be sent here.");
+            renderContent(section);
+          } else {
+            showToast("✅ Payment account already linked: " + settingsState.monetization.paymentAccount);
+          }
+          return;
+        }
+        if (action === 'Withdraw earnings') {
+          window.location.href = "/monetization/earnings";
+          return;
+        }
+      }
+
+      // Account actions -> open inline inside right panel without leaving Settings sidebar
+      if (action === "Edit channel") {
+        setActiveSection("channelCustomization");
+        return;
+      }
+      if (action === "Manage your account") {
+        setActiveSection("manageAccount");
+        return;
+      }
+      if (action === "Go to dashboard") {
+        setActiveSection("privacyDashboard");
+        return;
+      }
+      if (action === "Clear history") {
+        showToast("🗑️ Search history cleared (demo)");
+        renderContent(section);
+        return;
+      } else if (action === "Reset now") showToast("⚙️ Settings reset to default (demo)");
+      else if (action === "Manage payments") showToast("💳 Payment methods & subscriptions demo");
+      else if (action === "Configure proxy") showToast("🌐 Proxy configuration would open");
+      else showToast(`🖱️ ${action} — feature ready`);
+
+      renderContent(section);
+    }
+
+    // Navigation with full browser + in-settings previous-section history
+    const navItems = document.querySelectorAll('.nav-item');
+    const mainContentCard = document.getElementById('contentCard');
+    const subPanelIds = {
+      channelCustomization: 'channelCustomizationPanel',
+      manageAccount: 'manageAccountPanel',
+      privacyDashboard: 'privacyDashboardPanel'
+    };
+    let currentSectionId = null;
+    const sectionHistoryStack = [];
+
+    function hideAllSubPanels() {
+      Object.values(subPanelIds).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+    }
+
+    function setActiveSection(sectionId, opts) {
+      const options = opts || { pushState: true, recordStack: true };
+      const target = (subPanelIds[sectionId] || contentMap[sectionId]) ? sectionId : 'account';
+      if (options.recordStack !== false && currentSectionId && currentSectionId !== target) {
+        sectionHistoryStack.push(currentSectionId);
+      }
+
+      const isSubPanel = Boolean(subPanelIds[target]);
+      const sidebarSection = isSubPanel ? 'account' : target;
+      navItems.forEach(item => {
+        if (item.getAttribute('data-section') === sidebarSection) item.classList.add('active');
+        else item.classList.remove('active');
+      });
+
+      hideAllSubPanels();
+      if (isSubPanel) {
+        mainContentCard.style.display = 'none';
+        const targetPanel = document.getElementById(subPanelIds[target]);
+        if (targetPanel) targetPanel.style.display = 'block';
+        if (window.applySiteLanguage) window.applySiteLanguage(settingsState.account.preferredLanguage);
+      } else {
+        mainContentCard.style.display = 'block';
+        renderContent(target);
+      }
+
+      if (options.pushState !== false && currentSectionId !== target) {
+        const nextUrl = target === 'account' ? '/setting' : '/setting?section=' + encodeURIComponent(target);
+        history.pushState({ section: target }, '', nextUrl);
+      }
+      currentSectionId = target;
+    }
+
+    window.addEventListener('popstate', (event) => {
+      if (event.state && event.state.section) {
+        if (sectionHistoryStack.length > 0) sectionHistoryStack.pop();
+        setActiveSection(event.state.section, { pushState: false, recordStack: false });
+      } else {
+        const params = new URLSearchParams(window.location.search);
+        const sec = params.get('section') || 'account';
+        setActiveSection(sec, { pushState: false, recordStack: false });
+      }
+    });
+
+    navItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const section = item.getAttribute('data-section');
+        if (section) setActiveSection(section);
+      });
+    });
+
+    document.querySelectorAll('[data-back-account]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (sectionHistoryStack.length > 0) {
+          window.history.back();
+        } else {
+          setActiveSection('account', { pushState: true, recordStack: false });
+        }
+      });
+    });
+
+    // Inline Channel Customization Form
+    const subChannelNameInput = document.getElementById('subChannelNameInput');
+    const subChannelBioInput = document.getElementById('subChannelBioInput');
+    const subAvatarPreview = document.getElementById('subAvatarPreview');
+    const subNamePreview = document.getElementById('subNamePreview');
+    const subBioPreview = document.getElementById('subBioPreview');
+    const subNameCharCount = document.getElementById('subNameCharCount');
+    const subBioCharCount = document.getElementById('subBioCharCount');
+    const subProfileImageInput = document.getElementById('subProfileImageInput');
+    const subUploadPhotoBtn = document.getElementById('subUploadPhotoBtn');
+    const subSaveChannelBtn = document.getElementById('subSaveChannelBtn');
+    const subChannelStatusMsg = document.getElementById('subChannelStatusMsg');
+    let selectedChannelPhoto = null;
+
+    if (subUploadPhotoBtn && subProfileImageInput) {
+      subUploadPhotoBtn.addEventListener('click', () => subProfileImageInput.click());
+      subAvatarPreview?.addEventListener('click', () => subProfileImageInput.click());
+      subProfileImageInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('Please select a valid image file');
+          return;
+        }
+        selectedChannelPhoto = file;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          if (subAvatarPreview) {
+            subAvatarPreview.innerHTML = `<img src="${ev.target.result}" alt="Channel photo preview" />`;
+          }
+        };
+        reader.readAsDataURL(file);
+        subUploadPhotoBtn.textContent = 'Change Photo';
+      });
+    }
+
+    if (subChannelNameInput) {
+      subChannelNameInput.addEventListener('input', () => {
+        const raw = subChannelNameInput.value;
+        const val = raw.trim() || 'My Channel';
+        if (subNamePreview) subNamePreview.textContent = val;
+        if (subAvatarPreview && !subAvatarPreview.querySelector('img')) {
+          subAvatarPreview.textContent = val.charAt(0).toUpperCase();
+        }
+        if (subNameCharCount) subNameCharCount.textContent = raw.length + ' / 80';
+      });
+    }
+
+    if (subChannelBioInput) {
+      subChannelBioInput.addEventListener('input', () => {
+        const raw = subChannelBioInput.value;
+        if (subBioPreview) subBioPreview.textContent = raw.trim() || 'No channel description added yet.';
+        if (subBioCharCount) subBioCharCount.textContent = raw.length + ' / 300';
+      });
+    }
+
+    document.getElementById('inlineChannelForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const channelName = (subChannelNameInput?.value || '').trim();
+      const channelBio = (subChannelBioInput?.value || '').trim();
+      if (channelName.length < 2) {
+        subChannelStatusMsg.className = 'sub-status-msg err';
+        subChannelStatusMsg.textContent = 'Channel name must be at least 2 characters.';
+        return;
+      }
+      subSaveChannelBtn.disabled = true;
+      subSaveChannelBtn.textContent = selectedChannelPhoto ? 'Uploading & Saving...' : 'Saving...';
+      subChannelStatusMsg.className = 'sub-status-msg';
+
+      try {
+        const formData = new FormData();
+        formData.append('channelName', channelName);
+        formData.append('channelBio', channelBio);
+        if (selectedChannelPhoto) {
+          formData.append('profileImage', selectedChannelPhoto);
+        }
+
+        const res = await fetch('/api/settings/channel-customization', {
+          method: 'POST',
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.msg || 'Update failed');
+        if (subNamePreview) subNamePreview.textContent = data.channelName;
+        if (data.profileImage && subAvatarPreview) {
+          subAvatarPreview.innerHTML = `<img src="${data.profileImage}" alt="${data.channelName}" />`;
+          if (subUploadPhotoBtn) subUploadPhotoBtn.textContent = 'Change Photo';
+        } else if (subAvatarPreview && !subAvatarPreview.querySelector('img')) {
+          subAvatarPreview.textContent = data.channelName.charAt(0).toUpperCase();
+        }
+        selectedChannelPhoto = null;
+        if (subProfileImageInput) subProfileImageInput.value = '';
+        const acctChan = document.getElementById('subAccountChannelName');
+        if (acctChan) acctChan.textContent = data.channelName;
+        subChannelStatusMsg.className = 'sub-status-msg ok';
+        subChannelStatusMsg.textContent = data.msg || 'Channel updated successfully';
+        showToast('Channel updated');
+      } catch (err) {
+        subChannelStatusMsg.className = 'sub-status-msg err';
+        subChannelStatusMsg.textContent = err.message || 'Server error';
+      } finally {
+        subSaveChannelBtn.disabled = false;
+        subSaveChannelBtn.textContent = 'Save Changes';
+      }
+    });
+
+    // Inline Manage Account Email Update Form
+    const subNewEmailInput = document.getElementById('subNewEmailInput');
+    const subCurrentEmailDisplay = document.getElementById('subCurrentEmailDisplay');
+    const subUpdateEmailBtn = document.getElementById('subUpdateEmailBtn');
+    const subEmailStatusMsg = document.getElementById('subEmailStatusMsg');
+
+    document.getElementById('inlineEmailForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = (subNewEmailInput?.value || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        subEmailStatusMsg.className = 'sub-status-msg err';
+        subEmailStatusMsg.textContent = 'Please enter a valid email address.';
+        return;
+      }
+      subUpdateEmailBtn.disabled = true;
+      subUpdateEmailBtn.textContent = 'Updating...';
+      subEmailStatusMsg.className = 'sub-status-msg';
+
+      try {
+        const res = await fetch('/api/settings/update-email', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.msg || 'Failed to update email');
+
+        if (subCurrentEmailDisplay) subCurrentEmailDisplay.textContent = data.email;
+        if (subNewEmailInput) subNewEmailInput.value = data.email;
+        const chanEmail = document.getElementById('subChannelEmail');
+        if (chanEmail) chanEmail.textContent = data.email;
+        const privEmail = document.getElementById('subPrivacyEmailStat');
+        if (privEmail) privEmail.textContent = data.email;
+        contentMap.account.settings[0].value = data.email;
+        if (serverCurrentUser) serverCurrentUser.email = data.email;
+
+        subEmailStatusMsg.className = 'sub-status-msg ok';
+        subEmailStatusMsg.textContent = 'Email updated in real time: ' + data.email;
+        showToast('Email updated');
+      } catch (err) {
+        subEmailStatusMsg.className = 'sub-status-msg err';
+        subEmailStatusMsg.textContent = err.message || 'Server error';
+      } finally {
+        subUpdateEmailBtn.disabled = false;
+        subUpdateEmailBtn.textContent = 'Update Email';
+      }
+    });
+
+    // Inline Privacy Dashboard Controls
+    const subPrivacyStatusMsg = document.getElementById('subPrivacyStatusMsg');
+    document.querySelectorAll('.privacy-toggle-switch').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const key = btn.getAttribute('data-privacy-key');
+        const nextVal = !btn.classList.contains('active');
+        btn.classList.toggle('active', nextVal);
+        try {
+          const res = await fetch('/api/settings/privacy', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ [key]: nextVal })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) throw new Error(data.msg || 'Update failed');
+          if (subPrivacyStatusMsg) {
+            subPrivacyStatusMsg.className = 'sub-status-msg ok';
+            subPrivacyStatusMsg.textContent = 'Privacy setting saved';
+          }
+          showToast('Privacy setting saved');
+        } catch (err) {
+          btn.classList.toggle('active', !nextVal);
+          if (subPrivacyStatusMsg) {
+            subPrivacyStatusMsg.className = 'sub-status-msg err';
+            subPrivacyStatusMsg.textContent = err.message || 'Error saving setting';
+          }
+        }
+      });
+    });
+
+    document.getElementById('subClearHistoryBtn')?.addEventListener('click', async () => {
+      if (!confirm('Clear all your view history?')) return;
+      try {
+        const res = await fetch('/National-Test-Series/history/clear', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.msg || 'Failed to clear history');
+        const viewedStat = document.getElementById('subViewedCountStat');
+        if (viewedStat) viewedStat.textContent = '0';
+        if (subPrivacyStatusMsg) {
+          subPrivacyStatusMsg.className = 'sub-status-msg ok';
+          subPrivacyStatusMsg.textContent = 'View history cleared';
+        }
+        showToast('View history cleared');
+      } catch (err) {
+        if (subPrivacyStatusMsg) {
+          subPrivacyStatusMsg.className = 'sub-status-msg err';
+          subPrivacyStatusMsg.textContent = err.message || 'Could not clear history';
+        }
+      }
+    });
+fetch("/api/monetization-status")
+  .then(res => res.json())
+  .then(data => {
+
+    if (data.status === "Approved") {
+      settingsState.monetization.status = "Active";
+      settingsState.monetization.paymentAccount = "Active";
+    } else if (data.status === "Pending") {
+      settingsState.monetization.status = "Pending";
+      settingsState.monetization.paymentAccount = "Pending";
+    } else if (data.status === "Rejected") {
+      settingsState.monetization.status = "Rejected";
+      settingsState.monetization.paymentAccount = "Not linked";
+    } else {
+      settingsState.monetization.status = "Inactive";
+      settingsState.monetization.paymentAccount = "Not linked";
+    }
+
+    if (data.estimatedEarnings) {
+      settingsState.monetization.estimatedEarnings = data.estimatedEarnings;
+    }
+
+    if (currentSectionId === "monetization") {
+      renderContent("monetization");
+    }
+
+  })
+  .catch(err => {
+    console.log(err);
+  });
+    // Initial render
+    const initialSection = <%- JSON.stringify(typeof initialSection !== 'undefined' ? initialSection : 'account') %>;
+    const startSec = initialSection || 'account';
+    const startUrl = startSec === 'account' ? '/setting' : '/setting?section=' + encodeURIComponent(startSec);
+    history.replaceState({ section: startSec }, '', startUrl);
+    setActiveSection(startSec, { pushState: false, recordStack: false });
+  </script>
+  <script src="/js/site-i18n.js"></script>
+</body>
+
+</html>

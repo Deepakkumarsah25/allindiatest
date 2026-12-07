@@ -1,0 +1,78 @@
+<div class="subpanel-wrap" id="channelCustomizationPanel" style="display:none;">
+  <div class="content-header sub-header-clean">
+    <div>
+      <h1>Channel Customization</h1>
+      <p class="sub-header-desc">Update your channel photo, name, and description shown on your profile and test cards</p>
+    </div>
+    <button type="button" class="sub-btn-secondary" data-back-account>Back to Account</button>
+  </div>
+
+  <% if (currentUser) { %>
+    <div class="sub-preview-banner">
+      <div class="sub-avatar-preview" id="subAvatarPreview" data-no-i18n="true" title="Click to change photo" style="cursor:pointer;">
+        <% if (currentUser.profileImage && currentUser.profileImage.trim() !== '') { %>
+          <img src="<%= currentUser.profileImage %>" alt="<%= currentUser.channelName || currentUser.name %>" />
+        <% } else { %>
+          <%= (currentUser.channelName || currentUser.name || 'C').charAt(0).toUpperCase() %>
+        <% } %>
+      </div>
+      <div class="sub-preview-meta">
+        <div class="sub-preview-name" id="subNamePreview" data-no-i18n="true"><%= currentUser.channelName || currentUser.name || 'My Channel' %></div>
+        <div class="sub-preview-sub" id="subChannelEmail" data-no-i18n="true"><%= currentUser.email %></div>
+        <div class="sub-preview-bio" id="subBioPreview" data-no-i18n="true"><%= currentUser.channelBio || 'No channel description added yet.' %></div>
+      </div>
+      <div class="sub-banner-actions">
+        <input type="file" id="subProfileImageInput" accept="image/*" hidden />
+        <button type="button" class="sub-btn-secondary" id="subUploadPhotoBtn">
+          <%= (currentUser.profileImage && currentUser.profileImage.trim() !== '') ? 'Change Photo' : 'Upload Photo' %>
+        </button>
+        <a href="/National-Test-Series/teacher/channel" class="sub-btn-secondary">Open Channel</a>
+      </div>
+    </div>
+
+    <form id="inlineChannelForm" class="sub-form-full">
+      <div class="sub-field-card">
+        <div class="sub-field-head">
+          <label class="sub-field-label" for="subChannelNameInput">Channel Name</label>
+          <span class="sub-char-count" id="subNameCharCount" data-no-i18n="true"><%= (currentUser.channelName || currentUser.name || '').length %> / 80</span>
+        </div>
+        <input
+          type="text"
+          class="sub-form-control"
+          id="subChannelNameInput"
+          value="<%= currentUser.channelName || currentUser.name %>"
+          placeholder="Enter your channel name"
+          minlength="2"
+          maxlength="80"
+          required
+        />
+      </div>
+
+      <div class="sub-field-card">
+        <div class="sub-field-head">
+          <label class="sub-field-label" for="subChannelBioInput">Channel Bio / Description</label>
+          <span class="sub-char-count" id="subBioCharCount" data-no-i18n="true"><%= (currentUser.channelBio || '').length %> / 300</span>
+        </div>
+        <textarea
+          class="sub-form-control"
+          id="subChannelBioInput"
+          maxlength="300"
+          placeholder="Describe your channel and test series..."
+        ><%= currentUser.channelBio || '' %></textarea>
+      </div>
+
+      <div class="sub-actions-bar">
+        <div id="subChannelStatusMsg" class="sub-status-msg" data-no-i18n="true"></div>
+        <div class="sub-actions-right">
+          <a href="/National-Test-Series/teacher/channel" class="sub-btn-secondary">Your Channel</a>
+          <button type="submit" class="sub-btn-primary" id="subSaveChannelBtn">Save Changes</button>
+        </div>
+      </div>
+    </form>
+  <% } else { %>
+    <div style="padding:24px 0;">
+      <p style="margin-bottom:14px;color:#64748b;">Please login first to customize your channel.</p>
+      <a href="/login?redirect=%2Fsetting%3Fsection%3DchannelCustomization" class="sub-btn-primary" style="text-decoration:none;display:inline-block;">Login</a>
+    </div>
+  <% } %>
+</div>

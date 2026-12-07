@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Earnings &amp; Payouts | All India Test</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="icon" type="image/jpeg" href="/assets/Allindiatest/nationaltesticon1.jpeg" />
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --ink: #0f172a;
+      --ink-700: #334155;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --primary-soft: #eff6ff;
+      --green: #16a34a;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Top Navbar */
+    .studio-nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .studio-nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--ink-700);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      transition: background 0.15s ease;
+    }
+
+    .back-btn:hover { background: #e2e8f0; color: var(--ink); }
+
+    .nav-brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .nav-brand-title i { color: #dc2626; }
+
+    .status-pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .status-pill.active { background: var(--green-soft); color: #15803d; }
+    .status-pill.pending { background: var(--amber-soft); color: var(--amber); }
+    .status-pill.inactive { background: #f1f5f9; color: #475569; }
+    .status-pill.rejected { background: var(--red-soft); color: #b91c1c; }
+
+    .page-wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    /* Alert Banner */
+    .alert-box {
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .alert-ok { background: var(--green-soft); color: #15803d; border: 1px solid #bbf7d0; }
+    .alert-err { background: var(--red-soft); color: #b91c1c; border: 1px solid #fecaca; }
+    .alert-close {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 16px;
+      cursor: pointer;
+      opacity: 0.7;
+    }
+
+    /* Executive Hero Banner */
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 26px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.04);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background: linear-gradient(180deg, #2563eb, #16a34a);
+    }
+
+    .hero-card h1 {
+      font-size: 23px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      color: var(--ink);
+    }
+
+    .hero-card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 620px;
+    }
+
+    .rate-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 10px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: #1d4ed8;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1px solid #bfdbfe;
+    }
+
+    /* KPI Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.02);
+    }
+
+    .stat-label { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .stat-val { font-size: 25px; font-weight: 800; color: var(--ink); margin-top: 6px; line-height: 1.15; }
+    .stat-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Action Grid */
+    .grid-two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    .card-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .card-head h2 {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-body { padding: 18px 20px; }
+
+    /* Withdraw Input & Quick Chips */
+    .quick-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .quick-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-700);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .quick-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    .withdraw-form-row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .amount-input-box {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .amount-prefix {
+      position: absolute;
+      left: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .amount-input-box input {
+      width: 100%;
+      height: 44px;
+      padding: 0 14px 0 30px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      font-family: inherit;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .amount-input-box input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    /* Bank Details Grid */
+    .bank-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .bank-cell {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .bank-k { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+    .bank-v { font-size: 13.5px; font-weight: 700; color: var(--ink); margin-top: 3px; word-break: break-word; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      font-family: inherit;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn-primary { background: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-success { background: var(--green); color: #ffffff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-outline { background: #ffffff; color: var(--ink); border: 1.5px solid #cbd5e1; }
+    .btn-outline:hover { background: var(--bg); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* Section Tabs (Switch clean on Mobile & Desktop) */
+    .section-tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      flex-wrap: wrap;
+    }
+
+    .sec-tab-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink-700);
+      font-size: 13px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .sec-tab-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Desktop Table + Mobile Card View */
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 13px 18px; text-align: left; border-bottom: 1px solid #f1f5f9; font-size: 13.5px; vertical-align: middle; }
+    th { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; background: #f8fafc; }
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: #f8fafc; }
+
+    .progress-mini {
+      width: 130px;
+      height: 7px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .progress-mini-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      border-radius: 999px;
+    }
+
+    .mobile-list { display: none; padding: 14px; flex-direction: column; gap: 12px; }
+    .m-item-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      background: #ffffff;
+    }
+    .m-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .m-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    /* Responsive Mobile Overrides */
+    @media (max-width: 960px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-two { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      .studio-nav-inner { padding: 10px 14px; }
+      .nav-brand-title { display: none; }
+      .page-wrap { padding: 14px 12px 44px; }
+      .hero-card { padding: 18px 16px 18px 20px; border-radius: 16px; }
+      .hero-card h1 { font-size: 19px; }
+      .hero-card .btn { width: 100%; }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .stat-card { padding: 14px 12px; }
+      .stat-val { font-size: 20px; }
+      .stat-icon { width: 32px; height: 32px; font-size: 14px; border-radius: 9px; }
+      .withdraw-form-row { flex-direction: column; align-items: stretch; }
+      .withdraw-form-row .btn { width: 100%; }
+      .bank-summary-grid { grid-template-columns: 1fr; }
+      .section-tabs { padding: 10px 12px; }
+      .sec-tab-btn { flex: 1; justify-content: center; font-size: 12.5px; padding: 8px 10px; }
+      .table-wrap { display: none; }
+      .mobile-list { display: flex; }
+      .payment-account-card { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <%
+    const appStatus = application ? application.status : 'Inactive';
+    const displayStatus = appStatus === 'Approved' ? 'Active' : appStatus;
+    const pillClass = appStatus === 'Approved' ? 'active' : (appStatus === 'Pending' ? 'pending' : (appStatus === 'Rejected' ? 'rejected' : 'inactive'));
+  %>
+
+  <!-- Top Navigation -->
+  <header class="studio-nav">
+    <div class="studio-nav-inner">
+      <div class="nav-left">
+        <span class="status-pill <%= pillClass %>">
+          <i class="fas <%= appStatus === 'Approved' ? 'fa-check-circle' : (appStatus === 'Pending' ? 'fa-clock' : 'fa-info-circle') %>"></i>
+          Status: <%= displayStatus %>
+        </span>
+        <div class="nav-brand-title">
+          <i class="fas fa-book-open"></i>
+          <span>All India Test · Creator Payouts</span>
+        </div>
+      </div>
+
+      <% if (application) { %>
+        <a href="/monetization/edit" class="btn btn-outline" style="height:36px;padding:0 14px;font-size:13px;">
+          <i class="fas fa-edit"></i>
+          <span>Edit Form</span>
+        </a>
+      <% } else { %>
+        <a href="/monetization/apply" class="btn btn-primary" style="height:36px;padding:0 14px;font-size:13px;">
+          <i class="fas fa-paper-plane"></i>
+          <span>Apply Now</span>
+        </a>
+      <% } %>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <% if (statusMsg) { %>
+      <div class="alert-box alert-ok" id="flashAlertBox">
+        <span><i class="fas fa-check-circle"></i> <%= statusMsg %></span>
+        <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+      </div>
+    <% } %>
+    <% if (errMsg) { %>
+      <div class="alert-box alert-err" id="flashAlertBox">
+        <span><i class="fas fa-exclamation-triangle"></i> <%= errMsg %></span>
+        <button type="button" class="alert-close" onclick="this.parentElement.remove()" aria-label="Close">&times;</button>
+      </div>
+    <% } %>
+
+    <!-- 4 KPI Stats -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Available Balance</div>
+          <div class="stat-val" id="availBalVal" style="color:#16a34a;">&#8377;<%= earnings.availableBalance.toFixed(2) %></div>
+          <div class="stat-sub">Ready to withdraw</div>
+        </div>
+        <div class="stat-icon" style="background:#dcfce7;color:#16a34a;"><i class="fas fa-wallet"></i></div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Earned</div>
+          <div class="stat-val" id="totalEarnedVal">&#8377;<%= earnings.totalEarned.toFixed(2) %></div>
+          <div class="stat-sub">From test views</div>
+        </div>
+        <div class="stat-icon" style="background:#eff6ff;color:#2563eb;"><i class="fas fa-coins"></i></div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Verified Paid Out</div>
+          <div class="stat-val" id="totalPaidVal" style="color:#2563eb;">&#8377;<%= Number(earnings.totalPaid || 0).toFixed(2) %></div>
+          <div class="stat-sub">Verified payouts</div>
+        </div>
+        <div class="stat-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="fas fa-check-double"></i></div>
+      </div>
+
+      <div class="stat-card">
+        <div>
+          <div class="stat-label">Total Test Views</div>
+          <div class="stat-val" id="totalViewsVal"><%= earnings.totalViews %></div>
+          <div class="stat-sub"><%= earnings.perTestRecords.length %> test card(s)</div>
+        </div>
+        <div class="stat-icon" style="background:#fef3c7;color:#d97706;"><i class="fas fa-eye"></i></div>
+      </div>
+    </section>
+
+    <!-- Withdraw + Saved Bank Card -->
+    <section class="grid-two">
+      <div class="card" style="margin-bottom:0;">
+        <div class="card-head">
+          <h2><i class="fas fa-paper-plane" style="color:#16a34a;"></i> Request Withdrawal</h2>
+          <span class="status-pill <%= pillClass %>"><%= appStatus === 'Approved' ? 'Payout Active' : displayStatus %></span>
+        </div>
+        <div class="card-body">
+          <% if (appStatus === 'Approved') { %>
+            <p style="font-size:13.5px;color:#475569;margin-bottom:12px;">
+              Minimum payout is <strong>&#8377;100</strong>. Your payout request is securely queued with our Finance &amp; Payouts Team for direct bank/UPI settlement.
+            </p>
+            <div class="quick-chips">
+              <button type="button" class="quick-chip" onclick="setWithdrawAmt(100)">&#8377;100</button>
+              <button type="button" class="quick-chip" onclick="setWithdrawAmt(500)">&#8377;500</button>
+              <button type="button" class="quick-chip" onclick="setWithdrawAmt(Math.max(100, Math.floor(Number(window._availBal || <%= earnings.availableBalance %>))))">Max Balance</button>
+            </div>
+            <form action="/monetization/withdraw" method="POST">
+              <div class="withdraw-form-row">
+                <div class="amount-input-box">
+                  <span class="amount-prefix">&#8377;</span>
+                  <input type="number"
+                         name="amount"
+                         id="withdrawAmountInput"
+                         min="100"
+                         max="<%= Math.max(100, Math.floor(earnings.availableBalance)) %>"
+                         step="1"
+                         value="<%= earnings.availableBalance >= 100 ? Math.floor(earnings.availableBalance) : 100 %>"
+                         required />
+                </div>
+                <button type="submit" id="withdrawSubmitBtn" class="btn btn-success" <%= earnings.availableBalance < 100 ? 'disabled' : '' %>>
+                  <i class="fas fa-arrow-right"></i>
+                  <span>Withdraw</span>
+                </button>
+              </div>
+            </form>
+            <% if (earnings.availableBalance < 100) { %>
+              <p style="font-size:12.5px;color:#b45309;margin-top:10px;font-weight:600;">Earn at least &#8377;100 available balance to enable withdrawal.</p>
+            <% } %>
+          <% } else if (appStatus === 'Pending') { %>
+            <div style="background:#fef3c7;border:1px solid #fde68a;color:#92400e;padding:14px;border-radius:12px;font-size:13.5px;font-weight:600;">
+              ⏳ Your monetization or edited bank details are currently <strong>Under Verification Review</strong>. Withdrawals will unlock automatically once our Partner Review Team completes verification.
+            </div>
+          <% } else { %>
+            <p style="font-size:13.5px;color:#64748b;">Apply and get approved for Monetization first to request bank payouts.</p>
+          <% } %>
+        </div>
+      </div>
+
+      <div class="card payment-account-card" style="margin-bottom:0;">
+        <div class="card-head">
+          <h2><i class="fas fa-university" style="color:#2563eb;"></i> Payment Account</h2>
+          <% if (application) { %>
+            <a href="/monetization/edit" class="btn btn-outline" style="height:34px;padding:0 12px;font-size:12.5px;">
+              <i class="fas fa-edit"></i>
+              <span>Edit Form</span>
+            </a>
+          <% } %>
+        </div>
+        <div class="card-body">
+          <% if (application) { %>
+            <div class="bank-summary-grid">
+              <div class="bank-cell"><div class="bank-k">Account Holder</div><div class="bank-v"><%= application.fullName %></div></div>
+              <div class="bank-cell"><div class="bank-k">PAN Number</div><div class="bank-v"><%= application.panNumber %></div></div>
+              <div class="bank-cell"><div class="bank-k">Bank &amp; A/C No.</div><div class="bank-v"><%= application.bankName %> · <%= application.accountNumberMasked %></div></div>
+              <div class="bank-cell"><div class="bank-k">IFSC Code</div><div class="bank-v"><%= application.ifscCode %></div></div>
+              <div class="bank-cell" style="grid-column:1/-1;"><div class="bank-k">UPI ID</div><div class="bank-v"><%= application.upiId || 'Not provided' %></div></div>
+            </div>
+            <p style="font-size:12px;color:#64748b;margin-top:10px;">
+              Editing your form resets status to <strong>Pending</strong> until our Partner Verification Team reviews the updated bank details.
+            </p>
+          <% } else { %>
+            <p style="font-size:13.5px;color:#64748b;">No bank account submitted yet.</p>
+          <% } %>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tabbed Records Panel (Clean Tabs + Responsive Mobile Cards + Desktop Table) -->
+    <section class="card">
+      <div class="section-tabs">
+        <button type="button" class="sec-tab-btn active" data-tab="payouts">
+          <i class="fas fa-receipt"></i>
+          <span>Withdrawal Records (<span id="payoutCountBadge"><%= earnings.payouts.length %></span>)</span>
+        </button>
+        <button type="button" class="sec-tab-btn" data-tab="tests">
+          <i class="fas fa-layer-group"></i>
+          <span>Test-wise Views &amp; Earnings (<span id="testCountBadge"><%= earnings.perTestRecords.length %></span>)</span>
+        </button>
+      </div>
+
+      <!-- TAB 1: WITHDRAWAL & VERIFIED PAYMENT RECORDS -->
+      <div class="tab-pane active" id="pane-payouts">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Amount</th>
+                <th>Account / UPI</th>
+                <th>Status</th>
+                <th>Verified / Requested Date</th>
+              </tr>
+            </thead>
+            <tbody id="payoutRecordsBody">
+              <% if (earnings.payouts.length > 0) { %>
+                <% earnings.payouts.forEach(p => { %>
+                  <tr>
+                    <td style="font-weight:800;font-size:15px;">&#8377;<%= Number(p.amount).toFixed(2) %></td>
+                    <td><%= p.bankName %> (<%= p.accountNumberMasked %>) <%= p.upiId ? '· ' + p.upiId : '' %></td>
+                    <td>
+                      <% if (p.status === 'Paid') { %>
+                        <span class="status-pill active"><i class="fas fa-check-circle"></i> Payment Successful</span>
+                      <% } else if (p.status === 'Rejected') { %>
+                        <span class="status-pill rejected"><i class="fas fa-times-circle"></i> Rejected</span>
+                      <% } else { %>
+                        <span class="status-pill pending"><i class="fas fa-clock"></i> Processing (Under Review)</span>
+                      <% } %>
+                    </td>
+                    <td>
+                      <% if (p.status === 'Paid') { %>
+                        <div style="font-weight:700;color:#15803d;"><%= p.transactionRef ? 'Ref: ' + p.transactionRef : 'Verified & Settled' %></div>
+                        <div style="font-size:12px;color:#64748b;"><%= p.paidAt ? new Date(p.paidAt).toLocaleString() : '' %></div>
+                      <% } else { %>
+                        <div style="font-size:12px;color:#64748b;">Requested: <%= new Date(p.requestedAt || p.createdAt).toLocaleString() %></div>
+                      <% } %>
+                    </td>
+                  </tr>
+                <% }) %>
+              <% } else { %>
+                <tr><td colspan="4" style="text-align:center;color:#64748b;padding:28px;">No withdrawal requests submitted yet.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mobile-list" id="mobilePayoutList">
+          <% if (earnings.payouts.length > 0) { %>
+            <% earnings.payouts.forEach(p => { %>
+              <div class="m-item-card">
+                <div class="m-top-row">
+                  <div>
+                    <div style="font-size:18px;font-weight:800;">&#8377;<%= Number(p.amount).toFixed(2) %></div>
+                    <div style="font-size:12.5px;color:#64748b;margin-top:2px;"><%= p.bankName %> (<%= p.accountNumberMasked %>)</div>
+                    <% if (p.upiId) { %><div style="font-size:12px;color:#475569;">UPI: <%= p.upiId %></div><% } %>
+                  </div>
+                  <% if (p.status === 'Paid') { %>
+                    <span class="status-pill active"><i class="fas fa-check-circle"></i> Payment Successful</span>
+                  <% } else if (p.status === 'Rejected') { %>
+                    <span class="status-pill rejected"><i class="fas fa-times-circle"></i> Rejected</span>
+                  <% } else { %>
+                    <span class="status-pill pending"><i class="fas fa-clock"></i> Under Review</span>
+                  <% } %>
+                </div>
+                <div class="m-meta-row">
+                  <span><%= p.status === 'Paid' ? (p.transactionRef ? 'Ref: ' + p.transactionRef : 'Verified & Settled') : 'Requested' %></span>
+                  <span><%= new Date((p.status === 'Paid' && p.paidAt) ? p.paidAt : (p.requestedAt || p.createdAt)).toLocaleString() %></span>
+                </div>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <div style="text-align:center;color:#64748b;padding:24px;font-size:13.5px;">No withdrawal requests submitted yet.</div>
+          <% } %>
+        </div>
+      </div>
+
+      <!-- TAB 2: TEST-WISE VIEWS & AUTOMATIC EARNINGS -->
+      <div class="tab-pane" id="pane-tests">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Test Card</th>
+                <th>Subject</th>
+                <th>Test Views</th>
+                <th>Next &#8377;10 Progress</th>
+                <th>100-View Milestones</th>
+                <th>Earned (&#8377;)</th>
+              </tr>
+            </thead>
+            <tbody id="perTestEarningsBody">
+              <% if (earnings.perTestRecords.length > 0) { %>
+                <% earnings.perTestRecords.forEach(item => { %>
+                  <tr>
+                    <td style="font-weight:700;"><%= item.testName %></td>
+                    <td><%= item.subject %></td>
+                    <td style="font-weight:700;"><%= item.views %></td>
+                    <td>
+                      <div style="font-size:12px;color:#475569;"><%= item.viewsTowardNext %> / 100 views</div>
+                      <div class="progress-mini"><div class="progress-mini-fill" style="width:<%= item.viewsTowardNext %>%;"></div></div>
+                    </td>
+                    <td><%= item.completedBlocks %> &times; &#8377;10</td>
+                    <td style="font-weight:800;color:#16a34a;">&#8377;<%= item.earned.toFixed(2) %></td>
+                  </tr>
+                <% }) %>
+              <% } else { %>
+                <tr><td colspan="6" style="text-align:center;color:#64748b;padding:28px;">No tests created yet.</td></tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mobile-list" id="mobileTestsList">
+          <% if (earnings.perTestRecords.length > 0) { %>
+            <% earnings.perTestRecords.forEach(item => { %>
+              <div class="m-item-card">
+                <div class="m-top-row">
+                  <div style="min-width:0;">
+                    <div style="font-weight:700;font-size:15px;"><%= item.testName %></div>
+                    <div style="font-size:12px;color:#64748b;margin-top:2px;"><%= item.subject %> · 👁️ <%= item.views %> views</div>
+                  </div>
+                  <div style="font-size:17px;font-weight:800;color:#16a34a;flex-shrink:0;">&#8377;<%= item.earned.toFixed(2) %></div>
+                </div>
+                <div style="font-size:12px;color:#475569;">Next &#8377;10: <%= item.viewsTowardNext %> / 100 views (<%= item.completedBlocks %> &times; &#8377;10 earned)</div>
+                <div class="progress-mini" style="width:100%;margin-top:6px;"><div class="progress-mini-fill" style="width:<%= item.viewsTowardNext %>%;"></div></div>
+              </div>
+            <% }) %>
+          <% } else { %>
+            <div style="text-align:center;color:#64748b;padding:24px;font-size:13.5px;">No tests created yet.</div>
+          <% } %>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    window._availBal = <%= Number(earnings.availableBalance || 0) %>;
+
+    // Clean ?msg=... / ?err=... from URL bar without losing displayed banner
+    if (window.location.search.includes("msg=") || window.location.search.includes("err=")) {
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+
+    function setWithdrawAmt(val) {
+      const inp = document.getElementById("withdrawAmountInput");
+      if (!inp) return;
+      const max = Number(inp.max || val);
+      inp.value = Math.max(100, Math.min(val, max));
+    }
+
+    document.querySelectorAll(".sec-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".sec-tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-pane").forEach(p => p.classList.toggle("active", p.id === "pane-" + tab));
+      });
+    });
+
+    function escHtml(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    async function refreshLiveEarnings() {
+      try {
+        const res = await fetch("/api/monetization/earnings-summary", { credentials: "same-origin" });
+        const data = await res.json();
+        if (!data.success || !data.earnings) return;
+        const e = data.earnings;
+        window._availBal = e.availableBalance;
+
+        const availEl = document.getElementById("availBalVal");
+        const earnedEl = document.getElementById("totalEarnedVal");
+        const paidEl = document.getElementById("totalPaidVal");
+        const viewsEl = document.getElementById("totalViewsVal");
+        if (availEl) availEl.textContent = "₹" + e.availableBalance.toFixed(2);
+        if (earnedEl) earnedEl.textContent = "₹" + e.totalEarned.toFixed(2);
+        if (paidEl) paidEl.textContent = "₹" + Number(e.totalPaid || 0).toFixed(2);
+        if (viewsEl) viewsEl.textContent = String(e.totalViews);
+
+        const wBtn = document.getElementById("withdrawSubmitBtn");
+        const wInp = document.getElementById("withdrawAmountInput");
+        if (wBtn && wInp) {
+          wInp.max = Math.max(100, Math.floor(e.availableBalance));
+          wBtn.disabled = e.availableBalance < 100;
+        }
+
+        const pcBadge = document.getElementById("payoutCountBadge");
+        const tcBadge = document.getElementById("testCountBadge");
+        if (pcBadge && Array.isArray(e.payouts)) pcBadge.textContent = e.payouts.length;
+        if (tcBadge && Array.isArray(e.perTestRecords)) tcBadge.textContent = e.perTestRecords.length;
+
+        const tbody = document.getElementById("perTestEarningsBody");
+        const mTests = document.getElementById("mobileTestsList");
+        if (Array.isArray(e.perTestRecords) && e.perTestRecords.length) {
+          if (tbody) {
+            tbody.innerHTML = e.perTestRecords.map(item => `
+              <tr>
+                <td style="font-weight:700;">${escHtml(item.testName)}</td>
+                <td>${escHtml(item.subject)}</td>
+                <td style="font-weight:700;">${item.views}</td>
+                <td>
+                  <div style="font-size:12px;color:#475569;">${item.viewsTowardNext} / 100 views</div>
+                  <div class="progress-mini"><div class="progress-mini-fill" style="width:${item.viewsTowardNext}%;"></div></div>
+                </td>
+                <td>${item.completedBlocks} × ₹10</td>
+                <td style="font-weight:800;color:#16a34a;">₹${Number(item.earned).toFixed(2)}</td>
+              </tr>
+            `).join("");
+          }
+          if (mTests) {
+            mTests.innerHTML = e.perTestRecords.map(item => `
+              <div class="m-item-card">
+                <div class="m-top-row">
+                  <div style="min-width:0;">
+                    <div style="font-weight:700;font-size:15px;">${escHtml(item.testName)}</div>
+                    <div style="font-size:12px;color:#64748b;margin-top:2px;">${escHtml(item.subject)} · 👁️ ${item.views} views</div>
+                  </div>
+                  <div style="font-size:17px;font-weight:800;color:#16a34a;flex-shrink:0;">₹${Number(item.earned).toFixed(2)}</div>
+                </div>
+                <div style="font-size:12px;color:#475569;">Next ₹10: ${item.viewsTowardNext} / 100 views (${item.completedBlocks} × ₹10 earned)</div>
+                <div class="progress-mini" style="width:100%;margin-top:6px;"><div class="progress-mini-fill" style="width:${item.viewsTowardNext}%;"></div></div>
+              </div>
+            `).join("");
+          }
+        }
+
+        const pBody = document.getElementById("payoutRecordsBody");
+        const mPayouts = document.getElementById("mobilePayoutList");
+        if (Array.isArray(e.payouts) && e.payouts.length) {
+          if (pBody) {
+            pBody.innerHTML = e.payouts.map(p => `
+              <tr>
+                <td style="font-weight:800;font-size:15px;">₹${Number(p.amount).toFixed(2)}</td>
+                <td>${escHtml(p.bankName)} (${escHtml(p.accountNumberMasked)}) ${p.upiId ? '· ' + escHtml(p.upiId) : ''}</td>
+                <td>
+                  ${p.status === 'Paid'
+                    ? `<span class="status-pill active"><i class="fas fa-check-circle"></i> Payment Successful</span>`
+                    : p.status === 'Rejected'
+                      ? `<span class="status-pill rejected"><i class="fas fa-times-circle"></i> Rejected</span>`
+                      : `<span class="status-pill pending"><i class="fas fa-clock"></i> Processing (Under Review)</span>`}
+                </td>
+                <td>
+                  ${p.status === 'Paid'
+                    ? `<div style="font-weight:700;color:#15803d;">${p.transactionRef ? 'Ref: ' + escHtml(p.transactionRef) : 'Verified & Settled'}</div><div style="font-size:12px;color:#64748b;">${p.paidAt ? new Date(p.paidAt).toLocaleString() : ''}</div>`
+                    : `<div style="font-size:12px;color:#64748b;">Requested: ${new Date(p.requestedAt || p.createdAt).toLocaleString()}</div>`}
+                </td>
+              </tr>
+            `).join("");
+          }
+          if (mPayouts) {
+            mPayouts.innerHTML = e.payouts.map(p => `
+              <div class="m-item-card">
+                <div class="m-top-row">
+                  <div>
+                    <div style="font-size:18px;font-weight:800;">₹${Number(p.amount).toFixed(2)}</div>
+                    <div style="font-size:12.5px;color:#64748b;margin-top:2px;">${escHtml(p.bankName)} (${escHtml(p.accountNumberMasked)})</div>
+                    ${p.upiId ? `<div style="font-size:12px;color:#475569;">UPI: ${escHtml(p.upiId)}</div>` : ''}
+                  </div>
+                  ${p.status === 'Paid'
+                    ? `<span class="status-pill active"><i class="fas fa-check-circle"></i> Payment Successful</span>`
+                    : p.status === 'Rejected'
+                      ? `<span class="status-pill rejected"><i class="fas fa-times-circle"></i> Rejected</span>`
+                      : `<span class="status-pill pending"><i class="fas fa-clock"></i> Under Review</span>`}
+                </div>
+                <div class="m-meta-row">
+                  <span>${p.status === 'Paid' ? (p.transactionRef ? 'Ref: ' + escHtml(p.transactionRef) : 'Verified & Settled') : 'Requested'}</span>
+                  <span>${new Date((p.status === 'Paid' && p.paidAt) ? p.paidAt : (p.requestedAt || p.createdAt)).toLocaleString()}</span>
+                </div>
+              </div>
+            `).join("");
+          }
+        }
+      } catch (_) {}
+    }
+
+    setInterval(refreshLiveEarnings, 15000);
+    window.addEventListener("focus", refreshLiveEarnings);
+  </script>
+</body>
+</html>

@@ -1,0 +1,1054 @@
+<head>
+    <link rel="stylesheet" href="/css/Allindiatestserice/testserice.css">
+
+</head>
+<div class="app">
+
+    <!-- ================= HEADER ================= -->
+    <div class="header">
+        <div class="header-left">
+            <i class="fas fa-bars menu-icon" id="menuIcon"></i>
+            <div class="logo-icon" id="logoHome">
+                <i class="fas fa-book-open" style="color: red;"></i>
+                <span class="logo-text">RIDTECH</span>
+            </div>
+        </div>
+
+        <div class="header-center">
+            <div class="search-box">
+                <input type="text" id="desktopSearchInput" placeholder="Search" autocomplete="off">
+                <button class="search-btn" id="desktopSearchBtn"><i class="fas fa-search"></i></button>
+            </div>
+            <div class="mic-btn" id="desktopMicBtn"><i class="fas fa-microphone"></i></div>
+            <div id="desktopSuggestions" class="search-suggestions-dropdown"></div>
+        </div>
+
+        <div class="header-right">
+            <i class="fas fa-search search-trigger-icon" id="searchTriggerIcon"></i>
+            <div class="create-btn" id="createIcon">
+                <i class="fas fa-plus-circle"></i>
+                <span>Create Test</span>
+            </div>
+            <div class="notif-bell-wrapper" id="notifBellWrapper">
+                <button type="button" class="notif-bell-btn" id="bellIcon" aria-label="Notifications" title="Notifications">
+                    <i class="fas fa-bell"></i>
+                    <span class="notif-badge" id="notifBadge" style="display:none;">0</span>
+                </button>
+                <div class="notif-dropdown" id="notifDropdown">
+                    <div class="notif-dropdown-header">
+                        <span>Notifications</span>
+                        <div class="notif-header-actions">
+                            <a href="/setting?section=notification" class="notif-settings-btn" title="Notification settings" aria-label="Notification settings">
+                                <i class="fas fa-cog"></i>
+                            </a>
+                        </div>
+                    </div>
+                    <div class="notif-dropdown-body" id="notifDropdownBody">
+                        <div class="notif-empty-state">
+                            <i class="fas fa-bell"></i>
+                            <h4>Loading notifications...</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="avatar" id="avatarIcon" style="overflow:hidden;">
+                <% if(typeof user !=="undefined" && user && user.profileImage && user.profileImage.trim() !== ""){ %>
+                    <img src="<%= user.profileImage %>" alt="<%= user.name %>" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />
+                <% } else if(typeof user !=="undefined" && user){ %>
+                    <%= user.name?.charAt(0).toUpperCase() %>
+                        <% } else { %>
+                            U
+                            <% } %>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= PROFILE SIDEBAR ================= -->
+    <div id="profileSidebar" class="profile-sidebar">
+        <div class="close-sidebar-icon" id="closeProfileSidebar"><i class="fas fa-times"></i></div>
+        <div class="profile-header">
+            <div class="profile-avatar-large" style="overflow:hidden;">
+                <% if(typeof user !=="undefined" && user && user.profileImage && user.profileImage.trim() !== ""){ %>
+                    <img src="<%= user.profileImage %>" alt="<%= user.name %>" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />
+                <% } else if(typeof user !=="undefined" && user){ %>
+                    <%= user.name?.charAt(0).toUpperCase() %>
+                        <% } else { %>U<% } %>
+            </div>
+            <div class="profile-info">
+                <h3>
+                    <%= user ? user.name : 'Guest User' %>
+                </h3>
+                <p>
+                    <%= user ? user.email : 'guest@example.com' %>
+                </p>
+            </div>
+        </div>
+        <div class="profile-menu-item" id="viewChannelBtn"><i class="fas fa-eye"></i><span>View your channel</span>
+        </div>
+        <div class="profile-menu-item" id="googleAccountBtn"><i class="fab fa-google"></i><span>Google Account</span>
+        </div>
+        <div class="profile-menu-item" id="switchAccountBtn"><i class="fas fa-exchange-alt"></i><span>Switch
+                account</span></div>
+        <div class="profile-menu-item" id="signOutBtn"><i class="fas fa-sign-out-alt"></i><span>Sign out</span></div>
+        <div class="profile-divider"></div>
+        <div class="profile-menu-item" id="appearanceBtn">
+            <i class="fas fa-adjust"></i>
+            <span>Display Settings</span>
+        </div>
+
+        <!-- 🔥 DROPDOWN OPTIONS -->
+        <div id="themeOptions" style="display:none; padding-left:20px;">
+
+            <div class="profile-menu-item theme-option" data-theme="light">
+                Light Mode
+            </div>
+
+            <div class="profile-menu-item theme-option" data-theme="dark">
+                Dark Mode
+            </div>
+
+        </div>
+        <div class="profile-menu-item" id="purchasesBtn"><i class="fas fa-shopping-cart"></i><span>Purchases</span>
+        </div>
+        <div class="profile-menu-item" id="yourDataBtn"><i class="fas fa-database"></i><span>Your data</span></div>
+        <div class="profile-divider"></div>
+        <div class="profile-menu-item" id="settingsBtn" onclick="setting()"><i
+                class="fas fa-cog"></i><span>Settings</span></div>
+        <div class="profile-menu-item" id="helpBtn"><i class="fas fa-question-circle"></i><span>Help</span></div>
+        <div class="profile-menu-item" id="feedbackBtn"><i class="fas fa-comment-dots"></i><span>Feedback</span></div>
+    </div>
+    <div id="profileOverlay" class="profile-overlay"></div>
+
+    <!-- ================= MAIN LAYOUT (SIDEBAR + CONTENT) ================= -->
+    <div class="main-layout">
+        <!-- LEFT SIDEBAR (DESKTOP) -->
+        <div class="desktop-sidebar" id="desktopSidebar">
+            <div class="sidebar-item" data-nav="home">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+
+            <div class="sidebar-item" data-nav="shorts">
+                <i class="fas fa-fire"></i>
+                <span>Shorts MCQ</span>
+            </div>
+
+            <div class="sidebar-item" onclick="
+             <% if (user && user._id) { %>
+            window.location.href='/api/profile/<%= user._id %>'
+            <% } else { %>
+                window.location.href='/login'
+              <% } %>
+            ">
+                <i class="fas fa-newspaper"></i>
+                <span>Follower</span>
+            </div>
+            <div class="sidebar-divider"></div>
+            <div class="sidebar-item" data-nav="library">
+                <i class="fas fa-bookmark"></i><span>Library</span>
+            </div>
+            <div class="sidebar-item" data-nav="history">
+                <i class="fas fa-history"></i><span>History</span>
+            </div>
+        </div>
+
+        <!-- CONTENT WILL BE INJECTED HERE FROM NationalTest.ejs -->
+        <div id="dynamicContent"></div>
+    </div>
+
+    <!-- MOBILE DRAWER (LEFT SIDEBAR ON MOBILE) -->
+    <div class="drawer-overlay" id="drawerOverlay">
+        <div class="mobile-drawer" id="mobileDrawer">
+            <div class="sidebar-item active" data-nav="home">
+                <i class="fas fa-home"></i><span>Home</span>
+            </div>
+            <div class="sidebar-item" onclick="
+                 <% if (user && user._id) { %>
+                 window.location.href='/api/profile/<%= user._id %>'
+                 <% } else { %>
+            window.location.href='/login'
+            <% } %>
+">
+                <i class="fas fa-newspaper"></i><span>Follower</span>
+            </div>
+
+            <div class="sidebar-item" data-nav="library">
+                <i class="fas fa-bookmark"></i><span>Library</span>
+            </div>
+            <div class="sidebar-item" data-nav="history">
+                <i class="fas fa-history"></i><span>History</span>
+            </div>
+            <div class="sidebar-item logout-item" id="logoutBtn">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Sign out</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOBILE BOTTOM NAV -->
+    <div class="bottom-nav">
+        <div class="nav-item active" data-nav="home">
+            <i class="fas fa-home"></i><span>Home</span>
+        </div>
+        <div class="nav-item" data-nav="shorts">
+            <i class="fas fa-fire"></i><span>Shorts MCQ</span>
+        </div>
+        <div class="nav-item" data-nav="create" id="createTestMobile">
+            <i class="fas fa-plus-circle"></i>
+            <span>Create Test</span>
+        </div>
+        <div class="nav-item" data-nav="library">
+            <i class="fas fa-bookmark"></i><span>Library</span>
+        </div>
+        <div class="nav-item" data-nav="you">
+            <i class="fas fa-user"></i><span>You</span>
+        </div>
+    </div>
+
+    <!-- MOBILE SEARCH OVERLAY (if needed) -->
+    <div class="search-overlay" id="searchOverlay">
+        <div class="search-header">
+            <i class="fas fa-arrow-left back-icon" id="closeSearchOverlay"></i>
+            <div class="search-input-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" id="overlaySearchInput" placeholder="Search exams, videos...">
+                <i class="fas fa-times-circle clear-search" id="clearOverlaySearch" style="display: none;"></i>
+            </div>
+            <button class="voice-search-btn" id="overlayVoiceBtn"><i class="fas fa-microphone"></i></button>
+        </div>
+        <div class="search-suggestions" id="searchSuggestions"></div>
+    </div>
+
+</div>
+<div id="historyPopup" class="history-popup">
+
+    <div class="popup-box">
+
+        <button id="removeHistoryBtn">
+            Remove from search history
+        </button>
+
+        <button onclick="closeHistoryPopup()">
+            Cancel
+        </button>
+
+    </div>
+
+</div>
+<div id="voicePopup" class="voice-popup">
+    <div class="voice-circle">
+        <i class="fas fa-microphone"></i>
+    </div>
+    <p>Listening...</p>
+</div>
+<script>
+    // ========== SIDEBAR & PROFILE JS (unchanged) ==========
+    const avatar = document.getElementById("avatarIcon");
+    const sidebar = document.getElementById("profileSidebar");
+    const overlayProfile = document.getElementById("profileOverlay");
+    const closeProfileBtn = document.getElementById("closeProfileSidebar");
+
+    avatar.addEventListener("click", () => {
+        const isLoggedIn = "<%= typeof user !== 'undefined' && user ? 'yes' : '' %>";
+        if (isLoggedIn === "yes") {
+            sidebar.classList.add("open");
+            overlayProfile.classList.add("show");
+        } else {
+            window.location.href = "/login?redirect=" + encodeURIComponent(window.location.pathname);
+        }
+    });
+
+    overlayProfile.addEventListener("click", () => {
+        sidebar.classList.remove("open");
+        overlayProfile.classList.remove("show");
+    });
+
+    closeProfileBtn.addEventListener("click", () => {
+        sidebar.classList.remove("open");
+        overlayProfile.classList.remove("show");
+    });
+
+    // ================= YOUTUBE-STYLE NOTIFICATIONS SYSTEM =================
+    (function initNotificationsBell() {
+        const wrapper = document.getElementById("notifBellWrapper");
+        const bellBtn = document.getElementById("bellIcon");
+        const dropdown = document.getElementById("notifDropdown");
+        const bodyEl = document.getElementById("notifDropdownBody");
+        const badgeEl = document.getElementById("notifBadge");
+        if (!wrapper || !bellBtn || !dropdown || !bodyEl) return;
+
+        let cachedNotifications = [];
+        let isLoggedInUser = "<%= typeof user !== 'undefined' && user ? 'yes' : '' %>" === "yes";
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function formatNotifTime(dateStr) {
+            const seconds = Math.max(0, Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000));
+            const intervals = [
+                ["year", 31536000],
+                ["month", 2592000],
+                ["day", 86400],
+                ["hour", 3600],
+                ["minute", 60]
+            ];
+            for (const [label, secs] of intervals) {
+                const count = Math.floor(seconds / secs);
+                if (count >= 1) return `${count} ${label}${count > 1 ? "s" : ""} ago`;
+            }
+            return "just now";
+        }
+
+        function getGradientForTitle(title) {
+            const gradients = [
+                "linear-gradient(135deg,#667eea,#764ba2)",
+                "linear-gradient(135deg,#f093fb,#f5576c)",
+                "linear-gradient(135deg,#4facfe,#00f2fe)",
+                "linear-gradient(135deg,#43e97b,#38f9d7)",
+                "linear-gradient(135deg,#fa709a,#fee140)",
+                "linear-gradient(135deg,#30cfd0,#330867)",
+                "linear-gradient(135deg,#5ee7df,#b490ca)",
+                "linear-gradient(135deg,#ff9966,#ff5e62)"
+            ];
+            let hash = 0;
+            const s = String(title || "Test");
+            for (let i = 0; i < s.length; i++) hash += s.charCodeAt(i);
+            return gradients[hash % gradients.length];
+        }
+
+        function updateBadge(count) {
+            if (!badgeEl) return;
+            if (count > 0) {
+                badgeEl.style.display = "inline-block";
+                badgeEl.textContent = count > 9 ? "9+" : String(count);
+            } else {
+                badgeEl.style.display = "none";
+                badgeEl.textContent = "0";
+            }
+        }
+
+        function renderNotificationItem(item) {
+            const safeTeacher = escapeHtml(item.teacherName || "Teacher");
+            const safeTest = escapeHtml(item.testName || "New Test");
+            const safeTime = escapeHtml(formatNotifTime(item.createdAt));
+            const initial = escapeHtml((item.teacherName || "T").charAt(0).toUpperCase());
+
+            const avatarHtml = item.teacherImage
+                ? `<img src="${escapeHtml(item.teacherImage)}" alt="${safeTeacher}">`
+                : initial;
+
+            const thumbHtml = item.testThumbnail
+                ? `<img src="${escapeHtml(item.testThumbnail)}" alt="${safeTest}">`
+                : `<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:${getGradientForTitle(item.testName)};padding:4px;border-radius:6px;">${safeTest}</div>`;
+
+            return `
+                <div class="notif-item ${item.isRead ? '' : 'unread'}"
+                     data-notif-id="${escapeHtml(item._id)}"
+                     data-test-link="${escapeHtml(item.testLink || ('/National-Test-Series/test/' + item.testId))}">
+                    <span class="notif-unread-dot"></span>
+                    <div class="notif-avatar">${avatarHtml}</div>
+                    <div class="notif-text-col">
+                        <div class="notif-title"><strong>${safeTeacher}</strong> uploaded: ${safeTest}</div>
+                        <div class="notif-time">${safeTime}</div>
+                    </div>
+                    <div class="notif-thumb">${thumbHtml}</div>
+                    <div class="notif-more-wrap">
+                        <button type="button" class="notif-more-btn" aria-label="Notification options">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <div class="notif-item-menu">
+                            <button type="button" class="notif-hide-btn" data-notif-id="${escapeHtml(item._id)}">
+                                <i class="fas fa-eye-slash"></i>
+                                <span>Hide this notification</span>
+                            </button>
+                            <button type="button" class="notif-mute-btn" data-teacher-id="${escapeHtml(item.teacherId)}">
+                                <i class="fas fa-bell-slash"></i>
+                                <span>Turn off all from ${safeTeacher}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderNotifications() {
+            if (!isLoggedInUser) {
+                bodyEl.innerHTML = `
+                    <div class="notif-empty-state">
+                        <i class="fas fa-bell"></i>
+                        <h4>Your notifications live here</h4>
+                        <p>Sign in and follow teachers to get notified when they upload new tests.</p>
+                        <a class="notif-login-btn" href="/login?redirect=${encodeURIComponent(window.location.pathname)}">Sign in</a>
+                    </div>
+                `;
+                updateBadge(0);
+                return;
+            }
+
+            if (!cachedNotifications || cachedNotifications.length === 0) {
+                bodyEl.innerHTML = `
+                    <div class="notif-empty-state">
+                        <i class="fas fa-bell"></i>
+                        <h4>No notifications yet</h4>
+                        <p>Follow teachers to get notified as soon as they upload a new test.</p>
+                    </div>
+                `;
+                updateBadge(0);
+                return;
+            }
+
+            const recentCutoff = Date.now() - 24 * 60 * 60 * 1000;
+            const importantItems = cachedNotifications.filter(n => !n.isRead || new Date(n.createdAt).getTime() >= recentCutoff);
+            const olderItems = cachedNotifications.filter(n => n.isRead && new Date(n.createdAt).getTime() < recentCutoff);
+
+            let html = "";
+            if (importantItems.length > 0) {
+                html += `<div class="notif-section-label">Important</div>`;
+                html += importantItems.map(renderNotificationItem).join("");
+            }
+            if (olderItems.length > 0) {
+                if (importantItems.length > 0) html += `<div class="notif-section-divider"></div>`;
+                html += `<div class="notif-section-label">More notifications</div>`;
+                html += olderItems.map(renderNotificationItem).join("");
+            }
+            bodyEl.innerHTML = html;
+        }
+
+        async function loadNotifications() {
+            try {
+                const res = await fetch("/api/notifications", { credentials: "same-origin" });
+                const data = await res.json();
+                if (typeof data.loggedIn === "boolean") isLoggedInUser = data.loggedIn;
+                cachedNotifications = Array.isArray(data.notifications) ? data.notifications : [];
+                updateBadge(Number(data.unreadCount || 0));
+                renderNotifications();
+            } catch (err) {
+                console.error("Failed to fetch notifications:", err);
+            }
+        }
+
+        function closeNotifSubMenus() {
+            bodyEl.querySelectorAll(".notif-more-wrap.active").forEach(el => el.classList.remove("active"));
+            bodyEl.querySelectorAll(".notif-item.menu-open").forEach(el => el.classList.remove("menu-open"));
+        }
+
+        bellBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const willOpen = !dropdown.classList.contains("open");
+            closeNotifSubMenus();
+            dropdown.classList.toggle("open", willOpen);
+            if (willOpen) {
+                await loadNotifications();
+            }
+        });
+
+        bodyEl.addEventListener("click", async (e) => {
+            const moreBtn = e.target.closest(".notif-more-btn");
+            if (moreBtn) {
+                e.stopPropagation();
+                const wrap = moreBtn.closest(".notif-more-wrap");
+                const itemEl = moreBtn.closest(".notif-item");
+                const wasActive = wrap?.classList.contains("active");
+                closeNotifSubMenus();
+                if (wrap && !wasActive) {
+                    wrap.classList.add("active");
+                    itemEl?.classList.add("menu-open");
+                }
+                return;
+            }
+
+            const hideBtn = e.target.closest(".notif-hide-btn");
+            if (hideBtn) {
+                e.stopPropagation();
+                const nid = hideBtn.getAttribute("data-notif-id");
+                cachedNotifications = cachedNotifications.filter(n => String(n._id) !== String(nid));
+                updateBadge(cachedNotifications.filter(n => !n.isRead).length);
+                renderNotifications();
+                if (nid) {
+                    fetch(`/api/notifications/${nid}/hide`, { method: "POST" }).catch(() => {});
+                }
+                return;
+            }
+
+            const muteBtn = e.target.closest(".notif-mute-btn");
+            if (muteBtn) {
+                e.stopPropagation();
+                const tid = muteBtn.getAttribute("data-teacher-id");
+                cachedNotifications = cachedNotifications.filter(n => String(n.teacherId) !== String(tid));
+                updateBadge(cachedNotifications.filter(n => !n.isRead).length);
+                renderNotifications();
+                if (tid) {
+                    fetch(`/api/notifications/mute-teacher/${tid}`, { method: "POST" }).catch(() => {});
+                }
+                return;
+            }
+
+            const itemEl = e.target.closest(".notif-item");
+            if (itemEl && !e.target.closest(".notif-item-menu")) {
+                const nid = itemEl.getAttribute("data-notif-id");
+                const link = itemEl.getAttribute("data-test-link");
+                if (nid) {
+                    fetch(`/api/notifications/${nid}/read`, { method: "POST", keepalive: true }).catch(() => {});
+                }
+                if (link) {
+                    window.location.href = link;
+                }
+            }
+        });
+
+        document.addEventListener("click", (e) => {
+            if (!wrapper.contains(e.target)) {
+                closeNotifSubMenus();
+                dropdown.classList.remove("open");
+            } else if (!e.target.closest(".notif-more-wrap")) {
+                closeNotifSubMenus();
+            }
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape") {
+                closeNotifSubMenus();
+                dropdown.classList.remove("open");
+            }
+        });
+
+        if (isLoggedInUser) {
+            loadNotifications();
+        }
+    })();
+
+    function initSidebarControls() {
+        const menuIcon = document.getElementById('menuIcon');
+        const desktopSidebar = document.getElementById('desktopSidebar');
+        const drawerOverlay = document.getElementById('drawerOverlay');
+
+        menuIcon.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (window.innerWidth <= 768) {
+                drawerOverlay.classList.add('open');
+            } else {
+                desktopSidebar.classList.toggle('collapsed');
+            }
+        });
+
+        drawerOverlay.addEventListener('click', (e) => {
+            if (e.target === drawerOverlay) drawerOverlay.classList.remove('open');
+        });
+
+        document.querySelectorAll('#mobileDrawer .sidebar-item').forEach(item => {
+            item.addEventListener('click', () => drawerOverlay.classList.remove('open'));
+        });
+    }
+
+    initSidebarControls();
+
+    document.querySelectorAll('.bottom-nav .nav-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const nav = item.getAttribute('data-nav');
+            document.querySelectorAll('.bottom-nav .nav-item').forEach(el => el.classList.remove('active'));
+            item.classList.add('active');
+
+            if (nav === "home") window.location.href = "/National-Test-Series";
+            else if (nav === "library") window.location.href = "/ebook/?search=&filter=all&sort=newest";
+            else if (nav === "subscriptions") window.location.href = "/subscriptions";
+            else if (nav === "shorts") window.location.href = "/shorts-mcq";
+            else if (nav === "you") {
+                const isLoggedIn = "<%= typeof user !== 'undefined' && user ? 'yes' : '' %>";
+                if (isLoggedIn === "yes") {
+                    document.getElementById("profileSidebar").classList.add("open");
+                    document.getElementById("profileOverlay").classList.add("show");
+                } else {
+                    window.location.href = "/login";
+                }
+            }
+        });
+    });
+    // 🔥 DESKTOP SIDEBAR CLICK FIX
+    document.querySelectorAll('.desktop-sidebar .sidebar-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const nav = item.getAttribute('data-nav');
+
+            if (nav === "home") {
+                window.location.href = "/National-Test-Series";
+            }
+            else if (nav === "library") {
+                window.location.href = "/ebook/?search=&filter=all&sort=newest";
+            }
+            else if (nav === "history") {
+                window.location.href = "/National-Test-Series/history";
+            }
+            else if (nav === "subscriptions") {
+                window.location.href = "/subscriptions";
+            }
+            else if (nav === "shorts") {
+                window.location.href = "/shorts-mcq";
+            }
+            else {
+                console.log(nav + " clicked");
+            }
+        });
+    });
+    document.querySelectorAll('#mobileDrawer .sidebar-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const nav = item.getAttribute('data-nav');
+
+            if (nav === "home") {
+                window.location.href = "/National-Test-Series";
+            }
+            else if (nav === "library") {
+                window.location.href = "/ebook/?search=&filter=all&sort=newest";
+            }
+            else if (nav === "history") {
+                window.location.href = "/National-Test-Series/history";
+            }
+        });
+    });
+
+    document.getElementById("viewChannelBtn")?.addEventListener("click", () => {
+        window.location.href = "/National-Test-Series/teacher/channel";
+    });
+
+    // sara opection par pink karega 
+    function setActiveNav() {
+        const path = window.location.pathname;
+
+        // remove all active
+        document.querySelectorAll('.sidebar-item').forEach(el => {
+            el.classList.remove('active');
+        });
+
+        document.querySelectorAll('.bottom-nav .nav-item').forEach(el => {
+            el.classList.remove('active');
+        });
+
+        // set active based on URL
+        if (path === "/National-Test-Series") {
+            document.querySelectorAll('[data-nav="home"]').forEach(el => el.classList.add('active'));
+        }
+        else if (path.includes("/history")) {
+            document.querySelectorAll('[data-nav="history"]').forEach(el => el.classList.add('active'));
+        }
+        else if (path.includes("/ebook")) {
+            document.querySelectorAll('[data-nav="library"]').forEach(el => el.classList.add('active'));
+        }
+        else if (path.includes("/subscriptions")) {
+            document.querySelectorAll('[data-nav="subscriptions"]').forEach(el => el.classList.add('active'));
+        }
+    }
+
+    setActiveNav();
+    const btn = document.getElementById("appearanceBtn");
+    const options = document.getElementById("themeOptions");
+
+    // toggle open
+    btn.addEventListener("click", () => {
+        options.style.display = options.style.display === "none" ? "block" : "none";
+    });
+
+    // theme change
+    document.querySelectorAll(".theme-option").forEach(item => {
+        item.addEventListener("click", () => {
+            const theme = item.getAttribute("data-theme");
+
+            if (theme === "dark") {
+                document.body.classList.add("dark-mode");
+                localStorage.setItem("theme", "dark");
+            } else {
+                document.body.classList.remove("dark-mode");
+                localStorage.setItem("theme", "light");
+            }
+        });
+    });
+
+    // load saved theme
+    if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark-mode");
+    }
+
+    document.getElementById("createIcon")?.addEventListener("click", () => {
+        const isLoggedIn = "<%= typeof user !== 'undefined' && user ? 'yes' : '' %>";
+
+        if (isLoggedIn === "yes") {
+            window.location.href = "/National-Test-Series/cre";
+        } else {
+            window.location.href = "/login?redirect=" + encodeURIComponent("/National-Test-Series/cre");
+        }
+    });
+
+    document.getElementById("createTestMobile")?.addEventListener("click", () => {
+        const isLoggedIn = "<%= typeof user !== 'undefined' && user ? 'yes' : '' %>";
+
+        if (isLoggedIn === "yes") {
+            window.location.href = "/National-Test-Series/cre";
+        } else {
+            window.location.href = "/login?redirect=" + encodeURIComponent("/National-Test-Series/cre");
+        }
+    });
+
+    const searchIcon = document.getElementById("searchTriggerIcon");
+    const searchOverlay = document.getElementById("searchOverlay");
+    const closeSearch = document.getElementById("closeSearchOverlay");
+
+    searchIcon?.addEventListener("click", () => {
+
+        searchOverlay.classList.add("open");
+
+        setTimeout(() => {
+
+            document.getElementById("overlaySearchInput")?.focus();
+
+        }, 200);
+
+    });
+
+    closeSearch?.addEventListener("click", () => {
+        searchOverlay.classList.remove("open");
+    });
+
+
+    // 🎤 VOICE SEARCH (FINAL FIX)
+
+    const micBtn = document.getElementById("desktopMicBtn");
+    const searchInput = document.getElementById("desktopSearchInput");
+
+    const overlayMic = document.getElementById("overlayVoiceBtn");
+    const overlayInput = document.getElementById("overlaySearchInput");
+
+    const voicePopup = document.getElementById("voicePopup");
+
+    if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        const recognition = new SpeechRecognition();
+
+        recognition.lang = "en-IN"; // "hi-IN" bhi use kar sakte ho
+        recognition.continuous = false;
+        recognition.interimResults = false;
+
+        // 🎤 DESKTOP MIC CLICK
+        micBtn.addEventListener("click", () => {
+            recognition.start();
+            voicePopup.classList.add("active"); // popup show
+        });
+
+        // 📱 OVERLAY MIC CLICK
+        overlayMic?.addEventListener("click", () => {
+            recognition.start();
+            voicePopup.classList.add("active");
+        });
+
+        // 🎯 RESULT (SINGLE — duplicate hata diya)
+        recognition.onresult = (event) => {
+
+            const transcript = event.results[0][0].transcript
+                .toLowerCase()
+                .replace(/[.,!?;:"']/g, "")
+                .trim();
+
+            if (searchOverlay.classList.contains("open")) {
+
+                overlayInput.value = transcript;
+
+                currentSearchQuery = transcript;
+
+                if (typeof filterVideos === "function") {
+                    filterVideos();
+                }
+
+                saveSearchHistory(transcript);
+
+                searchOverlay.classList.remove("open");
+
+            } else {
+
+                searchInput.value = transcript;
+
+                currentSearchQuery = transcript;
+
+                if (typeof filterVideos === "function") {
+                    filterVideos();
+                }
+
+            }
+
+        };
+
+        // ❌ ERROR
+        recognition.onerror = (event) => {
+            console.error("Voice error:", event.error);
+            voicePopup.classList.remove("active");
+        };
+
+        // ✅ END
+        recognition.onend = () => {
+            voicePopup.classList.remove("active");
+        };
+
+    } else {
+        alert("❌ Browser support nahi karta voice recognition");
+    }
+
+    // 📱 MOBILE SEARCH FIX
+
+    const overlaySearchBtn = document.querySelector(".voice-search-btn"); // mic ke bagal wala button nahi chahiye
+    const overlayInputField = document.getElementById("overlaySearchInput");
+
+    // 🔍 ENTER PRESS
+    overlayInputField.addEventListener("keypress", function (e) {
+        if (e.key === "Enter") {
+            runMobileSearch();
+        }
+    });
+
+
+
+
+    // setting parts code redirect to the  Rid-Bharat-main/views/NationalTestSeries/settings/setting.ejs
+    function setting() {
+        window.location.href = "/setting"
+    }
+
+
+    // ================= SEARCH HISTORY =================
+
+    const searchSuggestions = document.getElementById("searchSuggestions");
+
+
+    // history get
+    function getSearchHistory() {
+        return JSON.parse(localStorage.getItem("searchHistory")) || [];
+    }
+
+
+    // save history
+    function saveSearchHistory(query) {
+
+        let history = getSearchHistory();
+
+        // duplicate remove
+        history = history.filter(item => item !== query);
+
+        // new add top par
+        history.unshift(query);
+
+        // max 10 history
+        history = history.slice(0, 10);
+
+        localStorage.setItem("searchHistory", JSON.stringify(history));
+    }
+
+
+    // render history
+    function renderSearchHistory() {
+
+        const history = getSearchHistory();
+
+        searchSuggestions.innerHTML = "";
+
+        if (history.length === 0) {
+            searchSuggestions.innerHTML = `
+            <div class="suggestion-item">
+                <span>No Search History</span>
+            </div>
+        `;
+            return;
+        }
+
+        history.forEach((item, index) => {
+
+            searchSuggestions.innerHTML += `
+            <div class="suggestion-item history-item"
+                 onmousedown="startPress(${index})"
+                 onmouseup="cancelPress()"
+                 ontouchstart="startPress(${index})"
+                 ontouchend="cancelPress()">
+
+                <div class="suggestion-left"
+                     onclick="selectHistory('${item}')">
+
+                    <i class="fas fa-history"></i>
+                    <span>${item}</span>
+
+                </div>
+
+            </div>
+        `;
+        });
+    }
+
+    // select history
+    function selectHistory(query) {
+
+        overlayInputField.value = query;
+
+        currentSearchQuery = query;
+
+        if (typeof filterVideos === "function") {
+            filterVideos();
+        }
+
+        searchOverlay.classList.remove("open");
+    }
+
+
+    // delete history
+    function deleteHistory(index) {
+
+        let history = getSearchHistory();
+
+        history.splice(index, 1);
+
+        localStorage.setItem("searchHistory", JSON.stringify(history));
+
+        renderSearchHistory();
+    }
+
+
+    function runMobileSearch() {
+
+        const query = overlayInputField.value.trim();
+
+        if (!query) return;
+
+        saveSearchHistory(query);
+
+        currentSearchQuery = query;
+
+        if (typeof filterVideos === "function") {
+            filterVideos();
+        }
+
+        searchOverlay.classList.remove("open");
+    }
+
+
+    // overlay open hone par history show
+    searchIcon?.addEventListener("click", () => {
+
+        searchOverlay.classList.add("open");
+
+        renderSearchHistory();
+    });
+
+    let pressTimer;
+    let selectedHistoryIndex = null;
+
+    const historyPopup = document.getElementById("historyPopup");
+    const removeHistoryBtn = document.getElementById("removeHistoryBtn");
+
+
+    // long press start
+    function startPress(index) {
+
+        selectedHistoryIndex = index;
+
+        pressTimer = setTimeout(() => {
+
+            historyPopup.style.display = "flex";
+
+        }, 600);
+    }
+
+
+    // cancel press
+    function cancelPress() {
+        clearTimeout(pressTimer);
+    }
+
+
+    // close popup
+    function closeHistoryPopup() {
+        historyPopup.style.display = "none";
+    }
+
+
+    // remove history
+    removeHistoryBtn.addEventListener("click", () => {
+
+        let history = getSearchHistory();
+
+        history.splice(selectedHistoryIndex, 1);
+
+        localStorage.setItem(
+            "searchHistory",
+            JSON.stringify(history)
+        );
+
+        closeHistoryPopup();
+
+        renderSearchHistory();
+    });
+
+    // logout js code 
+
+    // ================= LOGOUT =================
+
+    document.getElementById("signOutBtn")?.addEventListener("click", async () => {
+
+        try {
+
+            await fetch("/logout", {
+                method: "GET",
+                credentials: "same-origin"
+            });
+
+            localStorage.clear();
+            sessionStorage.clear();
+
+            window.location.replace("/login");
+
+        } catch (err) {
+
+            console.log(err);
+
+        }
+
+    });
+
+
+    document.getElementById("logoutBtn")?.addEventListener("click", async () => {
+
+        try {
+
+            await fetch("/logout", {
+                method: "GET",
+                credentials: "same-origin"
+            });
+
+            localStorage.clear();
+            sessionStorage.clear();
+
+            window.location.replace("/login");
+
+        } catch (err) {
+
+            console.log(err);
+
+        }
+
+    });
+
+    function BirthdaySoftware() {
+        window.location.href = "/rts/birthday-software";
+    }
+    function TechInterview() {
+        window.location.href = "/tech-interview"
+    }
+    function TestSeries() {
+        window.location.href = "/rts/dashboard"
+    }
+</script>
+<% if (typeof user !== 'undefined' && user && user.preferredLanguage) { %>
+<script>
+    if (!localStorage.getItem("ridtech_lang")) {
+        localStorage.setItem("ridtech_lang", "<%= user.preferredLanguage === 'Hindi' ? 'Hindi' : 'English' %>");
+    }
+</script>
+<% } %>
+<script src="/js/site-i18n.js"></script>

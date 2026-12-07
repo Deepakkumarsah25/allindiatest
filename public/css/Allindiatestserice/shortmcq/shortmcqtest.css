@@ -1,0 +1,571 @@
+/* ===== SHORTS MCQ STAGE (YOUTUBE SHORTS INSPIRED, NO HEADER/SIDEBAR OVERLAP) ===== */
+
+body.shorts-page {
+    background: #f8fafc;
+    overflow: hidden;
+}
+
+body.shorts-page.dark-mode {
+    background: #0f0f0f;
+}
+
+.shorts-stage {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - 56px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background:
+        radial-gradient(circle at 18% 15%, rgba(37, 99, 235, 0.06), transparent 40%),
+        radial-gradient(circle at 82% 85%, rgba(220, 38, 38, 0.05), transparent 36%),
+        #f8fafc;
+    overflow: hidden;
+}
+
+/* Scoreboard / HUD bar */
+.shorts-hud {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    border: 1px solid #e2e8f0;
+    border-radius: 999px;
+    padding: 6px 14px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
+    white-space: nowrap;
+}
+
+.shorts-hud-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.shorts-hud-badge.score {
+    color: #16a34a;
+}
+
+.shorts-hud-badge.streak {
+    color: #dc2626;
+}
+
+.shorts-hud-sep {
+    width: 1px;
+    height: 14px;
+    background: #cbd5e1;
+}
+
+/* Vertical Snap Container */
+.short-container {
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+}
+
+.short-container::-webkit-scrollbar {
+    display: none;
+}
+
+.short {
+    min-height: 100%;
+    height: 100%;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 58px 20px 24px;
+    position: relative;
+}
+
+/* Card */
+.creative-card {
+    width: 100%;
+    max-width: 560px;
+    max-height: calc(100% - 8px);
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 22px;
+    padding: 22px 24px 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    scrollbar-width: thin;
+}
+
+/* Smooth single progress track inside top of card */
+.story-progress-track {
+    width: 100%;
+    height: 4px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 16px;
+    flex-shrink: 0;
+}
+
+.story-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #2563eb, #3b82f6);
+    border-radius: 999px;
+    transition: width 0.25s ease;
+}
+
+/* Header inside card */
+.teacher-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.teacher-profile-trigger {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    text-decoration: none;
+    color: inherit;
+}
+
+.teacher-avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: #ffffff;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.teacher-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.teacher-info {
+    min-width: 0;
+}
+
+.teacher-name {
+    font-weight: 700;
+    font-size: 15px;
+    color: #0f172a;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.teacher-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: #64748b;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.subject-chip {
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+}
+
+.question-counter {
+    flex-shrink: 0;
+    background: #f1f5f9;
+    color: #334155;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid #e2e8f0;
+}
+
+/* Question Text */
+.question-text {
+    font-size: clamp(17px, 2.4vw, 21px);
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.45;
+    margin-bottom: 18px;
+    word-break: break-word;
+}
+
+/* Options */
+.options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.option-btn {
+    width: 100%;
+    background: #f8fafc;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: #0f172a;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: inherit;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.option-btn:hover:not(:disabled) {
+    background: #eff6ff;
+    border-color: #93c5fd;
+    transform: translateY(-1px);
+}
+
+.option-btn:disabled {
+    cursor: default;
+}
+
+.opt-prefix {
+    width: 30px;
+    height: 30px;
+    border-radius: 10px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+.opt-text {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.4;
+    word-break: break-word;
+}
+
+.opt-status-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+    display: none;
+}
+
+.option-btn.is-correct {
+    background: #dcfce7 !important;
+    border-color: #16a34a !important;
+    color: #14532d !important;
+}
+
+.option-btn.is-correct .opt-prefix {
+    background: #16a34a;
+    border-color: #16a34a;
+    color: #ffffff;
+}
+
+.option-btn.is-correct .opt-status-icon {
+    display: inline-flex;
+    color: #16a34a;
+}
+
+.option-btn.is-wrong {
+    background: #fee2e2 !important;
+    border-color: #dc2626 !important;
+    color: #7f1d1d !important;
+}
+
+.option-btn.is-wrong .opt-prefix {
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #ffffff;
+}
+
+.option-btn.is-wrong .opt-status-icon {
+    display: inline-flex;
+    color: #dc2626;
+}
+
+/* Card Footer Actions */
+.card-footer-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid #f1f5f9;
+    flex-wrap: wrap;
+}
+
+.profile-link,
+.open-test-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.profile-link {
+    background: #f1f5f9;
+    color: #334155;
+}
+
+.profile-link:hover {
+    background: #e2e8f0;
+    color: #0f172a;
+}
+
+.open-test-link {
+    background: #2563eb;
+    color: #ffffff;
+}
+
+.open-test-link:hover {
+    background: #1d4ed8;
+}
+
+/* Right Desktop Scroll Buttons (like YouTube Shorts) */
+.shorts-nav-rail {
+    position: absolute;
+    right: 26px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.shorts-nav-btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #0f172a;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 8px 20px rgba(15, 23, 42, 0.08);
+    transition: background-color 0.15s ease, transform 0.12s ease;
+}
+
+.shorts-nav-btn:hover:not(:disabled) {
+    background: #f1f5f9;
+    transform: translateY(-1px);
+}
+
+.shorts-nav-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Empty State */
+.shorts-empty-card {
+    max-width: 440px;
+    margin: auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 22px;
+    padding: 36px 26px;
+    text-align: center;
+    box-shadow: 0 16px 36px rgba(15, 23, 42, 0.06);
+}
+
+.shorts-empty-card i {
+    font-size: 40px;
+    color: #2563eb;
+    margin-bottom: 12px;
+}
+
+.shorts-empty-card h3 {
+    font-size: 19px;
+    font-weight: 700;
+    color: #0f172a;
+    margin-bottom: 6px;
+}
+
+.shorts-empty-card p {
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 18px;
+}
+
+/* Dark Mode */
+body.dark-mode .shorts-stage {
+    background: #0f0f0f;
+}
+
+body.dark-mode .shorts-hud {
+    background: rgba(32, 32, 32, 0.92);
+    border-color: #3a3a3a;
+    color: #f1f5f9;
+}
+
+body.dark-mode .shorts-hud-sep {
+    background: #4b5563;
+}
+
+body.dark-mode .creative-card,
+body.dark-mode .shorts-empty-card {
+    background: #1e1e1e;
+    border-color: #333333;
+    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+}
+
+body.dark-mode .story-progress-track {
+    background: #333333;
+}
+
+body.dark-mode .teacher-name,
+body.dark-mode .question-text,
+body.dark-mode .shorts-empty-card h3 {
+    color: #f8fafc;
+}
+
+body.dark-mode .teacher-badge,
+body.dark-mode .shorts-empty-card p {
+    color: #94a3b8;
+}
+
+body.dark-mode .question-counter {
+    background: #272727;
+    border-color: #3f3f46;
+    color: #e2e8f0;
+}
+
+body.dark-mode .subject-chip {
+    background: rgba(37, 99, 235, 0.2);
+    color: #93c5fd;
+}
+
+body.dark-mode .option-btn {
+    background: #262626;
+    border-color: #3a3a3a;
+    color: #f1f5f9;
+}
+
+body.dark-mode .option-btn:hover:not(:disabled) {
+    background: #2e3440;
+    border-color: #60a5fa;
+}
+
+body.dark-mode .opt-prefix {
+    background: #171717;
+    border-color: #404040;
+    color: #93c5fd;
+}
+
+body.dark-mode .card-footer-actions {
+    border-top-color: #303030;
+}
+
+body.dark-mode .profile-link {
+    background: #2a2a2a;
+    color: #e2e8f0;
+}
+
+body.dark-mode .profile-link:hover {
+    background: #383838;
+}
+
+body.dark-mode .shorts-nav-btn {
+    background: #242424;
+    border-color: #3a3a3a;
+    color: #ffffff;
+}
+
+body.dark-mode .shorts-nav-btn:hover:not(:disabled) {
+    background: #333333;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+    .shorts-nav-rail {
+        right: 12px;
+    }
+}
+
+@media (max-width: 768px) {
+    .shorts-stage {
+        height: calc(100vh - 56px - 56px);
+    }
+
+    .shorts-nav-rail {
+        display: none;
+    }
+
+    .shorts-hud {
+        top: 10px;
+        font-size: 11.5px;
+        padding: 5px 12px;
+        gap: 8px;
+    }
+
+    .short {
+        padding: 46px 12px 14px;
+    }
+
+    .creative-card {
+        padding: 16px 16px 14px;
+        border-radius: 18px;
+    }
+
+    .question-text {
+        font-size: 16.5px;
+        margin-bottom: 14px;
+    }
+
+    .option-btn {
+        padding: 10px 12px;
+        font-size: 13.5px;
+        gap: 10px;
+    }
+
+    .opt-prefix {
+        width: 26px;
+        height: 26px;
+        font-size: 12px;
+    }
+}

@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title> All India Test </title>
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts: Roboto -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/Allindiatestserice/testserice.css">
+    <link rel="icon" type="image/png" href="/assets/Allindiatest/nationaltesticon1.jpeg">
+
+</head>
+
+<body>
+    <% function timeAgo(date) { const seconds=Math.floor((new Date() - new Date(date)) / 1000); const intervals={
+        year:31536000, month:2592000, day:86400, hour:3600, minute:60 }; for (let key in intervals) { const
+        value=Math.floor(seconds / intervals[key]); if (value>= 1) {
+        return value + " " + key + (value > 1 ? "s" : "") + " ago";
+        }
+        }
+        return "just now";
+        }
+
+        function formatViews(views) {
+        if (views >= 1000000) return (views/1000000).toFixed(1).replace('.0','') + "M";
+        if (views >= 1000) return (views/1000).toFixed(1).replace('.0','') + "K";
+        return views;
+        }
+        %>
+        <%- include("common/allindiatestheader.ejs") %>
+
+            <!-- This hidden content will be moved inside .main-layout -->
+            <div id="tempContent" style="display: none;">
+                <div class="content">
+                    <!-- CHIPS ROW -->
+                    <div class="chips-bar-wrapper" id="chipsBarWrapper">
+                        <button type="button" class="chips-scroll-btn chips-scroll-left" id="chipsScrollLeft" aria-label="Scroll left">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <div class="chips-row" id="chipsRow">
+                            <div class="chip active" data-filter="all">All Exams</div>
+                            <div class="chip" data-filter="ssc">SSC Exams</div>
+                            <div class="chip" data-filter="banking">Banking Exams</div>
+                            <div class="chip" data-filter="railway">Railway Exams</div>
+                            <div class="chip" data-filter="upsc">UPSC / Civil Services</div>
+                            <div class="chip" data-filter="neet">NEET Exam</div>
+                            <div class="chip" data-filter="jee">JEE Exam</div>
+                            <div class="chip" data-filter="state">State Government Exams</div>
+                            <div class="chip" data-filter="police">Police / Defence Exams</div>
+                            <div class="chip" data-filter="teaching">Teaching Exams (CTET / TET)</div>
+                            <div class="chip" data-filter="computer">Computer / IT Tests</div>
+                            <div class="chip" data-filter="mock">Mock Tests</div>
+                            <div class="chip" data-filter="previous">Previous Year Papers</div>
+                            <div class="chip" data-filter="class10">Class 10 Exams</div>
+                            <div class="chip" data-filter="class12">Class 12 Exams</div>
+                            <div class="chip" data-filter="entrance">Entrance Exams</div>
+                            <div class="chip" data-filter="competitive">Competitive Exams</div>
+                        </div>
+                        <button type="button" class="chips-scroll-btn chips-scroll-right" id="chipsScrollRight" aria-label="Scroll right">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <div id="searchResultInfo" style="display:none;"></div>
+
+                    <!-- VIDEO GRID -->
+                    <div class="video-grid" id="videoGrid">
+                        <% if(tests && tests.length> 0){ %>
+                            <% tests.forEach(test=> { %>
+                                <div class="video-card" data-test-id="<%= test._id %>"
+                                    data-test-name="<%= test.name.toLowerCase() %>"
+                                    data-subject="<%= test.subject?.toLowerCase() || '' %>"
+                                    data-teacher="<%= (test.createdBy?.name || test.teacher?.name || '').toLowerCase() %>"
+                                    onclick="handleCardClick(event, '<%= test._id %>', '<%= test.name %>')">
+                                    <% const gradients=[ "linear-gradient(135deg,#667eea,#764ba2)"
+                                        , "linear-gradient(135deg,#f093fb,#f5576c)"
+                                        , "linear-gradient(135deg,#4facfe,#00f2fe)"
+                                        , "linear-gradient(135deg,#43e97b,#38f9d7)"
+                                        , "linear-gradient(135deg,#fa709a,#fee140)"
+                                        , "linear-gradient(135deg,#30cfd0,#330867)"
+                                        , "linear-gradient(135deg,#5ee7df,#b490ca)"
+                                        , "linear-gradient(135deg,#ff9966,#ff5e62)" ]; let hash=0; for(let i=0; i <
+                                        test.name.length; i++){ hash +=test.name.charCodeAt(i); } const
+                                        bgColor=gradients[hash % gradients.length]; %>
+
+                                        <div class="thumbnail">
+                                            <% if (test.thumbnail && test.thumbnail.trim() !=="" ) { %>
+
+                                                <img src="<%= test.thumbnail %>" alt="thumbnail" />
+
+                                                <% } else { %>
+
+                                                    <div class="thumbnail-placeholder"
+                                                        style="background:<%= bgColor %>">
+                                                        <span>
+                                                            <%= test.name %>
+                                                        </span>
+                                                    </div>
+
+                                                    <% } %>
+                                        </div>
+                                        <div class="video-details">
+                                            <div class="channel-avatar"
+                                                <% if (test.createdBy && test.createdBy._id) { %>
+                                                    onclick="event.stopPropagation(); window.location.href='/api/profile/<%= test.createdBy._id %>'"
+                                                    style="cursor: pointer;"
+                                                    title="View profile"
+                                                <% } %>>
+                                                <% if (test.createdBy && test.createdBy.profileImage && test.createdBy.profileImage.trim() !== "") { %>
+                                                    <img src="<%= test.createdBy.profileImage %>" alt="<%= test.createdBy?.name || 'Profile' %>" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />
+                                                <% } else { %>
+                                                    <%= test.createdBy?.name?.charAt(0).toUpperCase() || "U" %>
+                                                <% } %>
+                                            </div>
+                                            <div class="video-info">
+                                                <div class="title-row">
+
+                                                    <div class="video-title">
+                                                        <%= test.name %>
+                                                    </div>
+
+                                                    <div class="video-actions">
+
+                                                        <div class="like-wrapper">
+
+                                                            <button
+                                                                class="like-btn <%= (user && test.likedBy?.includes(user._id)) ? 'liked' : '' %>"
+                                                                onclick="event.stopPropagation(); toggleLike(this, '<%= test._id %>')">
+
+                                                                <i class="fas fa-heart"></i>
+
+                                                            </button>
+
+                                                            <span class="like-count">
+                                                                <%= test.likes || 0 %>
+                                                            </span>
+
+                                                        </div>
+
+                                                        <button class="like-btn"
+                                                            onclick="event.stopPropagation(); shareTest('<%= test._id %>', '<%= test.name %>')">
+                                                            <i class="fas fa-share-alt"></i>
+                                                        </button>
+
+                                                        <!-- 🔥 MENU -->
+                                                        <div class="menu-wrapper">
+                                                            <button type="button" class="like-btn menu-btn" aria-label="More options">
+                                                                <i class="fas fa-ellipsis-v"></i>
+                                                            </button>
+
+                                                            <div class="menu-dropdown">
+                                                                <% if (test.createdBy && test.createdBy._id) {
+                                                                    const viewerFollowsCreator = Boolean(
+                                                                        typeof user !== "undefined" && user && user._id &&
+                                                                        Array.isArray(test.createdBy.followers) &&
+                                                                        test.createdBy.followers.some(f => {
+                                                                            if (!f) return false;
+                                                                            const fid = f.user ? f.user.toString() : (f._id ? f._id.toString() : "");
+                                                                            return fid === user._id.toString();
+                                                                        })
+                                                                    ); %>
+
+                                                                    <button type="button" class="follow-btn btn-outline theme-primary <%= viewerFollowsCreator ? 'is-following' : '' %>"
+                                                                        id="followBtn-<%= test.createdBy._id %>"
+                                                                        data-follow-teacher="<%= test.createdBy._id %>"
+                                                                        onclick="event.stopPropagation(); followUser('<%= test.createdBy._id %>')">
+                                                                        <%= viewerFollowsCreator ? "Following" : "Follow" %>
+                                                                    </button>
+
+                                                                    <% } else { %>
+
+                                                                        <span style="color:red;">No Teacher</span>
+
+                                                                        <% } %>
+                                                                            <!-- <div
+                                                                                onclick="openComments('<%= test._id %>')">
+                                                                                💬 Comment</div> -->
+                                                            </div>
+                                                        </div>
+
+                                                    </div>
+
+                                                </div>
+                                                <div class="channel-name" <% if (test.createdBy && test.createdBy._id) {
+                                                    %>
+
+                                                    onclick="event.stopPropagation();
+                                                    window.location.href='/api/profile/<%= test.createdBy._id %>'"
+                                                        <% } %>
+                                                            >
+
+                                                            <%= test.createdBy?.name %>
+
+                                                                <% if (test.createdBy && test.createdBy._id) {
+                                                                    const viewerFollowsCreatorInline = Boolean(
+                                                                        typeof user !== "undefined" && user && user._id &&
+                                                                        Array.isArray(test.createdBy.followers) &&
+                                                                        test.createdBy.followers.some(f => {
+                                                                            if (!f) return false;
+                                                                            const fid = f.user ? f.user.toString() : (f._id ? f._id.toString() : "");
+                                                                            return fid === user._id.toString();
+                                                                        })
+                                                                    ); %>
+
+                                                                    • <span
+                                                                        id="followerCount-<%= test.createdBy._id %>"
+                                                                        data-follower-count-teacher="<%= test.createdBy._id %>">
+                                                                        👥 <%= test.createdBy.followers?.length || 0 %>
+                                                                    </span> followers
+
+                                                                    <button class="follow-inline-btn btn-outline theme-primary <%= viewerFollowsCreatorInline ? 'is-following' : '' %>"
+                                                                        id="followBtnInline-<%= test.createdBy._id %>"
+                                                                        data-follow-teacher="<%= test.createdBy._id %>"
+                                                                        onclick="event.stopPropagation(); followUser('<%= test.createdBy._id %>')">
+                                                                        <%= viewerFollowsCreatorInline ? "Following" : "Follow" %>
+                                                                    </button>
+
+                                                                    <% } else { %>
+
+                                                                        • 👥 0 followers
+
+                                                                        <% } %>
+
+                                                </div>
+
+                                                <div class="video-stats">
+                                                    <%= formatViews(test.views) %> views • <%= timeAgo(test.createdAt)
+                                                            %>
+                                                </div>
+                                            </div>
+                                        </div>
+                                </div>
+                                <% }) %>
+                                    <% } else { %>
+                                        <p style="padding:20px;">No tests available</p>
+                                        <% } %>
+                    </div>
+                </div>
+            </div>
+
+            <!-- POPUP (must exist for openTestPopup) -->
+            <div id="startTestPopup" style="display:none;">
+                <div class="popup-container">
+                    <div class="popup-header">
+                        <h3><i class="fas fa-rocket"></i> Start Test</h3>
+                        <button class="popup-close" onclick="closePopup()"><i class="fas fa-times"></i></button>
+                    </div>
+                    <div class="popup-body">
+                        <div class="popup-icon"><i class="fas fa-clipboard-list"></i></div>
+                        <p id="popupTestName" style="font-size:1.2rem; font-weight:600;"></p>
+                        <p>Your test session will start immediately.</p>
+                        <div class="test-warning"><i class="fas fa-info-circle"></i> Ensure stable internet & no
+                            distractions.</div>
+                    </div>
+                    <div class="popup-footer">
+                        <button class="btn-cancel-popup" onclick="closePopup()">Cancel</button>
+                        <button class="btn-start-popup" onclick="startTest()">Start Now</button>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+
+                async function toggleLike(btn, testId) {
+
+                    try {
+
+                        const res = await fetch(
+                            `/National-Test-Series/like/${testId}`,
+                            {
+                                method: "POST"
+                            }
+                        );
+
+                        const data = await res.json();
+
+                        // 🔐 LOGIN REQUIRED
+                        if (res.status === 401 || data.loginRequired) {
+
+                            alert("Please login first");
+
+                            window.location.href =
+                                "/login?redirect=" +
+                                encodeURIComponent(window.location.pathname);
+
+                            return;
+                        }
+
+                        btn.classList.toggle(
+                            "liked",
+                            data.liked
+                        );
+
+                        btn.parentElement.querySelector(".like-count").innerText =
+                            data.likes;
+
+                    }
+                    catch (err) {
+
+                        console.log(err);
+
+                    }
+
+                }
+                let selectedTestId = null;
+
+                function openTestPopup(testId, testName) {
+                    selectedTestId = testId;
+                    document.getElementById("popupTestName").innerText = testName;
+                    document.getElementById("startTestPopup").style.display = "flex";
+                }
+
+                function closePopup() {
+                    document.getElementById("startTestPopup").style.display = "none";
+                }
+
+                function startTest() {
+                    if (selectedTestId) {
+                        window.location.href = "/National-Test-Series/test/" + selectedTestId;
+                    }
+                }
+
+                function shareTest(testId, testName) {
+                    const url = window.location.origin + "/National-Test-Series/test/" + testId;
+                    const text = `📘 ${testName}\n\n👉 Start your test:\n${url}`;
+                    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`);
+                }
+
+                // ========== MOVE CONTENT INTO MAIN LAYOUT ==========
+                document.addEventListener("DOMContentLoaded", function () {
+                    const dynamicContent = document.getElementById("dynamicContent");
+                    const tempContent = document.getElementById("tempContent");
+                    if (dynamicContent && tempContent) {
+                        // Move the inner .content div into dynamicContent
+                        const contentDiv = tempContent.querySelector(".content");
+                        if (contentDiv) {
+                            dynamicContent.appendChild(contentDiv);
+                        }
+                        // Remove the temporary container
+                        tempContent.remove();
+                    }
+                    initChipsHorizontalScroll();
+                });
+
+                function initChipsHorizontalScroll() {
+                    const bar = document.getElementById("chipsBarWrapper");
+                    const chipsRow = document.getElementById("chipsRow");
+                    const leftBtn = document.getElementById("chipsScrollLeft");
+                    const rightBtn = document.getElementById("chipsScrollRight");
+                    if (!bar || !chipsRow) return;
+
+                    function updateScrollArrows() {
+                        const maxScroll = chipsRow.scrollWidth - chipsRow.clientWidth;
+                        if (leftBtn) {
+                            leftBtn.classList.toggle("visible", chipsRow.scrollLeft > 4);
+                        }
+                        if (rightBtn) {
+                            rightBtn.classList.toggle("visible", maxScroll > 4 && chipsRow.scrollLeft < maxScroll - 4);
+                        }
+                    }
+
+                    leftBtn?.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        chipsRow.scrollBy({ left: -260, behavior: "smooth" });
+                    });
+
+                    rightBtn?.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        chipsRow.scrollBy({ left: 260, behavior: "smooth" });
+                    });
+
+                    // Mouse wheel horizontal scroll on chips bar
+                    bar.addEventListener("wheel", (e) => {
+                        if (chipsRow.scrollWidth <= chipsRow.clientWidth) return;
+                        const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+                        if (delta !== 0) {
+                            e.preventDefault();
+                            chipsRow.scrollLeft += delta;
+                            updateScrollArrows();
+                        }
+                    }, { passive: false });
+
+                    // Click and drag horizontal scroll
+                    let isDown = false;
+                    let startX = 0;
+                    let startScrollLeft = 0;
+                    let hasDragged = false;
+
+                    chipsRow.addEventListener("mousedown", (e) => {
+                        isDown = true;
+                        hasDragged = false;
+                        startX = e.pageX;
+                        startScrollLeft = chipsRow.scrollLeft;
+                        chipsRow.classList.add("dragging");
+                    });
+
+                    window.addEventListener("mousemove", (e) => {
+                        if (!isDown) return;
+                        const dx = e.pageX - startX;
+                        if (Math.abs(dx) > 4) hasDragged = true;
+                        chipsRow.scrollLeft = startScrollLeft - dx;
+                    });
+
+                    window.addEventListener("mouseup", () => {
+                        if (!isDown) return;
+                        isDown = false;
+                        chipsRow.classList.remove("dragging");
+                    });
+
+                    chipsRow.addEventListener("click", (e) => {
+                        if (hasDragged) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            hasDragged = false;
+                        }
+                    }, true);
+
+                    chipsRow.addEventListener("scroll", updateScrollArrows, { passive: true });
+                    window.addEventListener("resize", updateScrollArrows);
+                    if (typeof ResizeObserver !== "undefined") {
+                        new ResizeObserver(updateScrollArrows).observe(chipsRow);
+                    }
+                    setTimeout(updateScrollArrows, 100);
+                    setTimeout(updateScrollArrows, 350);
+                }
+
+                // ========== ADDED CLIENT-SIDE FILTERING (chips + search) ==========
+                let currentChipFilter = "all";
+                let currentSearchQuery = "";
+
+                function filterVideos() {
+
+                    const grid = document.querySelector(".video-grid");
+                    const infoDiv = document.getElementById("searchResultInfo");
+
+                    // 🔥 ORIGINAL ALL CARDS
+                    const cards = Array.from(
+                        grid.querySelectorAll(".video-card")
+                    );
+
+                    const q =
+                        currentSearchQuery
+                            .trim()
+                            .toLowerCase()
+                            .replace(/[.,!?;:"']/g, "");
+
+                    function getMatchScore(text, query) {
+
+                        text = text.toLowerCase();
+
+                        let score = 0;
+
+                        if (text.includes(query)) {
+                            score += 100;
+                        }
+
+                        const words = text.split(" ");
+
+                        words.forEach(word => {
+
+                            if (word.startsWith(query)) {
+                                score += 50;
+                            }
+
+                            if (word.includes(query)) {
+                                score += 20;
+                            }
+
+                        });
+
+                        return score;
+                    }
+
+                    // 🔥 SEARCH EMPTY = SHOW ALL
+                    if (q === "") {
+
+                        cards.forEach(card => {
+
+                            card.style.display = "flex";
+
+                        });
+
+                        if (infoDiv) {
+                            infoDiv.style.display = "none";
+                        }
+
+                        return;
+                    }
+
+                    // 🔥 FILTER
+                    cards.forEach(card => {
+
+                        const title =
+                            (card.getAttribute("data-test-name") || "")
+                                .toLowerCase();
+
+                        const teacher =
+                            (card.getAttribute("data-teacher") || "")
+                                .toLowerCase();
+
+                        const subject =
+                            (card.getAttribute("data-subject") || "")
+                                .toLowerCase();
+
+                        const fullText =
+                            `${title} ${teacher} ${subject}`;
+
+                        const score =
+                            getMatchScore(fullText, q);
+
+                        // 🔥 MATCH
+                        if (score > 0) {
+
+                            card.style.display = "flex";
+
+                        }
+
+                        // ❌ NO MATCH
+                        else {
+
+                            card.style.display = "none";
+
+                        }
+
+                    });
+
+                    if (infoDiv) {
+                        infoDiv.style.display = "none";
+                    }
+
+                }
+                // Attach chip click events (delegation because chips may be moved)
+                // 🔥 ONLY ONE EVENT SYSTEM
+
+                function closeAllCardMenus() {
+                    document.querySelectorAll(".menu-wrapper.active").forEach(m => m.classList.remove("active"));
+                    document.querySelectorAll(".video-card.menu-open").forEach(c => c.classList.remove("menu-open"));
+                }
+
+                document.addEventListener("click", function (e) {
+                    const btn = e.target.closest(".menu-btn");
+                    const wrapper = e.target.closest(".menu-wrapper");
+
+                    if (btn && wrapper) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        const wasOpen = wrapper.classList.contains("active");
+                        closeAllCardMenus();
+                        if (!wasOpen) {
+                            wrapper.classList.add("active");
+                            wrapper.closest(".video-card")?.classList.add("menu-open");
+                        }
+                        return;
+                    }
+
+                    if (e.target.closest(".menu-dropdown")) {
+                        return;
+                    }
+
+                    closeAllCardMenus();
+                });
+
+                document.addEventListener("keydown", function (e) {
+                    if (e.key === "Escape") closeAllCardMenus();
+                });
+
+                // Desktop search integration
+                const desktopSearchInput = document.getElementById("desktopSearchInput");
+                const desktopSearchBtn = document.getElementById("desktopSearchBtn");
+                const overlaySearchInput = document.getElementById("overlaySearchInput");
+
+                if (overlaySearchInput) {
+
+                    overlaySearchInput.addEventListener("input", function () {
+
+                        currentSearchQuery = this.value.trim();
+
+                        filterVideos();
+
+                    });
+
+                    overlaySearchInput.addEventListener("keypress", function (e) {
+
+                        if (e.key === "Enter") {
+
+                            currentSearchQuery = this.value.trim();
+
+                            filterVideos();
+
+                        }
+
+                    });
+
+                }
+                function updateSearch() {
+
+                    currentSearchQuery =
+                        desktopSearchInput.value.trim();
+
+                    filterVideos();
+
+                }
+                if (desktopSearchBtn) desktopSearchBtn.addEventListener("click", updateSearch);
+                if (desktopSearchInput) desktopSearchInput.addEventListener("keypress", (e) => {
+                    if (e.key === "Enter") updateSearch();
+                });
+
+                // Initial filter after content is moved
+                setTimeout(() => {
+
+                    // 🔥 search input empty hai to sab dikhao
+                    if (desktopSearchInput && desktopSearchInput.value.trim() === "") {
+
+                        currentSearchQuery = "";
+
+                    }
+
+                    filterVideos();
+
+                }, 150);
+
+                // 🔥 LIVE RESET
+                if (desktopSearchInput) {
+
+                    desktopSearchInput.addEventListener("input", function () {
+
+                        // agar search empty
+                        if (this.value.trim() === "") {
+
+                            currentSearchQuery = "";
+
+                            // URL clean
+                            window.history.replaceState(
+                                {},
+                                "",
+                                window.location.pathname
+                            );
+
+                            // sab cards wapas
+                            filterVideos();
+                        }
+
+                    });
+
+                }
+
+                // follow and comment js code 
+
+                function handleCardClick(e, testId, testName) {
+                    if (
+                        e.target.closest(".menu-wrapper") ||
+                        e.target.closest(".menu-dropdown") ||
+                        e.target.closest(".channel-avatar") ||
+                        e.target.closest(".channel-name") ||
+                        e.target.closest(".like-wrapper") ||
+                        e.target.closest(".like-btn") ||
+                        e.target.closest(".follow-inline-btn")
+                    ) {
+                        return;
+                    }
+
+                    if (testId) {
+                        window.location.href = "/National-Test-Series/test/" + testId;
+                    }
+                }
+
+                // follow systems
+
+
+                const inFlightFollowTeachers = new Set();
+
+                async function followUser(teacherId) {
+
+                    if (!teacherId) {
+                        alert("Teacher ID missing ❌");
+                        return;
+                    }
+
+                    if (inFlightFollowTeachers.has(String(teacherId))) {
+                        return;
+                    }
+                    inFlightFollowTeachers.add(String(teacherId));
+
+                    const allFollowBtns = document.querySelectorAll(`[data-follow-teacher="${teacherId}"]`);
+                    allFollowBtns.forEach(b => { b.disabled = true; });
+
+                    try {
+                        const res = await fetch(`/api/follow/${teacherId}`, {
+                            method: "POST",
+                            credentials: "same-origin"
+                        });
+
+                        if (res.status === 401) {
+                            alert("Login required 🔐");
+                            window.location.href = "/login?redirect=" + encodeURIComponent(window.location.pathname);
+                            return;
+                        }
+
+                        const data = await res.json();
+
+                        if (!data.success) {
+                            if (data.msg) alert(data.msg);
+                            return;
+                        }
+
+                        // Instant update across ALL cards and dropdowns for this teacher without reload
+                        allFollowBtns.forEach(btnEl => {
+                            btnEl.innerText = data.following ? "Following" : "Follow";
+                            btnEl.classList.toggle("is-following", Boolean(data.following));
+                        });
+
+                        const countText = typeof data.followersCount === "number"
+                            ? "👥 " + data.followersCount
+                            : null;
+
+                        document.querySelectorAll(`[data-follower-count-teacher="${teacherId}"]`).forEach(countEl => {
+                            if (countText !== null) {
+                                countEl.innerText = countText;
+                            } else {
+                                let currentCount = parseInt(countEl.innerText.replace(/[^\d]/g, "")) || 0;
+                                currentCount = data.following ? currentCount + 1 : Math.max(currentCount - 1, 0);
+                                countEl.innerText = "👥 " + currentCount;
+                            }
+                        });
+
+                    } catch (err) {
+                        console.log("FOLLOW ERROR:", err);
+                    } finally {
+                        inFlightFollowTeachers.delete(String(teacherId));
+                        allFollowBtns.forEach(b => { b.disabled = false; });
+                    }
+                }
+                document.querySelectorAll(".follow-btn").forEach(btn => {
+                    btn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                    });
+                });
+
+
+
+
+
+
+
+                // ✅ URL से search पकड़ो
+                const urlParams = new URLSearchParams(window.location.search);
+                const searchQuery = urlParams.get("search");
+
+                if (searchQuery) {
+                    currentSearchQuery = searchQuery;
+                    filterVideos(); // 🔥 existing function use
+                }
+            </script>
+</body>
+
+</html>

@@ -1,0 +1,49 @@
+<div class="subpanel-wrap" id="manageAccountPanel" style="display:none;">
+  <div class="content-header" style="justify-content:space-between;flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <i class="fas fa-user-cog"></i>
+      <h1>Manage Your Account</h1>
+    </div>
+    <button type="button" class="action-button" data-back-account>Back to Account</button>
+  </div>
+
+  <% if (currentUser) { %>
+    <div class="sub-info-grid">
+      <div class="sub-info-tile">
+        <div class="sub-info-label">Current Email Address</div>
+        <div class="sub-info-val" id="subCurrentEmailDisplay" data-no-i18n="true"><%= currentUser.email %></div>
+      </div>
+      <div class="sub-info-tile">
+        <div class="sub-info-label">Channel Name</div>
+        <div class="sub-info-val" id="subAccountChannelName" data-no-i18n="true"><%= currentUser.channelName || currentUser.name || 'User' %></div>
+      </div>
+      <div class="sub-info-tile">
+        <div class="sub-info-label">Role</div>
+        <div class="sub-info-val" style="text-transform:capitalize;" data-no-i18n="true"><%= currentUser.role %></div>
+      </div>
+    </div>
+
+    <h2 class="sub-section-title">Update Email</h2>
+    <form id="inlineEmailForm" class="sub-form">
+      <div class="sub-field-group">
+        <label class="sub-field-label" for="subNewEmailInput">New Email Address</label>
+        <input
+          type="email"
+          class="sub-form-control"
+          id="subNewEmailInput"
+          value="<%= currentUser.email %>"
+          placeholder="name@example.com"
+          required
+        />
+      </div>
+
+      <button type="submit" class="sub-btn-primary" id="subUpdateEmailBtn">Update Email</button>
+      <div id="subEmailStatusMsg" class="sub-status-msg" data-no-i18n="true"></div>
+    </form>
+  <% } else { %>
+    <div style="padding:24px 0;">
+      <p style="margin-bottom:14px;color:#64748b;">Please login first to manage your account email.</p>
+      <a href="/login?redirect=%2Fsetting%3Fsection%3DmanageAccount" class="sub-btn-primary" style="text-decoration:none;display:inline-block;">Login</a>
+    </div>
+  <% } %>
+</div>

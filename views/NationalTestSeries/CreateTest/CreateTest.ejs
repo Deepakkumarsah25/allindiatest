@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>RIDTECH • Create Test Questions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/Allindiatestserice/CreateTest.css">
+
+</head>
+
+<body>
+
+  <div class="header">
+    <h1>Create Test Questions</h1>
+    <button type="button" class="header-ai-btn" id="openManualModalBtn" title="Create Manual Question">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="4" />
+        <line x1="12" y1="8" x2="12" y2="16" />
+        <line x1="8" y1="12" x2="16" y2="12" />
+      </svg>
+      <span>Create Test</span>
+    </button>
+  </div>
+
+  <div class="container">
+    <div class="grid">
+
+      <!-- LEFT: Added Questions panel -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <line x1="8" y1="6" x2="21" y2="6" />
+              <line x1="8" y1="12" x2="21" y2="12" />
+              <line x1="8" y1="18" x2="21" y2="18" />
+              <line x1="3" y1="6" x2="3.01" y2="6" />
+              <line x1="3" y1="12" x2="3.01" y2="12" />
+              <line x1="3" y1="18" x2="3.01" y2="18" />
+            </svg>
+            Added Questions
+          </div>
+          <span class="count-badge" id="q-count">0</span>
+        </div>
+        <div class="panel-body">
+          <div id="q-list">
+            <div class="empty-state" id="empty-msg">
+              <div class="empty-icon">?</div>
+              No questions added yet. Add your first question below.
+            </div>
+          </div>
+        </div>
+        <div class="bottom-bar">
+          <button class="btn btn-cancel" id="cancelBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+            Cancel
+          </button>
+          <button class="btn btn-save" id="saveBtn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+              stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+              <polyline points="17 21 17 13 7 13 7 21" />
+              <polyline points="7 3 7 8 15 8" />
+            </svg>
+            Save All
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT: AI Question Generator panel (Main section) -->
+      <div class="panel editor-panel">
+        <div class="panel-header">
+          <div class="panel-header-left">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12.5 19.5H6a2.5 2.5 0 0 1-2.5-2.5V6A2.5 2.5 0 0 1 6 3.5h11A2.5 2.5 0 0 1 19.5 6v6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <path d="M7.2 14.5L9.3 8.5h1.2l2.1 6M7.9 12.6h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M15 8.5v6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/>
+              <path d="M18.5 13.5l1 3 3 1-3 1-1 3-1-3-3-1 3-1 1-3z" fill="currentColor" stroke="none"/>
+            </svg>
+            <span>Create Question with AI</span>
+          </div>
+        </div>
+
+        <div class="panel-body">
+          <!-- STEP 1: INPUT (TOPIC OR PDF) -->
+          <div id="aiStepInput">
+            <div class="ai-tabs" role="tablist">
+              <button type="button" class="ai-tab-btn active" data-ai-tab="topic" role="tab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 7h16M4 12h12M4 17h8" />
+                </svg>
+                Generate from Topic
+              </button>
+              <button type="button" class="ai-tab-btn" data-ai-tab="pdf" role="tab">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                  <line x1="9" y1="13" x2="15" y2="13" />
+                  <line x1="9" y1="17" x2="13" y2="17" />
+                </svg>
+                Scan PDF &amp; Generate
+              </button>
+            </div>
+
+            <div id="aiTopicSection" class="ai-input-block">
+              <label class="field-label" for="aiTopicInput">Topic / Subject / Prompt</label>
+              <textarea class="form-control ai-topic-textarea" id="aiTopicInput" placeholder="e.g. Indian Constitution Fundamental Rights, JavaScript Arrays &amp; Promises, SSC CGL Percentage..."></textarea>
+            </div>
+
+            <div id="aiPdfSection" class="ai-input-block" style="display: none;">
+              <div class="pdf-dropzone" id="aiPdfDropzone">
+                <div class="pdf-dropzone-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                    <polyline points="17 8 12 3 7 8" />
+                    <line x1="12" y1="3" x2="12" y2="15" />
+                  </svg>
+                </div>
+                <div class="pdf-drop-title">Click or drag and drop a PDF file</div>
+                <div class="pdf-drop-sub">Questions and options will be extracted from your PDF (Max 15 MB)</div>
+                <div class="pdf-file-badge" id="aiPdfFileBadge"></div>
+                <input type="file" id="aiPdfInput" accept=".pdf,application/pdf" style="display: none;">
+              </div>
+              <label class="field-label" for="aiPdfFocusInput">Focus Topic inside PDF (Optional)</label>
+              <input type="text" class="form-control" id="aiPdfFocusInput" placeholder="e.g. Chapter 3, Formulas, Important Dates">
+            </div>
+
+            <div class="ai-config-card">
+              <div class="ai-config-grid">
+                <div>
+                  <label class="field-label" for="aiCount">Questions</label>
+                  <input type="number" class="form-control" id="aiCount" value="5" min="1" max="30">
+                </div>
+                <div>
+                  <label class="field-label" for="aiType">Type</label>
+                  <select class="form-control" id="aiType">
+                    <option value="MCQ">MCQ</option>
+                    <option value="TF">True / False</option>
+                    <option value="MIXED">Mixed</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="aiLanguage">Language</label>
+                  <select class="form-control" id="aiLanguage">
+                    <option value="English">English</option>
+                    <option value="Hindi">Hindi</option>
+                    <option value="Bilingual">Bilingual</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="aiMarks">Marks / Q</label>
+                  <input type="number" class="form-control" id="aiMarks" value="1" min="1" max="100">
+                </div>
+              </div>
+            </div>
+
+            <button type="button" class="ai-generate-btn" id="aiGenerateBtn">
+              Generate Questions
+            </button>
+          </div>
+
+          <!-- STEP 2: PREVIEW & CONFIRM -->
+          <div id="aiStepPreview" style="display: none;">
+            <div class="ai-preview-banner">
+              <span id="aiPreviewCountText">Generated Questions Ready</span>
+              <span class="ai-preview-hint">Edit or uncheck before adding</span>
+            </div>
+            <div class="ai-preview-list" id="aiPreviewList"></div>
+          </div>
+        </div>
+
+        <div class="ai-modal-footer" id="aiModalFooter" style="display: none;">
+          <button type="button" class="ai-btn-back" id="aiBackBtn">Back</button>
+          <button type="button" class="ai-btn-confirm" id="aiConfirmBtn">Confirm &amp; Add All to Test</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MANUAL QUESTION CREATOR MODAL (Triggered from header Create Test button or Edit) -->
+  <div class="ai-modal-overlay" id="manualModalOverlay">
+    <div class="ai-modal" role="dialog" aria-modal="true" aria-labelledby="editorPanelTitle">
+      <div class="ai-modal-header">
+        <div class="ai-modal-title">
+          <span class="ai-title-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="16" />
+              <line x1="8" y1="12" x2="16" y2="12" />
+            </svg>
+          </span>
+          <div>
+            <div class="ai-title-main" id="editorPanelTitle">Add New Question</div>
+            <div class="ai-title-sub">Manually write MCQ or True/False questions for your test</div>
+          </div>
+        </div>
+        <button type="button" class="ai-modal-close" id="closeManualModalBtn" aria-label="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="ai-modal-body">
+        <!-- Type + Marks row -->
+        <div class="form-section">
+          <div class="field-row">
+            <div>
+              <label class="field-label" for="q-type">Question Type</label>
+              <select class="form-control" id="q-type">
+                <option value="MCQ">Multiple Choice (MCQ)</option>
+                <option value="TF">True / False</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="marks">Marks</label>
+              <input type="number" class="form-control" id="marks" value="1" min="1" max="100">
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Text -->
+        <div class="form-section">
+          <label class="field-label" for="q-text">Write Your Question</label>
+          <textarea class="form-control" id="q-text" placeholder="Type your question here..."></textarea>
+        </div>
+
+        <!-- MCQ OPTIONS SECTION -->
+        <div id="mcq-section" class="form-section">
+          <div class="options-title">
+            <span>Options (MCQ)</span>
+            <span class="options-hint">● Correct option par tick karein</span>
+          </div>
+          <div class="options-grid" id="options-grid">
+            <div class="option-item">
+              <input type="radio" name="correct" value="0">
+              <input class="opt-input" type="text" placeholder="Option A" id="opt0">
+            </div>
+            <div class="option-item">
+              <input type="radio" name="correct" value="1">
+              <input class="opt-input" type="text" placeholder="Option B" id="opt1">
+            </div>
+            <div class="option-item">
+              <input type="radio" name="correct" value="2">
+              <input class="opt-input" type="text" placeholder="Option C" id="opt2">
+            </div>
+            <div class="option-item">
+              <input type="radio" name="correct" value="3">
+              <input class="opt-input" type="text" placeholder="Option D" id="opt3">
+            </div>
+          </div>
+          <button type="button" class="add-more-btn" id="addMoreOptBtn">+ Add More Options</button>
+        </div>
+
+        <!-- TRUE/FALSE SECTION -->
+        <div id="tf-section" class="form-section" style="display: none;">
+          <div class="tf-group">
+            <div class="tf-title">Select the correct answer (True / False)</div>
+            <div class="tf-options">
+              <div class="tf-radio-item">
+                <input type="radio" name="tfCorrect" value="True" id="tfTrue">
+                <label for="tfTrue">True</label>
+              </div>
+              <div class="tf-radio-item">
+                <input type="radio" name="tfCorrect" value="False" id="tfFalse">
+                <label for="tfFalse">False</label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Translate button row -->
+        <div class="form-section">
+          <div class="translate-row">
+            <button type="button" class="translate-btn" id="translateBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M5 8l6 6" />
+                <path d="M4 14l6-6 2-3" />
+                <path d="M2 5h12" />
+                <path d="M7 2h1" />
+                <path d="M22 22l-5-10-5 10" />
+                <path d="M14 18h6" />
+              </svg>
+              Auto Translate
+            </button>
+          </div>
+        </div>
+
+        <!-- Add / Update Question CTA -->
+        <button type="button" class="add-question-btn" id="addQuestionBtn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          <span id="addQuestionBtnText">Add Question to Test</span>
+        </button>
+        <button type="button" class="cancel-edit-btn" id="cancelEditBtn">Cancel Edit</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ---------- STATE ----------
+    let questions = [];
+    let optCount = 4;
+    let editingIndex = -1;
+    let aiMode = 'topic';
+    let selectedPdfFile = null;
+    let aiPreviewQuestions = [];
+
+    // DOM elements
+    const qTypeSelect = document.getElementById('q-type');
+    const mcqSection = document.getElementById('mcq-section');
+    const tfSection = document.getElementById('tf-section');
+    const optionsGrid = document.getElementById('options-grid');
+    const qTextArea = document.getElementById('q-text');
+    const marksInput = document.getElementById('marks');
+    const addMoreBtn = document.getElementById('addMoreOptBtn');
+    const addQuestionBtn = document.getElementById('addQuestionBtn');
+    const addQuestionBtnText = document.getElementById('addQuestionBtnText');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const editorPanelTitle = document.getElementById('editorPanelTitle');
+    const qListContainer = document.getElementById('q-list');
+    const qCountSpan = document.getElementById('q-count');
+    const cancelBtn = document.getElementById('cancelBtn');
+    const saveBtn = document.getElementById('saveBtn');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      setTimeout(() => toastEl.classList.remove('show'), 2600);
+    }
+
+    function toggleQuestionTypeUI() {
+      const selectedType = qTypeSelect.value;
+      if (selectedType === 'MCQ') {
+        mcqSection.style.display = 'block';
+        tfSection.style.display = 'none';
+      } else {
+        mcqSection.style.display = 'none';
+        tfSection.style.display = 'block';
+      }
+    }
+
+    function addMoreOption() {
+      if (optCount >= 12) {
+        showToast("Maximum 12 options allowed");
+        return;
+      }
+      optCount++;
+      const letter = String.fromCharCode(65 + (optCount - 1));
+      const div = document.createElement('div');
+      div.className = 'option-item';
+      div.innerHTML = `
+      <input type="radio" name="correct" value="${optCount - 1}">
+      <input class="opt-input" type="text" placeholder="Option ${letter}" id="opt${optCount - 1}">
+    `;
+      optionsGrid.appendChild(div);
+    }
+
+    function resetFormFields() {
+      qTextArea.value = '';
+      document.querySelectorAll('.opt-input').forEach(inp => inp.value = '');
+      document.querySelectorAll('input[name="correct"]').forEach(radio => radio.checked = false);
+      document.getElementById('tfTrue').checked = false;
+      document.getElementById('tfFalse').checked = false;
+      marksInput.value = '1';
+      qTypeSelect.value = 'MCQ';
+      toggleQuestionTypeUI();
+      resetOptionsGridToDefault();
+      editingIndex = -1;
+      editorPanelTitle.textContent = 'Add New Question';
+      addQuestionBtnText.textContent = 'Add Question to Test';
+      cancelEditBtn.style.display = 'none';
+    }
+
+    function resetOptionsGridToDefault() {
+      while (optionsGrid.children.length > 4) {
+        optionsGrid.removeChild(optionsGrid.lastChild);
+      }
+      optCount = 4;
+      const allOptInputs = optionsGrid.querySelectorAll('.opt-input');
+      allOptInputs.forEach(inp => inp.value = '');
+      const allRadios = optionsGrid.querySelectorAll('input[name="correct"]');
+      allRadios.forEach(radio => radio.checked = false);
+    }
+
+    function addQuestionHandler() {
+      const qText = qTextArea.value.trim();
+      if (!qText) { showToast("Please write your question first"); return; }
+      const type = qTypeSelect.value;
+      const marks = parseInt(marksInput.value);
+      if (isNaN(marks) || marks < 1) { showToast("Marks must be at least 1"); return; }
+      let typeLabel = type === 'MCQ' ? 'MCQ' : 'True/False';
+
+      if (type === 'MCQ') {
+        const optionInputs = optionsGrid.querySelectorAll('.opt-input');
+        let optionTexts = [];
+        optionInputs.forEach(inp => { let val = inp.value.trim(); if (val !== "") optionTexts.push(val); });
+        if (optionTexts.length < 2) { showToast("At least two non-empty options required for MCQ"); return; }
+        const selectedRadio = optionsGrid.querySelector('input[name="correct"]:checked');
+        if (!selectedRadio) { showToast("Please select the correct answer for MCQ"); return; }
+        const correctIdx = parseInt(selectedRadio.value);
+        if (correctIdx >= optionTexts.length || !optionTexts[correctIdx]) { showToast("Correct option must have valid text"); return; }
+        const correctAnswerText = optionTexts[correctIdx];
+        const options = [];
+
+        optionInputs.forEach((inp, index) => {
+          const val = inp.value.trim();
+
+          if (val !== "") {
+            options.push({
+              text: val,
+              isCorrect: index === correctIdx
+            });
+          }
+        });
+
+        const newQuestionObj = {
+          q: qText,
+          type: 'MCQ',
+          typeLabel: 'Multiple Choice',
+          marks,
+          correctAnswer: correctAnswerText,
+          options
+        };
+
+        if (editingIndex >= 0) {
+          questions[editingIndex] = newQuestionObj;
+          showToast(`Question #${editingIndex + 1} updated`);
+        } else {
+          questions.push(newQuestionObj);
+          showToast(`MCQ added: "${qText.substring(0, 40)}..."`);
+        }
+
+      } else {
+
+        const tfTrueRadio = document.getElementById('tfTrue');
+        const tfFalseRadio = document.getElementById('tfFalse');
+
+        if (!tfTrueRadio.checked && !tfFalseRadio.checked) {
+
+          showToast("Please select the correct answer: True or False");
+
+          return;
+
+        }
+
+        const correctValue = tfTrueRadio.checked
+          ? "True"
+          : "False";
+
+        const newTfObj = {
+
+          q: qText,
+
+          type: 'TF',
+
+          typeLabel: 'True/False',
+
+          marks,
+
+          correctAnswer: correctValue,
+
+          options: [
+            {
+              text: "True",
+              isCorrect: correctValue === "True"
+            },
+            {
+              text: "False",
+              isCorrect: correctValue === "False"
+            }
+          ]
+
+        };
+
+        if (editingIndex >= 0) {
+          questions[editingIndex] = newTfObj;
+          showToast(`Question #${editingIndex + 1} updated`);
+        } else {
+          questions.push(newTfObj);
+          showToast(`True/False added: "${qText.substring(0, 40)}..."`);
+        }
+
+      }
+      const wasEditing = editingIndex >= 0;
+      renderQuestionList();
+      resetFormFields();
+      if (wasEditing) {
+        closeManualModal();
+      }
+    }
+
+    function loadQuestionForEdit(index) {
+      const q = questions[index];
+      if (!q) return;
+
+      editingIndex = index;
+      editorPanelTitle.textContent = `Editing Question #${index + 1}`;
+      addQuestionBtnText.textContent = 'Update Question';
+      cancelEditBtn.style.display = 'block';
+
+      qTextArea.value = q.q || '';
+      marksInput.value = q.marks || 1;
+      qTypeSelect.value = q.type === 'TF' ? 'TF' : 'MCQ';
+      toggleQuestionTypeUI();
+
+      if (q.type === 'TF') {
+        const isTrue = (q.correctAnswer || '').toLowerCase() === 'true';
+        document.getElementById('tfTrue').checked = isTrue;
+        document.getElementById('tfFalse').checked = !isTrue;
+      } else {
+        resetOptionsGridToDefault();
+        const opts = q.options || [];
+        while (optCount < opts.length && optCount < 12) {
+          addMoreOption();
+        }
+        const optionInputs = optionsGrid.querySelectorAll('.opt-input');
+        const optionRadios = optionsGrid.querySelectorAll('input[name="correct"]');
+        opts.forEach((opt, i) => {
+          if (optionInputs[i]) {
+            optionInputs[i].value = typeof opt === 'string' ? opt : (opt.text || '');
+          }
+          if (optionRadios[i] && opt && opt.isCorrect) {
+            optionRadios[i].checked = true;
+          }
+        });
+      }
+
+      openManualModal(true);
+      setTimeout(() => qTextArea.focus(), 60);
+    }
+
+    function renderQuestionList() {
+      qCountSpan.textContent = questions.length;
+      if (questions.length === 0) {
+        qListContainer.innerHTML = `<div class="empty-state"><div class="empty-icon">?</div>No questions added yet. Add your first question below.</div>`;
+        return;
+      }
+      let html = '';
+      questions.forEach((q, idx) => {
+        let correctMeta = '';
+        if (q.type === 'TF') correctMeta = `<span class="tag tag-correct">Correct: ${escapeHtml(q.correctAnswer)}</span>`;
+        else if (q.type === 'MCQ' && q.correctAnswer) {
+          let shortAns = q.correctAnswer.length > 25 ? q.correctAnswer.slice(0, 22) + '...' : q.correctAnswer;
+          correctMeta = `<span class="tag tag-correct">Ans: ${escapeHtml(shortAns)}</span>`;
+        }
+        html += `<div class="q-item"><div class="q-num">${idx + 1}</div><div class="q-content"><div class="q-text">${escapeHtml(q.q)}</div><div class="q-meta"><span class="tag tag-type">${escapeHtml(q.typeLabel)}</span><span class="tag tag-mark">${q.marks} mark${q.marks > 1 ? 's' : ''}</span>${correctMeta}</div></div><div class="q-actions"><button type="button" class="q-edit" data-index="${idx}" title="Edit"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></button><button type="button" class="q-delete" data-index="${idx}" title="Remove"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div></div>`;
+      });
+      qListContainer.innerHTML = html;
+      document.querySelectorAll('.q-edit').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const index = parseInt(btn.getAttribute('data-index'));
+          if (!isNaN(index)) loadQuestionForEdit(index);
+        });
+      });
+      document.querySelectorAll('.q-delete').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const index = parseInt(btn.getAttribute('data-index'));
+          if (!isNaN(index)) {
+            questions.splice(index, 1);
+            if (editingIndex === index) resetFormFields();
+            else if (editingIndex > index) editingIndex--;
+            renderQuestionList();
+            showToast("Question removed");
+          }
+        });
+      });
+      // Scroll control logic
+      if (questions.length > 4) {
+        qListContainer.style.maxHeight = "300px";
+        qListContainer.style.overflowY = "auto";
+      } else {
+        qListContainer.style.maxHeight = "none";
+        qListContainer.style.overflowY = "visible";
+      }
+    }
+
+    function escapeHtml(str) { if (!str) return ''; return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+    function cancelAllHandler() { if (questions.length > 0 && !confirm('Cancel will delete all added questions. Are you sure?')) return; questions = []; renderQuestionList(); resetFormFields(); showToast("All questions cleared."); }
+    async function saveAllHandler() {
+      try {
+        if (questions.length === 0) {
+          alert("No questions!");
+          return;
+        }
+
+        console.log("Sending Questions:", questions);
+
+        const res = await fetch("/National-Test-Series/save-temp-questions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ questions })
+        });
+
+        const data = await res.json();
+
+        if (res.status === 401 || data.loginRequired) {
+          sessionStorage.setItem("aiDraftQuestions", JSON.stringify(questions));
+          alert(data.msg || "Please login first to save questions");
+          window.location.href = "/login?redirect=" + encodeURIComponent("/National-Test-Series/cre");
+          return;
+        }
+
+        if (data.success) {
+
+          localStorage.setItem(
+            "questions",
+            JSON.stringify(questions)
+          );
+
+          window.location.href = "/test-details";
+        } else {
+          alert(data.msg || "Failed to save questions");
+        }
+
+      } catch (err) {
+        console.error("Save Error:", err);
+        alert("Server error");
+      }
+    }
+    function translatePlaceholder() { showToast("Auto-translate feature coming soon"); }
+
+    // ---------- MANUAL MODAL & AI SECTION LOGIC ----------
+    const manualModalOverlay = document.getElementById('manualModalOverlay');
+    const openManualModalBtn = document.getElementById('openManualModalBtn');
+    const closeManualModalBtn = document.getElementById('closeManualModalBtn');
+    const aiStepInput = document.getElementById('aiStepInput');
+    const aiStepPreview = document.getElementById('aiStepPreview');
+    const aiModalFooter = document.getElementById('aiModalFooter');
+    const aiTopicSection = document.getElementById('aiTopicSection');
+    const aiPdfSection = document.getElementById('aiPdfSection');
+    const aiPdfDropzone = document.getElementById('aiPdfDropzone');
+    const aiPdfInput = document.getElementById('aiPdfInput');
+    const aiPdfFileBadge = document.getElementById('aiPdfFileBadge');
+    const aiGenerateBtn = document.getElementById('aiGenerateBtn');
+    const aiBackBtn = document.getElementById('aiBackBtn');
+    const aiConfirmBtn = document.getElementById('aiConfirmBtn');
+    const aiPreviewList = document.getElementById('aiPreviewList');
+    const aiPreviewCountText = document.getElementById('aiPreviewCountText');
+
+    function openManualModal(keepCurrentValues = false) {
+      if (!keepCurrentValues) {
+        resetFormFields();
+      }
+      manualModalOverlay.classList.add('open');
+    }
+    function closeManualModal() {
+      manualModalOverlay.classList.remove('open');
+      if (editingIndex >= 0) {
+        resetFormFields();
+      }
+    }
+    function showAiInputStep() {
+      aiStepInput.style.display = 'block';
+      aiStepPreview.style.display = 'none';
+      aiModalFooter.style.display = 'none';
+    }
+    function showAiPreviewStep() {
+      aiStepInput.style.display = 'none';
+      aiStepPreview.style.display = 'block';
+      aiModalFooter.style.display = 'flex';
+    }
+
+    function setSelectedPdf(file) {
+      if (!file) return;
+      if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
+        showToast('Sirf PDF file upload karein');
+        return;
+      }
+      selectedPdfFile = file;
+      const sizeKb = Math.max(1, Math.round(file.size / 1024));
+      aiPdfFileBadge.textContent = `${file.name} (${sizeKb} KB)`;
+      aiPdfFileBadge.style.display = 'inline-block';
+    }
+
+    function renderAiPreview() {
+      aiPreviewCountText.textContent = `${aiPreviewQuestions.length} Questions Generated — Confirm karne par test mein add ho jayenge`;
+      aiPreviewList.innerHTML = aiPreviewQuestions.map((q, idx) => {
+        const optsHtml = (q.options || []).map((opt, oi) => `
+          <div class="ai-preview-opt ${opt.isCorrect ? 'correct' : ''}">
+            <input type="radio" name="aiCorrect_${idx}" value="${oi}" ${opt.isCorrect ? 'checked' : ''} onchange="updateAiPreviewCorrect(${idx}, ${oi})">
+            <input type="text" value="${escapeHtml(opt.text)}" oninput="updateAiPreviewOptionText(${idx}, ${oi}, this.value)">
+          </div>
+        `).join('');
+
+        return `
+          <div class="ai-preview-card" data-preview-idx="${idx}">
+            <div class="ai-preview-top">
+              <label class="ai-preview-check">
+                <input type="checkbox" class="ai-include-chk" data-idx="${idx}" checked>
+                Q${idx + 1} • ${escapeHtml(q.typeLabel || q.type)} (${q.marks} Mark${q.marks > 1 ? 's' : ''})
+              </label>
+              <button type="button" class="q-delete" onclick="removeAiPreview(${idx})" title="Remove">✕</button>
+            </div>
+            <textarea class="ai-preview-qinput" oninput="aiPreviewQuestions[${idx}].q = this.value">${escapeHtml(q.q)}</textarea>
+            <div class="ai-preview-opts">${optsHtml}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.updateAiPreviewCorrect = function(qIdx, optIdx) {
+      const q = aiPreviewQuestions[qIdx];
+      if (!q || !q.options) return;
+      q.options.forEach((o, i) => {
+        o.isCorrect = i === optIdx;
+      });
+      q.correctAnswer = q.options[optIdx]?.text || '';
+      const card = aiPreviewList.querySelector(`[data-preview-idx="${qIdx}"]`);
+      if (card) {
+        card.querySelectorAll('.ai-preview-opt').forEach((el, i) => {
+          el.classList.toggle('correct', i === optIdx);
+        });
+      }
+    };
+
+    window.updateAiPreviewOptionText = function(qIdx, optIdx, val) {
+      const q = aiPreviewQuestions[qIdx];
+      if (!q || !q.options || !q.options[optIdx]) return;
+      q.options[optIdx].text = val;
+      if (q.options[optIdx].isCorrect) {
+        q.correctAnswer = val;
+      }
+    };
+
+    window.removeAiPreview = function(qIdx) {
+      aiPreviewQuestions.splice(qIdx, 1);
+      if (aiPreviewQuestions.length === 0) {
+        showAiInputStep();
+      } else {
+        renderAiPreview();
+      }
+    };
+
+    async function handleAiGenerate() {
+      const count = document.getElementById('aiCount').value || 5;
+      const questionType = document.getElementById('aiType').value;
+      const language = document.getElementById('aiLanguage').value;
+      const marks = document.getElementById('aiMarks').value || 1;
+
+      if (aiMode === 'topic') {
+        const topic = document.getElementById('aiTopicInput').value.trim();
+        if (!topic) {
+          showToast('Topic likhein ya PDF tab select karein');
+          return;
+        }
+      } else if (!selectedPdfFile) {
+        showToast('Pehle PDF file upload karein');
+        return;
+      }
+
+      aiGenerateBtn.disabled = true;
+      aiGenerateBtn.textContent = aiMode === 'pdf'
+        ? 'Scanning PDF and generating...'
+        : 'Generating questions...';
+
+      try {
+        let res;
+        if (aiMode === 'pdf') {
+          const formData = new FormData();
+          formData.append('pdf', selectedPdfFile);
+          formData.append('topic', document.getElementById('aiPdfFocusInput').value.trim());
+          formData.append('count', count);
+          formData.append('questionType', questionType);
+          formData.append('language', language);
+          formData.append('marks', marks);
+          res = await fetch('/National-Test-Series/ai-generate-questions', {
+            method: 'POST',
+            body: formData
+          });
+        } else {
+          res = await fetch('/National-Test-Series/ai-generate-questions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              topic: document.getElementById('aiTopicInput').value.trim(),
+              count,
+              questionType,
+              language,
+              marks
+            })
+          });
+        }
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.msg || 'Questions generate nahi ho paye');
+        }
+
+        aiPreviewQuestions = data.questions || [];
+        renderAiPreview();
+        showAiPreviewStep();
+      } catch (err) {
+        showToast(err.message || 'AI error');
+      } finally {
+        aiGenerateBtn.disabled = false;
+        aiGenerateBtn.textContent = 'Generate Questions';
+      }
+    }
+
+    function handleAiConfirm() {
+      const checkboxes = aiPreviewList.querySelectorAll('.ai-include-chk');
+      let addedCount = 0;
+      checkboxes.forEach((chk) => {
+        if (!chk.checked) return;
+        const idx = parseInt(chk.getAttribute('data-idx'), 10);
+        const item = aiPreviewQuestions[idx];
+        if (!item || !item.q || !item.q.trim()) return;
+        questions.push({
+          q: item.q.trim(),
+          type: item.type === 'TF' ? 'TF' : 'MCQ',
+          typeLabel: item.type === 'TF' ? 'True/False' : 'Multiple Choice',
+          marks: parseInt(item.marks, 10) || 1,
+          correctAnswer: item.correctAnswer || (item.options.find(o => o.isCorrect)?.text || ''),
+          options: (item.options || []).map(o => ({
+            text: (o.text || '').trim(),
+            isCorrect: Boolean(o.isCorrect)
+          })).filter(o => o.text !== '')
+        });
+        addedCount++;
+      });
+
+      if (addedCount === 0) {
+        showToast('Kam se kam 1 question select karein');
+        return;
+      }
+
+      renderQuestionList();
+      aiPreviewQuestions = [];
+      showAiInputStep();
+      showToast(`${addedCount} AI question${addedCount > 1 ? 's' : ''} test mein add ho gaye.`);
+    }
+
+    function init() {
+      qTypeSelect.addEventListener('change', toggleQuestionTypeUI);
+      addMoreBtn.addEventListener('click', addMoreOption);
+      addQuestionBtn.addEventListener('click', addQuestionHandler);
+      cancelEditBtn.addEventListener('click', () => {
+        resetFormFields();
+        closeManualModal();
+        showToast('Edit cancelled');
+      });
+      cancelBtn.addEventListener('click', cancelAllHandler);
+      saveBtn.addEventListener('click', saveAllHandler);
+      document.getElementById('translateBtn').addEventListener('click', translatePlaceholder);
+
+      // Manual Modal Events
+      openManualModalBtn.addEventListener('click', () => openManualModal(false));
+      closeManualModalBtn.addEventListener('click', closeManualModal);
+      manualModalOverlay.addEventListener('click', (e) => {
+        if (e.target === manualModalOverlay) closeManualModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && manualModalOverlay.classList.contains('open')) closeManualModal();
+      });
+      document.querySelectorAll('.ai-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.ai-tab-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          aiMode = btn.getAttribute('data-ai-tab');
+          aiTopicSection.style.display = aiMode === 'topic' ? 'block' : 'none';
+          aiPdfSection.style.display = aiMode === 'pdf' ? 'block' : 'none';
+        });
+      });
+      aiPdfDropzone.addEventListener('click', () => aiPdfInput.click());
+      aiPdfInput.addEventListener('change', (e) => {
+        if (e.target.files && e.target.files[0]) setSelectedPdf(e.target.files[0]);
+      });
+      aiPdfDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        aiPdfDropzone.classList.add('dragover');
+      });
+      aiPdfDropzone.addEventListener('dragleave', () => aiPdfDropzone.classList.remove('dragover'));
+      aiPdfDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        aiPdfDropzone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) setSelectedPdf(e.dataTransfer.files[0]);
+      });
+      aiGenerateBtn.addEventListener('click', handleAiGenerate);
+      aiBackBtn.addEventListener('click', showAiInputStep);
+      aiConfirmBtn.addEventListener('click', handleAiConfirm);
+
+      // Restore draft if user was redirected to login during Save All
+      const draft = sessionStorage.getItem('aiDraftQuestions');
+      if (draft) {
+        try {
+          const parsed = JSON.parse(draft);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            questions = parsed;
+            showToast(`${questions.length} saved draft questions restored`);
+          }
+        } catch {}
+        sessionStorage.removeItem('aiDraftQuestions');
+      }
+
+      toggleQuestionTypeUI();
+      resetOptionsGridToDefault();
+      renderQuestionList();
+    }
+    init();
+  </script>
+  <script src="/js/site-i18n.js"></script>
+</body>
+
+</html>
