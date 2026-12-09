@@ -19,7 +19,8 @@ if (!dnsServers.length || (dnsServers.length === 1 && dnsServers[0] === "127.0.0
 }
 
 const app = express();
-const port = process.env.PORT || 9192;
+// const port = process.env.PORT || 9192;
+const PORT = Number(process.env.PORT) || 8080;
 const server = http.createServer(app);
 
 const mongoUrl = process.env.MONGODB_URI || process.env.MONGO_URI;
@@ -190,10 +191,11 @@ async function startServer() {
 
     console.log("✅ MongoDB Connected Successfully");
 
-    server.listen(port, () => {
-      console.log(`🚀 All India Test Server running on http://localhost:${port}`);
-      console.log(`📘 Open: http://localhost:${port}/National-Test-Series`);
-    });
+   server.listen(PORT, "0.0.0.0", () => {
+  console.log(`🚀 All India Test Server running on port ${PORT}`);
+  console.log(`📘 Environment: ${process.env.NODE_ENV}`);
+  console.log(`📘 Open: /National-Test-Series`);
+});
   } catch (err) {
     console.error("❌ MongoDB Error:", err);
     process.exit(1);
