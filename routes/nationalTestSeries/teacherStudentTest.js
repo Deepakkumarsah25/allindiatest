@@ -1,11 +1,15 @@
 const express = require("express");
 const router = express.Router();
+const mongoose = require("mongoose");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
 const TeacherTest = require("../../models/teacherTestModel");
 const User = require("../../models/user");
 const Teacher = require("../../models/Teacher");
+const TeacherDraftStudent = require("../../models/TeacherDraftStudent");
+const DraftTestAttempt = require("../../models/DraftTestAttempt");
 const { notifyFollowersOnTestPublish } = require("../../utils/notificationHelper");
+const { subscribeTeacherStream, emitTeacherDraftEvent } = require("../../utils/draftLiveEvents");
 const upload = require("../../middlewares/upload");
 const cloudinary =
   require("../../config/cloudinary");
@@ -363,7 +367,9 @@ router.post(
 
             shareSlug: linkData.shareSlug,
 
-            shareLink: linkData.shareLink
+            shareLink: linkData.shareLink,
+
+            linkSerialCounter: visibility === "private" ? 1 : 0
 
           });
 
@@ -386,6 +392,8 @@ router.post(
               ? "Test link generated successfully"
               : "Test created successfully",
           shareLink: newTest.shareLink,
+          sno: newTest.linkSerialCounter || 1,
+          testId: newTest._id,
           test: newTest
         };
       })();
@@ -434,7 +442,15 @@ router.get("/teacher/channel", async (req, res) => {
   try {
     const auth = getAuthUser(req);
     if (!auth) {
-      return res.redirect("/login?redirect=" + encodeURIComponent("/National-Test-Series/teacher/channel"));
+      return res.redirect("/login?redirect=" + encodeURIComponent(req.originalUrl || "/National-Test-Series/teacher/channel"));
+    }
+
+    if (req.query.tab === "results") {
+      const qs = req.query.testId ? `?testId=${encodeURIComponent(String(req.query.testId))}` : "";
+      return res.redirect(`/National-Test-Series/teacher/student-results${qs}`);
+    }
+    if (req.query.tab === "students") {
+      return res.redirect("/National-Test-Series/teacher/students");
     }
 
     const tests = await TeacherTest.find({
@@ -454,6 +470,306 @@ router.get("/teacher/channel", async (req, res) => {
   } catch (err) {
     console.log("CHANNEL ERROR:", err);
     res.status(500).send("Error loading channel");
+  }
+});
+
+// ================= DEDICATED REGISTERED STUDENTS PAGE =================
+router.get("/teacher/students", async (req, res) => {
+  try {
+    const auth = getAuthUser(req);
+    if (!auth) {
+      return res.redirect("/login?redirect=" + encodeURIComponent(req.originalUrl || "/National-Test-Series/teacher/students"));
+    }
+    return res.render("NationalTestSeries/teacher/students", {
+      user: res.locals.user
+    });
+  } catch (err) {
+    console.error("TEACHER STUDENTS PAGE ERROR:", err);
+    return res.status(500).send("Error loading students page");
+  }
+});
+
+// ================= DEDICATED STUDENT RESULTS PAGE =================
+router.get("/teacher/student-results", async (req, res) => {
+  try {
+    const auth = getAuthUser(req);
+    if (!auth) {
+      return res.redirect("/login?redirect=" + encodeURIComponent(req.originalUrl || "/National-Test-Series/teacher/student-results"));
+    }
+    return res.render("NationalTestSeries/teacher/student-results", {
+      user: res.locals.user,
+      initialTestId: typeof req.query.testId === "string" ? req.query.testId : "",
+      initialSno: typeof req.query.sno === "string" ? req.query.sno : ""
+    });
+  } catch (err) {
+    console.error("STUDENT RESULTS PAGE ERROR:", err);
+    return res.status(500).send("Error loading student results page");
+  }
+});
+
+// ================= REAL-TIME SSE STREAM FOR DRAFT STUDENTS & RESULTS =================
+router.get("/api/teacher/draft-stream", (req, res) => {
+  const auth = getAuthUser(req);
+  if (!auth) {
+    return res.status(401).json({ success: false, msg: "Login required" });
+  }
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache, no-transform");
+  res.setHeader("Connection", "keep-alive");
+  res.setHeader("X-Accel-Buffering", "no");
+  if (typeof res.flushHeaders === "function") {
+    res.flushHeaders();
+  }
+  subscribeTeacherStream(auth.userId, res);
+});
+
+// ================= TEACHER-ONLY DRAFT STUDENTS & RESULTS DASHBOARD API =================
+router.get("/api/teacher/draft-dashboard", async (req, res) => {
+  try {
+    const auth = getAuthUser(req);
+    if (!auth) {
+      return res.status(401).json({ success: false, msg: "Login required" });
+    }
+
+    const teacherId = auth.userId;
+    const filterTestId = req.query.testId && mongoose.isValidObjectId(req.query.testId)
+      ? req.query.testId
+      : null;
+
+    const [students, allAttempts, tests] = await Promise.all([
+      TeacherDraftStudent.find({ teacherId }).sort({ createdAt: -1 }).lean(),
+      DraftTestAttempt.find({ teacherId }).sort({ submittedAt: -1 }).lean(),
+      TeacherTest.find({ createdBy: teacherId })
+        .select("_id name subject status shareLink linkSerialCounter serialLabels deletedSerials createdAt")
+        .sort({ createdAt: -1 })
+        .lean()
+    ]);
+
+    const countsByTest = {};
+    allAttempts.forEach((a) => {
+      const tid = a.testId ? a.testId.toString() : "";
+      if (tid) countsByTest[tid] = (countsByTest[tid] || 0) + 1;
+    });
+
+    const attempts = filterTestId
+      ? allAttempts.filter((a) => String(a.testId) === String(filterTestId))
+      : allAttempts;
+
+    return res.json({
+      success: true,
+      students,
+      attempts,
+      totalAttemptsAll: allAttempts.length,
+      countsByTest,
+      tests
+    });
+  } catch (err) {
+    console.error("TEACHER DRAFT DASHBOARD ERROR:", err);
+    return res.status(500).json({ success: false, msg: "Server error" });
+  }
+});
+
+router.post("/api/teacher/draft-students", async (req, res) => {
+  try {
+    const auth = getAuthUser(req);
+    if (!auth) {
+      return res.status(401).json({ success: false, msg: "Login required" });
+    }
+
+    const cleanName = String(req.body?.name || "").trim();
+    const cleanEmail = String(req.body?.email || "").toLowerCase().trim();
+    let cleanPhone = String(req.body?.phone || "").replace(/\D/g, "");
+    if (cleanPhone.length === 12 && cleanPhone.startsWith("91")) cleanPhone = cleanPhone.slice(2);
+    else if (cleanPhone.length === 11 && cleanPhone.startsWith("0")) cleanPhone = cleanPhone.slice(1);
+
+    if (cleanName.length < 2) {
+      return res.status(400).json({ success: false, msg: "Student name is required" });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return res.status(400).json({ success: false, msg: "Valid Gmail / email is required" });
+    }
+    if (!/^[0-9]{10}$/.test(cleanPhone)) {
+      return res.status(400).json({ success: false, msg: "Valid 10-digit phone number is required" });
+    }
+
+    const student = await TeacherDraftStudent.findOneAndUpdate(
+      { teacherId: auth.userId, email: cleanEmail },
+      { $set: { name: cleanName, phone: cleanPhone } },
+      { upsert: true, new: true, setDefaultsOnInsert: true }
+    );
+
+    emitTeacherDraftEvent(auth.userId, "student_added", { studentId: student._id.toString() });
+    return res.json({ success: true, student });
+  } catch (err) {
+    console.error("ADD TEACHER DRAFT STUDENT ERROR:", err);
+    return res.status(500).json({ success: false, msg: "Server error" });
+  }
+});
+
+router.delete("/api/teacher/draft-students/:studentId", async (req, res) => {
+  try {
+    const auth = getAuthUser(req);
+    if (!auth) {
+      return res.status(401).json({ success: false, msg: "Login required" });
+    }
+    const deleted = await TeacherDraftStudent.findOneAndDelete({
+      _id: req.params.studentId,
+      teacherId: auth.userId
+    });
+    if (!deleted) {
+      return res.status(404).json({ success: false, msg: "Student not found" });
+    }
+    emitTeacherDraftEvent(auth.userId, "student_deleted", { studentId: req.params.studentId });
+    return res.json({ success: true });
+  } catch (err) {
+    console.error("DELETE TEACHER DRAFT STUDENT ERROR:", err);
+    return res.status(500).json({ success: false, msg: "Server error" });
+  }
+});
+
+router.delete("/api/teacher/draft-attempts/:attemptId", async (req, res) => {
+  try {
+    const auth = getAuthUser(req);
+    if (!auth) {
+      return res.status(401).json({ success: false, msg: "Login required" });
+    }
+    const deleted = await DraftTestAttempt.findOneAndDelete({
+      _id: req.params.attemptId,
+      teacherId: auth.userId
+    });
+    if (!deleted) {
+      return res.status(404).json({ success: false, msg: "Result record not found" });
+    }
+    emitTeacherDraftEvent(auth.userId, "attempt_deleted", { attemptId: req.params.attemptId });
+    return res.json({ success: true });
+  } catch (err) {
+    console.error("DELETE DRAFT ATTEMPT ERROR:", err);
+    return res.status(500).json({ success: false, msg: "Server error" });
+  }
+});
+
+// ================= RENAME OR DELETE S.NO BATCH (TEACHER ONLY) =================
+router.post("/api/teacher/draft-serial/rename", async (req, res) => {
+  try {
+    const auth = getAuthUser(req);
+    if (!auth) {
+      return res.status(401).json({ success: false, msg: "Login required" });
+    }
+    const { testId, sno, label } = req.body || {};
+    if (!testId || !mongoose.isValidObjectId(testId)) {
+      return res.status(400).json({ success: false, msg: "Invalid testId" });
+    }
+    const snoNum = parseInt(sno, 10);
+    if (!Number.isInteger(snoNum) || snoNum < 1) {
+      return res.status(400).json({ success: false, msg: "Invalid serial number" });
+    }
+
+    const test = await TeacherTest.findOne({ _id: testId, createdBy: auth.userId });
+    if (!test) {
+      return res.status(404).json({ success: false, msg: "Test not found" });
+    }
+
+    const cleanLabel = String(label || "").trim().slice(0, 80);
+    const existing = Array.isArray(test.serialLabels) ? test.serialLabels.filter((x) => Number(x.sno) !== snoNum) : [];
+    if (cleanLabel) {
+      existing.push({ sno: snoNum, label: cleanLabel });
+    }
+    test.serialLabels = existing;
+    await test.save();
+
+    emitTeacherDraftEvent(auth.userId, "serial_renamed", { testId, sno: snoNum, label: cleanLabel });
+    return res.json({ success: true, sno: snoNum, label: cleanLabel });
+  } catch (err) {
+    console.error("RENAME SERIAL ERROR:", err);
+    return res.status(500).json({ success: false, msg: "Server error" });
+  }
+});
+
+router.delete("/api/teacher/draft-serial", async (req, res) => {
+  try {
+    const auth = getAuthUser(req);
+    if (!auth) {
+      return res.status(401).json({ success: false, msg: "Login required" });
+    }
+    const testId = req.body?.testId || req.query?.testId;
+    const snoRaw = req.body?.sno ?? req.query?.sno;
+    if (!testId || !mongoose.isValidObjectId(testId)) {
+      return res.status(400).json({ success: false, msg: "Invalid testId" });
+    }
+
+    const test = await TeacherTest.findOne({ _id: testId, createdBy: auth.userId });
+    if (!test) {
+      return res.status(404).json({ success: false, msg: "Test not found" });
+    }
+
+    if (String(snoRaw) === "direct") {
+      const delRes = await DraftTestAttempt.deleteMany({
+        teacherId: auth.userId,
+        testId: test._id,
+        $or: [{ sno: null }, { sno: { $exists: false } }]
+      });
+      emitTeacherDraftEvent(auth.userId, "serial_deleted", { testId: test._id.toString(), sno: "direct" });
+      return res.json({ success: true, deletedAttempts: delRes.deletedCount || 0 });
+    }
+
+    const snoNum = parseInt(snoRaw, 10);
+    if (!Number.isInteger(snoNum) || snoNum < 1) {
+      return res.status(400).json({ success: false, msg: "Invalid serial number" });
+    }
+
+    const delRes = await DraftTestAttempt.deleteMany({
+      teacherId: auth.userId,
+      testId: test._id,
+      sno: snoNum
+    });
+
+    const deletedSet = new Set((test.deletedSerials || []).map((n) => Number(n)));
+    deletedSet.add(snoNum);
+    if (Array.isArray(test.serialLabels)) {
+      test.serialLabels = test.serialLabels.filter((x) => Number(x.sno) !== snoNum);
+    }
+
+    const remainingAttemptSnos = await DraftTestAttempt.distinct("sno", {
+      teacherId: auth.userId,
+      testId: test._id,
+      sno: { $gt: 0 }
+    });
+    const remainingAttemptSet = new Set(
+      (remainingAttemptSnos || []).map((n) => Number(n)).filter((n) => Number.isFinite(n) && n > 0)
+    );
+
+    const prevCounter = Math.max(0, Number(test.linkSerialCounter || 0));
+    let maxActive = 0;
+    for (let s = 1; s <= prevCounter; s += 1) {
+      if (!deletedSet.has(s) || remainingAttemptSet.has(s)) {
+        maxActive = s;
+      }
+    }
+    remainingAttemptSet.forEach((s) => {
+      if (s > maxActive) maxActive = s;
+    });
+
+    test.linkSerialCounter = maxActive;
+    if (maxActive === 0) {
+      test.deletedSerials = [];
+      test.serialLabels = [];
+    } else {
+      test.deletedSerials = Array.from(deletedSet).filter(
+        (n) => Number.isFinite(n) && n > 0 && n < maxActive && !remainingAttemptSet.has(n)
+      );
+    }
+    await test.save();
+
+    emitTeacherDraftEvent(auth.userId, "serial_deleted", { testId: test._id.toString(), sno: snoNum });
+    return res.json({
+      success: true,
+      sno: snoNum,
+      deletedAttempts: delRes.deletedCount || 0,
+      linkSerialCounter: test.linkSerialCounter
+    });
+  } catch (err) {
+    console.error("DELETE SERIAL ERROR:", err);
+    return res.status(500).json({ success: false, msg: "Server error" });
   }
 });
 
@@ -556,11 +872,32 @@ router.post("/generate-link/:id", async (req, res) => {
     test.teacherSlug = linkData.teacherSlug;
     test.shareSlug = linkData.shareSlug;
     test.shareLink = linkData.shareLink;
+
+    const deletedSet = new Set((test.deletedSerials || []).map((n) => Number(n)));
+    let targetSno = Number(test.linkSerialCounter || 0);
+    if (targetSno < 1) {
+      targetSno = 1;
+    } else {
+      const currentHasAttempts = await DraftTestAttempt.exists({
+        teacherId: auth.userId,
+        testId: test._id,
+        sno: targetSno
+      });
+      if (currentHasAttempts || deletedSet.has(targetSno)) {
+        targetSno += 1;
+      }
+    }
+    while (deletedSet.has(targetSno)) {
+      targetSno += 1;
+    }
+    test.linkSerialCounter = targetSno;
     await test.save();
 
     res.json({
       success: true,
       shareLink: test.shareLink,
+      sno: test.linkSerialCounter,
+      testId: test._id,
       teacherSlug: test.teacherSlug
     });
   } catch (err) {
@@ -569,6 +906,42 @@ router.post("/generate-link/:id", async (req, res) => {
       success: false,
       msg: "Server error"
     });
+  }
+});
+
+// ================= NEXT SERIAL NUMBER FOR DRAFT TEST LINK =================
+router.post("/next-link-serial/:id", async (req, res) => {
+  try {
+    const auth = getAuthUser(req);
+    if (!auth) {
+      return res.status(401).json({ success: false, msg: "Login required" });
+    }
+
+    const test = await TeacherTest.findById(req.params.id);
+    if (!test) {
+      return res.status(404).json({ success: false, msg: "Test not found" });
+    }
+    if (test.createdBy.toString() !== auth.userId) {
+      return res.status(403).json({ success: false, msg: "Unauthorized" });
+    }
+
+    const deletedSet = new Set((test.deletedSerials || []).map((n) => Number(n)));
+    let nextSno = Math.max(0, Number(test.linkSerialCounter || 0)) + 1;
+    while (deletedSet.has(nextSno)) {
+      nextSno += 1;
+    }
+    test.linkSerialCounter = nextSno;
+    await test.save();
+
+    emitTeacherDraftEvent(auth.userId, "serial_created", { testId: test._id.toString(), sno: nextSno });
+    return res.json({
+      success: true,
+      sno: nextSno,
+      shareLink: test.shareLink
+    });
+  } catch (err) {
+    console.error("NEXT LINK SERIAL ERROR:", err);
+    return res.status(500).json({ success: false, msg: "Server error" });
   }
 });
 

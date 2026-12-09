@@ -156,6 +156,26 @@
             color: white;
         }
 
+        .btn-mark {
+            background-color: #eef2ff;
+            color: #2427ff;
+            border: 1.5px solid #c7d2fe;
+            font-weight: 600;
+        }
+
+        .btn-mark.is-marked {
+            background-color: #2427ff;
+            color: #ffffff;
+            border-color: #2427ff;
+        }
+
+        .status-cnt {
+            margin-left: auto;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #64748b;
+        }
+
         .btn:hover:not(:disabled) {
             opacity: 0.9;
         }
@@ -451,23 +471,30 @@ body.dark-mode #questionMarks {
 
 
 .circle.answered{
- background:#28a745!important;
+ background:#4caf50!important;
  color:#fff!important;
+ border-color:#43a047!important;
 }
 .circle.not-attempted{
- background:#6c757d!important;
+ background:#9e9e9e!important;
  color:#fff!important;
+ border-color:#9e9e9e!important;
 }
 .circle.marked{
- background:#6f42c1!important;
+ background:#2427ff!important;
  color:#fff!important;
+ border-color:#2427ff!important;
 }
 .circle.visited{
  background:#fff!important;
- color:#000!important;
- border:2px solid #999!important;
+ color:#0f172a!important;
+ border:2px solid #9e9e9e!important;
+}
+.circle.current-q{
+ box-shadow:0 0 0 3px rgba(26, 35, 126, 0.38);
+ transform:scale(1.07);
 }
 .circle.active{
- background:#007bff!important;
+ background:#3949ab!important;
  color:#fff!important;
 }

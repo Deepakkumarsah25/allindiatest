@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Registered Students - RIDTECH</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="/css/teacher-draft-dashboard.css">
+</head>
+
+<body>
+
+    <%- include("../common/allindiatestheader.ejs") %>
+
+    <div id="studentsPageContent" style="display:none;">
+        <div class="tests-container">
+            <div class="tests-header">
+                <div class="tests-title-wrap">
+                    <h2>Registered Students</h2>
+                    <span class="td-live-badge" id="tdLiveBadge" title="Updates automatically when students register or take a test">
+                        <span class="td-live-dot"></span>
+                        <span id="tdLiveLabel">Live Auto-Sync</span>
+                    </span>
+                </div>
+                <div class="channel-filters">
+                    <a href="/National-Test-Series/teacher/channel?tab=all" class="filter-pill">All</a>
+                    <a href="/National-Test-Series/teacher/channel?tab=live" class="filter-pill">Live</a>
+                    <a href="/National-Test-Series/teacher/channel?tab=draft" class="filter-pill">Draft</a>
+                    <a href="/National-Test-Series/teacher/students" class="filter-pill active">Students (<span id="draftStudentsBadge">0</span>)</a>
+                    <a href="/National-Test-Series/teacher/student-results" class="filter-pill">Student Results (<span id="draftResultsBadge">0</span>)</a>
+                </div>
+            </div>
+
+            <div class="td-panel">
+                <div class="td-toolbar">
+                    <div>
+                        <strong style="font-size:16px;">Your Registered Students</strong>
+                        <div style="font-size:12px;color:#64748b;margin-top:2px;">Only visible to you. Students verified here can attempt any of your draft tests.</div>
+                    </div>
+                    <div class="td-controls">
+                        <input type="text" id="draftStudentSearch" class="td-input" placeholder="Search name, Gmail or phone..." />
+                        <button type="button" class="td-btn td-btn-excel" onclick="exportStudentsExcel()">
+                            <i class="fas fa-file-excel"></i> Export Excel
+                        </button>
+                        <button type="button" class="td-btn td-btn-primary" onclick="openAddDraftStudentModal()">
+                            <i class="fas fa-user-plus"></i> Add Student
+                        </button>
+                        <button type="button" class="td-btn" id="toggleViewModeBtn" onclick="toggleMobileViewMode()" title="Switch Sheet / Cards View">
+                            <i class="fas fa-table"></i> <span id="toggleViewModeLbl">Sheet View</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="td-table-wrap">
+                    <table class="td-table">
+                        <thead>
+                            <tr>
+                                <th class="excel-row-hdr">#</th>
+                                <th>Student Name</th>
+                                <th>Gmail Address</th>
+                                <th>Phone Number</th>
+                                <th>Attempts</th>
+                                <th>Registered Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="draftStudentsTableBody"></tbody>
+                    </table>
+                </div>
+                <div class="td-mobile-list" id="draftStudentsMobileList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD STUDENT MODAL -->
+    <div id="addDraftStudentModal" class="channel-link-overlay" onclick="if(event.target===this) closeAddDraftStudentModal()">
+        <div class="channel-link-box" style="max-width:420px;">
+            <div class="channel-link-head">
+                <h3>Add Student to Your Batch</h3>
+                <button type="button" class="channel-link-close" onclick="closeAddDraftStudentModal()">✕</button>
+            </div>
+            <p style="font-size:12.5px;color:#64748b;margin-bottom:14px;">Only you can see this student. They can verify with Gmail to take any of your tests.</p>
+            <form id="addDraftStudentForm" onsubmit="submitAddDraftStudent(event)" style="display:flex;flex-direction:column;gap:12px;">
+                <input type="text" id="addStuName" class="td-input" style="width:100%;" placeholder="Student Full Name" required />
+                <input type="email" id="addStuEmail" class="td-input" style="width:100%;" placeholder="Student Gmail" required />
+                <input type="tel" id="addStuPhone" class="td-input" style="width:100%;" placeholder="10-digit Phone Number" maxlength="10" required />
+                <button type="submit" class="td-btn td-btn-primary" style="justify-content:center;height:42px;">Save Student</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="/js/teacher-draft-live.js"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const { escHtml, fmtDateTime, downloadCsv, mountIntoDynamicContent, connectDraftLiveStream } = window.TeacherDraftLive;
+            mountIntoDynamicContent("studentsPageContent");
+
+            let cachedDraftDashboard = { students: [], attempts: [], tests: [], countsByTest: {} };
+            let initialIdsLoaded = false;
+            const knownStudentIds = new Set();
+            const newlyArrivedIds = new Set();
+            let lastFingerprint = "";
+            let isFetching = false;
+
+            function renderDraftStudentsTable() {
+                const tbody = document.getElementById("draftStudentsTableBody");
+                const mobEl = document.getElementById("draftStudentsMobileList");
+                if (!tbody) return;
+                const q = (document.getElementById("draftStudentSearch")?.value || "").trim().toLowerCase();
+                let list = cachedDraftDashboard.students || [];
+                if (q) {
+                    list = list.filter((s) =>
+                        String(s.name || "").toLowerCase().includes(q) ||
+                        String(s.email || "").toLowerCase().includes(q) ||
+                        String(s.phone || "").toLowerCase().includes(q)
+                    );
+                }
+                if (!list.length) {
+                    tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:34px 16px;color:#64748b;">No registered students found yet.</td></tr>`;
+                    if (mobEl) mobEl.innerHTML = `<div style="text-align:center;padding:28px 14px;color:#64748b;font-size:13.5px;">No registered students found yet.</div>`;
+                    return;
+                }
+                tbody.innerHTML = list.map((s, idx) => {
+                    const isNew = newlyArrivedIds.has(String(s._id));
+                    return `
+                    <tr class="${isNew ? "td-row-new" : ""}">
+                        <td class="excel-row-num">${idx + 1}</td>
+                        <td style="font-weight:700;">${escHtml(s.name)}${isNew ? ` <span class="td-pill td-pill-green" style="font-size:10px;padding:2px 6px;">NEW</span>` : ""}</td>
+                        <td>${escHtml(s.email)}</td>
+                        <td>${escHtml(s.phone)}</td>
+                        <td style="text-align:center;"><span class="td-pill td-pill-blue">${Number(s.attemptsCount || 0)}</span></td>
+                        <td style="white-space:nowrap;">${fmtDateTime(s.createdAt)}</td>
+                        <td>
+                            <button type="button" class="td-btn td-btn-danger" style="height:30px;padding:0 10px;font-size:12px;" onclick="deleteDraftStudent('${escHtml(s._id)}')">
+                                <i class="fas fa-trash-alt"></i> Remove
+                            </button>
+                        </td>
+                    </tr>`;
+                }).join("");
+
+                if (mobEl) {
+                    mobEl.innerHTML = list.map((s) => {
+                        const isNew = newlyArrivedIds.has(String(s._id));
+                        return `
+                        <div class="td-m-card ${isNew ? "td-row-new" : ""}">
+                            <div class="td-m-top">
+                                <div>
+                                    <div style="font-weight:700;font-size:14.5px;">${escHtml(s.name)}${isNew ? ` <span class="td-pill td-pill-green" style="font-size:10px;padding:2px 6px;">NEW</span>` : ""}</div>
+                                    <div style="font-size:12px;color:#64748b;word-break:break-all;">${escHtml(s.email)}</div>
+                                </div>
+                                <span class="td-pill td-pill-blue">${Number(s.attemptsCount || 0)} test(s)</span>
+                            </div>
+                            <div class="td-m-meta">
+                                <span><i class="fas fa-phone"></i> ${escHtml(s.phone)}</span>
+                                <span><i class="far fa-calendar"></i> ${fmtDateTime(s.createdAt)}</span>
+                            </div>
+                            <div class="td-m-actions">
+                                <button type="button" class="td-btn td-btn-danger" onclick="deleteDraftStudent('${escHtml(s._id)}')">
+                                    <i class="fas fa-trash-alt"></i> Remove Student
+                                </button>
+                            </div>
+                        </div>`;
+                    }).join("");
+                }
+            }
+
+            async function loadDashboard(forceRender) {
+                if (isFetching) return;
+                isFetching = true;
+                try {
+                    const res = await fetch("/National-Test-Series/api/teacher/draft-dashboard", { credentials: "include" });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) return;
+
+                    const students = data.students || [];
+                    const attempts = data.attempts || [];
+                    const fp = `${students.length}:${attempts.length}:${students.map(s => `${s._id}:${s.attemptsCount || 0}`).join(",")}`;
+
+                    if (!initialIdsLoaded) {
+                        students.forEach((s) => knownStudentIds.add(String(s._id)));
+                        initialIdsLoaded = true;
+                    } else {
+                        students.forEach((s) => {
+                            const idStr = String(s._id);
+                            if (!knownStudentIds.has(idStr)) {
+                                knownStudentIds.add(idStr);
+                                newlyArrivedIds.add(idStr);
+                                setTimeout(() => newlyArrivedIds.delete(idStr), 8000);
+                            }
+                        });
+                    }
+
+                    if (!forceRender && fp === lastFingerprint) return;
+                    lastFingerprint = fp;
+
+                    cachedDraftDashboard = data;
+                    const sBadge = document.getElementById("draftStudentsBadge");
+                    const rBadge = document.getElementById("draftResultsBadge");
+                    if (sBadge) sBadge.textContent = students.length;
+                    if (rBadge) rBadge.textContent = attempts.length;
+                    renderDraftStudentsTable();
+                } catch (err) {
+                    console.error("LOAD STUDENTS DASHBOARD ERROR:", err);
+                } finally {
+                    isFetching = false;
+                }
+            }
+
+            window.openAddDraftStudentModal = function () {
+                document.getElementById("addDraftStudentModal")?.classList.add("show");
+            };
+
+            window.closeAddDraftStudentModal = function () {
+                document.getElementById("addDraftStudentModal")?.classList.remove("show");
+            };
+
+            window.submitAddDraftStudent = async function (e) {
+                e.preventDefault();
+                const name = document.getElementById("addStuName").value.trim();
+                const email = document.getElementById("addStuEmail").value.trim();
+                const phone = document.getElementById("addStuPhone").value.trim();
+                const res = await fetch("/National-Test-Series/api/teacher/draft-students", {
+                    method: "POST",
+                    credentials: "include",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, email, phone })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.success) {
+                    alert(data.msg || "Could not add student");
+                    return;
+                }
+                document.getElementById("addDraftStudentForm").reset();
+                closeAddDraftStudentModal();
+                await loadDashboard(true);
+            };
+
+            window.deleteDraftStudent = async function (studentId) {
+                if (!confirm("Remove this student from your verified list?")) return;
+                const res = await fetch(`/National-Test-Series/api/teacher/draft-students/${encodeURIComponent(studentId)}`, {
+                    method: "DELETE",
+                    credentials: "include"
+                });
+                const data = await res.json();
+                if (data.success) loadDashboard(true);
+            };
+
+            window.exportStudentsExcel = function () {
+                const list = cachedDraftDashboard.students || [];
+                if (!list.length) { alert("No students to export."); return; }
+                const rows = list.map((s, idx) => [
+                    idx + 1,
+                    s.name || "",
+                    s.email || "",
+                    s.phone || "",
+                    Number(s.attemptsCount || 0),
+                    fmtDateTime(s.createdAt)
+                ]);
+                downloadCsv("registered-students.csv", ["#", "Student Name", "Gmail", "Phone", "Attempts", "Registered Date"], rows);
+            };
+
+            window.toggleMobileViewMode = function () {
+                const isCards = document.body.classList.toggle("mobile-cards-mode");
+                const lbl = document.getElementById("toggleViewModeLbl");
+                const btn = document.getElementById("toggleViewModeBtn");
+                if (lbl) lbl.textContent = isCards ? "Cards View" : "Sheet View";
+                if (btn) {
+                    const ico = btn.querySelector("i");
+                    if (ico) ico.className = isCards ? "fas fa-id-card" : "fas fa-table";
+                }
+            };
+
+            document.getElementById("draftStudentSearch")?.addEventListener("input", renderDraftStudentsTable);
+
+            loadDashboard(true);
+            connectDraftLiveStream({
+                onUpdate: (ev) => {
+                    const isRealtimeEvent = ev && ev.type && ev.type !== "poll";
+                    loadDashboard(Boolean(isRealtimeEvent));
+                }
+            });
+        });
+    </script>
+
+</body>
+</html>

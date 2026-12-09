@@ -84,6 +84,24 @@ const teacherTestSchema = new mongoose.Schema({
     default: ""
   },
 
+  linkSerialCounter: {
+    type: Number,
+    default: 0
+  },
+
+  serialLabels: [
+    {
+      _id: false,
+      sno: { type: Number, required: true },
+      label: { type: String, trim: true, maxlength: 80, default: "" }
+    }
+  ],
+
+  deletedSerials: {
+    type: [Number],
+    default: []
+  },
+
   // PUBLIC / PRIVATE
   visibility: {
     type: String,

@@ -106,15 +106,26 @@ function loadQuestion(index) {
 
 
   const nextBtn = document.getElementById("nextBtn");
-if(nextBtn){
-    if(index === questions.length - 1){
-        nextBtn.textContent = "Submit Test";
-        nextBtn.onclick = submitQuiz;
-    }else{
-        nextBtn.textContent = "Next";
-        nextBtn.onclick = nextQuestion;
+  if (nextBtn) {
+    if (index >= questions.length - 1) {
+      nextBtn.style.display = "none";
+    } else {
+      nextBtn.style.display = "";
+      nextBtn.textContent = "Next";
+      nextBtn.onclick = nextQuestion;
     }
-}
+  }
+
+  const prevBtn = document.getElementById("prevBtn");
+  if (prevBtn) {
+    prevBtn.disabled = index <= 0;
+  }
+
+  const markBtn = document.getElementById("markBtn");
+  if (markBtn) {
+    markBtn.textContent = q.marked ? "Marked ✓" : "Mark";
+    markBtn.classList.toggle("is-marked", Boolean(q.marked));
+  }
 
     updateNavigation();
 }
@@ -125,11 +136,15 @@ function markAttempted(index, selectedOptionIndex) {
     questions[index].selected = selectedOptionIndex;
 }
 
-
+function toggleMarkQuestion() {
+    if (!questions[currentQuestion]) return;
+    questions[currentQuestion].marked = !questions[currentQuestion].marked;
+    loadQuestion(currentQuestion);
+}
 
 function markQuestion() {
     questions[currentQuestion].marked = true;
-    updateNavigation();
+    loadQuestion(currentQuestion);
 }
 
 // ----------------- Next / Previous -----------------
@@ -149,7 +164,7 @@ function prevQuestion() {
 }
 
 function changeLanguage() {
-    language = document.getElementById("languageSelect").value;
+    language = document.getElementById("languageSelect")?.value || "en";
     loadQuestion(currentQuestion);
 }
 
@@ -298,7 +313,68 @@ function submitQuiz() {
     });
 
     // ===============================
-    // 👨‍🏫 TEACHER PREVIEW MODE
+    // DRAFT STUDENT MODE (NO DIRECT RESULT SHOWN TO STUDENT)
+    // ===============================
+    if (window.isDraftStudentMode) {
+        if (!isSubmitted && !localStorage.getItem("quizSubmitted")) {
+            const ok = confirm("Are you sure you want to submit the test? Your answers will be sent directly to your teacher.");
+            if (!ok) return;
+        }
+        isSubmitted = true;
+        localStorage.setItem("quizSubmitted", "true");
+        if (timerInterval) clearInterval(timerInterval);
+
+        try {
+            localStorage.removeItem("questions");
+            localStorage.removeItem("score");
+            localStorage.removeItem("attempted");
+            localStorage.removeItem("notAttempted");
+            localStorage.removeItem("previewMode");
+        } catch (_) {}
+
+        const payloadAnswers = questions.map((q, idx) => ({
+            questionIndex: idx,
+            selectedIndex: (q.attempted && q.selected !== undefined && q.selected !== null) ? Number(q.selected) : null
+        }));
+
+        document.querySelectorAll(".submit-btn").forEach((b) => {
+            b.disabled = true;
+            b.textContent = "Submitting...";
+        });
+
+        fetch("/National-Test-Series/draft-test/submit", {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                testId,
+                timeTaken,
+                sno: window.draftSno || null,
+                answers: payloadAnswers
+            })
+        })
+            .then((res) => res.json())
+            .then((data) => {
+                if (!data || !data.success) {
+                    throw new Error((data && data.msg) || "Submit failed");
+                }
+                window.location.href = data.redirectUrl || "/National-Test-Series/draft-submitted";
+            })
+            .catch((err) => {
+                console.error("DRAFT SUBMIT ERROR:", err);
+                isSubmitted = false;
+                localStorage.removeItem("quizSubmitted");
+                document.querySelectorAll(".submit-btn").forEach((b) => {
+                    b.disabled = false;
+                    b.textContent = "Submit Test";
+                });
+                alert(err.message || "❌ Submit failed!");
+            });
+        return;
+    }
+
+    // ===============================
+    // TEACHER PREVIEW MODE
     // ===============================
     if (!studentId) {
 
@@ -362,21 +438,33 @@ function submitQuiz() {
 // ----------------- Navigation Circles -----------------
 function updateNavigation() {
     const nav = document.getElementById("circleContainer");
+    if (!nav) return;
     nav.innerHTML = "";
+
+    let cAnswered = 0;
+    let cNotAttempted = 0;
+    let cMarked = 0;
+    let cVisited = 0;
 
     questions.forEach((q, i) => {
         let className = "circle";
 
-        if (i === currentQuestion) {
-            className += " active";
-        } else if (q.marked) {
+        if (q.marked) {
             className += " marked";
+            cMarked += 1;
         } else if (q.attempted) {
             className += " answered";
+            cAnswered += 1;
         } else if (q.visited) {
             className += " visited";
+            cVisited += 1;
         } else {
             className += " not-attempted";
+            cNotAttempted += 1;
+        }
+
+        if (i === currentQuestion) {
+            className += " current-q";
         }
 
         nav.innerHTML += `
@@ -384,6 +472,15 @@ function updateNavigation() {
             ${i + 1}
         </div>`;
     });
+
+    const elA = document.getElementById("cntAnswered");
+    const elN = document.getElementById("cntNotAttempted");
+    const elM = document.getElementById("cntMarked");
+    const elV = document.getElementById("cntVisited");
+    if (elA) elA.textContent = String(cAnswered);
+    if (elN) elN.textContent = String(cNotAttempted);
+    if (elM) elM.textContent = String(cMarked);
+    if (elV) elV.textContent = String(cVisited);
 }
 
 function jumpToQuestion(index) {
@@ -543,7 +640,8 @@ window.onload = function () {
         q.marked = false;
     });
 
-    // Save quiz start time
+    // Reset previous submit guard and save quiz start time
+    localStorage.removeItem("quizSubmitted");
     quizStartTime = Date.now();
     localStorage.setItem("quizStartTime", quizStartTime);
 
@@ -551,11 +649,13 @@ window.onload = function () {
     startTimer();
 };
 
-// ----------------- Tab Change Detection -----------------
+// ----------------- Tab Change Detection (Draft Tests Only) -----------------
 
 let tabChangeCount = 0;
 let isSubmitted = false;
+const isDraftExamGuardEnabled = Boolean(window.isDraftTest || window.isDraftStudentMode);
 
+if (isDraftExamGuardEnabled) {
 document.addEventListener("visibilitychange", function () {
 
     // Sirf tab hide hone par count badhao
@@ -596,13 +696,14 @@ document.addEventListener("visibilitychange", function () {
         }
     }
 });
-
+}
 
 function backToTestService() {
     window.history.back();
 }
 
-// ----------------- Auto Submit on Page Exit -----------------
+// ----------------- Auto Submit on Page Exit (Draft Tests Only) -----------------
+if (isDraftExamGuardEnabled) {
 window.addEventListener("beforeunload", function (e) {
 
     // Agar already submit ho chuka hai to dobara mat karo
@@ -623,5 +724,6 @@ window.addEventListener("beforeunload", function (e) {
     e.preventDefault();
     e.returnValue = '';
 });
+}
 
 

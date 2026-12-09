@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Test Submitted | All India Test</title>
+  <link rel="icon" type="image/jpeg" href="/assets/Allindiatest/nationaltesticon1.jpeg" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --ink: #0f172a;
+      --ink-700: #1e293b;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-bright: #2563eb;
+      --primary-hover: #1e40af;
+      --green: #16a34a;
+      --green-deep: #15803d;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(22, 163, 74, 0.08), transparent 42%),
+        radial-gradient(circle at 85% 88%, rgba(29, 78, 216, 0.07), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px 36px;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .shell {
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0f172a, #1d4ed8);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      box-shadow: 0 3px 8px rgba(29, 78, 216, 0.25);
+    }
+    .brand-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--green-deep);
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .card {
+      width: 100%;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--green);
+      border-radius: 20px;
+      box-shadow:
+        0 12px 32px rgba(15, 23, 42, 0.08),
+        0 2px 6px rgba(15, 23, 42, 0.04);
+      padding: 28px 22px 24px;
+      text-align: center;
+    }
+    .icon-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #22c55e, #15803d);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 16px;
+      box-shadow:
+        0 0 0 7px rgba(34, 197, 94, 0.14),
+        0 8px 18px rgba(21, 128, 61, 0.28);
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+    .meta-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 6px 16px;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      font-size: 13.5px;
+      border-bottom: 1px dashed var(--border);
+      padding: 11px 0;
+    }
+    .meta-row:last-child { border-bottom: none; }
+    .meta-key {
+      color: var(--muted);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+    .meta-key i {
+      width: 15px;
+      text-align: center;
+      color: var(--primary);
+      font-size: 13px;
+    }
+    .meta-val {
+      color: var(--ink);
+      font-weight: 700;
+      text-align: right;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .privacy-note {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid var(--primary);
+      color: #1e3a8a;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      text-align: left;
+    }
+    .privacy-note i { margin-top: 2px; color: var(--primary); flex-shrink: 0; }
+    .home-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      width: 100%;
+      min-height: 50px;
+      padding: 13px 18px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary-bright) 0%, var(--primary) 100%);
+      color: #ffffff;
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28);
+      transition: transform 0.12s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .home-btn:hover {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.34);
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 14px 12px 32px; align-items: flex-start; }
+      .card { padding: 24px 16px 20px; }
+      h1 { font-size: 20px; }
+      .meta-box { padding: 4px 13px; }
+      .meta-row { font-size: 13px; gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="brand-bar">
+      <div class="brand-logo">
+        <span class="brand-mark"><i class="fas fa-graduation-cap"></i></span>
+        <span>RIDTECH · All India Test</span>
+      </div>
+      <span class="brand-tag"><i class="fas fa-circle-check"></i> Submitted</span>
+    </div>
+
+    <div class="card">
+      <div class="icon-circle"><i class="fas fa-check"></i></div>
+      <h1>Test Submitted Successfully</h1>
+      <p class="subtitle">
+        Your responses have been recorded safely and sent directly to your teacher.
+      </p>
+
+      <% if (submission) { %>
+        <div class="meta-box">
+          <div class="meta-row">
+            <span class="meta-key"><i class="fas fa-file-alt"></i> Test</span>
+            <span class="meta-val"><%= submission.testName %></span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key"><i class="fas fa-user"></i> Student Name</span>
+            <span class="meta-val"><%= submission.studentName %></span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key"><i class="fas fa-envelope"></i> Gmail</span>
+            <span class="meta-val"><%= submission.studentEmail %></span>
+          </div>
+          <div class="meta-row">
+            <span class="meta-key"><i class="far fa-clock"></i> Time Taken</span>
+            <span class="meta-val"><%= submission.timeTaken %></span>
+          </div>
+        </div>
+      <% } %>
+
+      <div class="privacy-note">
+        <i class="fas fa-shield-halved"></i>
+        <span>Results &amp; answer review are private and can only be viewed by your teacher.</span>
+      </div>
+
+      <a href="/National-Test-Series" class="home-btn">
+        <i class="fas fa-house"></i> Back to All India Test
+      </a>
+    </div>
+  </div>
+
+  <script>
+    try {
+      localStorage.removeItem("questions");
+      localStorage.removeItem("score");
+      localStorage.removeItem("attempted");
+      localStorage.removeItem("notAttempted");
+      localStorage.removeItem("previewMode");
+    } catch (_) {}
+  </script>
+</body>
+</html>

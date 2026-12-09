@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title><%= test.name %> | Student Verification · All India Test</title>
+  <link rel="icon" type="image/jpeg" href="/assets/Allindiatest/nationaltesticon1.jpeg" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #eef2f7;
+      --surface: #ffffff;
+      --muted-bg: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --ink: #0f172a;
+      --ink-700: #1e293b;
+      --muted: #475569;
+      --primary: #1d4ed8;
+      --primary-bright: #2563eb;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --green: #15803d;
+      --green-soft: #f0fdf4;
+      --green-border: #86efac;
+      --red: #dc2626;
+      --red-soft: #fef2f2;
+      --red-border: #fca5a5;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(37, 99, 235, 0.08), transparent 42%),
+        radial-gradient(circle at 88% 88%, rgba(15, 23, 42, 0.06), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .gate-shell {
+      width: 100%;
+      max-width: 470px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+    .brand-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.01em;
+    }
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0f172a, #1d4ed8);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      box-shadow: 0 3px 8px rgba(29, 78, 216, 0.25);
+    }
+    .brand-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .test-summary-card,
+    .auth-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 20px;
+      box-shadow:
+        0 10px 30px rgba(15, 23, 42, 0.08),
+        0 2px 6px rgba(15, 23, 42, 0.04);
+      overflow: hidden;
+    }
+    .test-summary-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-top: 4px solid var(--primary);
+    }
+    .teacher-row {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .teacher-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #2563eb, #1e40af);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.24);
+    }
+    .teacher-avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .teacher-kicker {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-bottom: 2px;
+    }
+    .test-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      word-break: break-word;
+    }
+    .test-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .meta-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: #f8fafc;
+      border: 1px solid var(--border-soft);
+      color: var(--ink-700);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .meta-pill i { color: var(--primary); font-size: 14px; }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f1f5f9;
+      border-bottom: 1.5px solid var(--border);
+      padding: 7px;
+      gap: 7px;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.16s ease;
+    }
+    .tab-btn:hover:not(.active) {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.65);
+    }
+    .tab-btn.active {
+      background: var(--ink);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+    }
+
+    .card-body { padding: 22px 20px 20px; }
+    .form-pane { display: none; }
+    .form-pane.active { display: block; }
+
+    .field { margin-bottom: 15px; }
+    .field label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 7px;
+    }
+    .req { color: var(--red); }
+    .input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .input-box i {
+      position: absolute;
+      left: 14px;
+      color: var(--muted);
+      font-size: 14.5px;
+      pointer-events: none;
+      transition: color 0.16s ease;
+    }
+    .input-box:focus-within i { color: var(--primary); }
+    .field input {
+      width: 100%;
+      height: 48px;
+      padding: 0 14px 0 42px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 500;
+      font-family: inherit;
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .field input::placeholder { color: #94a3b8; font-weight: 400; }
+    .field input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.14);
+    }
+    .alert-box {
+      display: none;
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 15px;
+      line-height: 1.45;
+      border-left-width: 4px;
+    }
+    .alert-box.show { display: block; }
+    .alert-err { background: var(--red-soft); border: 1px solid var(--red-border); border-left: 4px solid var(--red); color: #991b1b; }
+    .alert-ok { background: var(--green-soft); border: 1px solid var(--green-border); border-left: 4px solid var(--green); color: #166534; }
+
+    .submit-btn {
+      width: 100%;
+      min-height: 50px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary-bright) 0%, var(--primary) 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28);
+      transition: transform 0.12s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .submit-btn:hover:not(:disabled) {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.34);
+    }
+    .submit-btn:active:not(:disabled) { transform: translateY(0); }
+    .submit-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+    .switch-link {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+      text-align: center;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .switch-link button {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-weight: 700;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      text-decoration: underline;
+      margin-left: 3px;
+    }
+
+    @media (max-width: 480px) {
+      body { padding: 14px 12px 32px; align-items: flex-start; }
+      .test-summary-card { padding: 16px; }
+      .card-body { padding: 18px 16px; }
+      .test-title { font-size: 18px; }
+      .field input { font-size: 16px; }
+      .tab-btn { font-size: 13px; padding: 10px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="gate-shell">
+    <div class="brand-bar">
+      <div class="brand-logo">
+        <span class="brand-mark"><i class="fas fa-graduation-cap"></i></span>
+        <span>RIDTECH · All India Test</span>
+      </div>
+      <span class="brand-tag"><i class="fas fa-lock" style="margin-right:4px;"></i> Student Access</span>
+    </div>
+
+    <section class="test-summary-card">
+      <div class="teacher-row">
+        <div class="teacher-avatar">
+          <% if (teacher && teacher.profileImage) { %>
+            <img src="<%= teacher.profileImage %>" alt="<%= teacher.name %>" />
+          <% } else { %>
+            <%= ((teacher && teacher.name) ? teacher.name : 'T').charAt(0).toUpperCase() %>
+          <% } %>
+        </div>
+        <div>
+          <div class="teacher-kicker"><i class="fas fa-chalkboard-user"></i> <%= (teacher && teacher.name) ? teacher.name : 'Teacher' %></div>
+          <h1 class="test-title"><%= test.name %></h1>
+        </div>
+      </div>
+
+      <div class="test-pills">
+        <span class="meta-pill"><i class="far fa-clock"></i> <%= test.duration || 60 %> Minutes</span>
+        <span class="meta-pill"><i class="fas fa-list-ol"></i> <%= test.questionsCount || 0 %> Questions</span>
+      </div>
+    </section>
+
+    <section class="auth-card">
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" id="tabVerifyBtn" onclick="switchGateTab('verify')">
+          <i class="fas fa-envelope-circle-check"></i> Verify Gmail
+        </button>
+        <button type="button" class="tab-btn" id="tabRegBtn" onclick="switchGateTab('register')">
+          <i class="fas fa-user-plus"></i> New Registration
+        </button>
+      </div>
+
+      <div class="card-body">
+        <div id="gateAlert" class="alert-box"></div>
+
+        <!-- Verify Gmail Tab (Default First Step) -->
+        <form id="verifyForm" class="form-pane active">
+          <div class="field">
+            <label for="verifyEmail">Gmail Address <span class="req">*</span></label>
+            <div class="input-box">
+              <i class="fas fa-envelope"></i>
+              <input type="email" id="verifyEmail" required placeholder="student@gmail.com" autocomplete="email" autofocus />
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn" id="verifySubmitBtn">
+            <i class="fas fa-circle-check"></i>
+            <span>Verify Gmail &amp; Start Test</span>
+          </button>
+
+          <div class="switch-link">
+            New student with this teacher?
+            <button type="button" onclick="switchGateTab('register')">Register Name, Gmail &amp; Phone</button>
+          </div>
+        </form>
+
+        <!-- Register Tab -->
+        <form id="registerForm" class="form-pane">
+          <div class="field">
+            <label for="regName">Full Name <span class="req">*</span></label>
+            <div class="input-box">
+              <i class="far fa-user"></i>
+              <input type="text" id="regName" required minlength="2" maxlength="100" placeholder="Enter your full name" autocomplete="name" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="regEmail">Gmail Address <span class="req">*</span></label>
+            <div class="input-box">
+              <i class="far fa-envelope"></i>
+              <input type="email" id="regEmail" required placeholder="student@gmail.com" autocomplete="email" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="regPhone">Phone Number <span class="req">*</span></label>
+            <div class="input-box">
+              <i class="fas fa-phone"></i>
+              <input type="tel" id="regPhone" required maxlength="10" inputmode="numeric" pattern="[0-9]{10}" placeholder="10-digit mobile number" autocomplete="tel" />
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn" id="regSubmitBtn">
+            <i class="fas fa-paper-plane"></i>
+            <span>Register &amp; Start Test</span>
+          </button>
+
+          <div class="switch-link">
+            Already registered with this teacher?
+            <button type="button" onclick="switchGateTab('verify')">Verify Gmail &amp; Start Test</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TEST_ID = <%- JSON.stringify(String(test._id)) %>;
+    const LINK_SNO = <%- JSON.stringify((typeof sno !== 'undefined' && sno) ? Number(sno) : null) %>;
+    const RETURN_URL = <%- JSON.stringify(returnUrl || ('/National-Test-Series/test/' + test._id)) %>;
+    const START_URL =
+      RETURN_URL +
+      (RETURN_URL.includes("?") ? "&" : "?") +
+      "start=1" +
+      (LINK_SNO ? "&sno=" + encodeURIComponent(LINK_SNO) : "");
+
+    function showAlert(msg, isError) {
+      const box = document.getElementById("gateAlert");
+      box.textContent = msg;
+      box.className = "alert-box show " + (isError ? "alert-err" : "alert-ok");
+    }
+
+    function clearAlert() {
+      const box = document.getElementById("gateAlert");
+      box.className = "alert-box";
+      box.textContent = "";
+    }
+
+    function switchGateTab(tab) {
+      clearAlert();
+      const isReg = tab === "register";
+      document.getElementById("tabRegBtn").classList.toggle("active", isReg);
+      document.getElementById("tabVerifyBtn").classList.toggle("active", !isReg);
+      document.getElementById("registerForm").classList.toggle("active", isReg);
+      document.getElementById("verifyForm").classList.toggle("active", !isReg);
+    }
+
+    const regPhoneInp = document.getElementById("regPhone");
+    regPhoneInp.addEventListener("input", function () {
+      this.value = this.value.replace(/\D+/g, "").slice(0, 10);
+    });
+
+    document.getElementById("verifyForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      clearAlert();
+      const btn = document.getElementById("verifySubmitBtn");
+      const email = document.getElementById("verifyEmail").value.trim().toLowerCase();
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showAlert("Please enter a valid Gmail address.", true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Verifying...</span>';
+
+      try {
+        const res = await fetch("/National-Test-Series/draft-student/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ testId: TEST_ID, email, sno: LINK_SNO })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          if (data.notFound) {
+            document.getElementById("regEmail").value = email;
+            switchGateTab("register");
+            showAlert("This Gmail is not registered with this teacher yet. Please enter your Name and Phone Number below to register.", true);
+            document.getElementById("regName").focus();
+            return;
+          }
+          showAlert(data.message || "Verification failed.", true);
+          return;
+        }
+        showAlert("Gmail verified! Opening test...", false);
+        window.location.href = START_URL;
+      } catch (err) {
+        showAlert("Network error. Please try again.", true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-circle-check"></i><span>Verify Gmail &amp; Start Test</span>';
+      }
+    });
+
+    document.getElementById("registerForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      clearAlert();
+      const btn = document.getElementById("regSubmitBtn");
+      const name = document.getElementById("regName").value.trim();
+      const email = document.getElementById("regEmail").value.trim().toLowerCase();
+      const phone = document.getElementById("regPhone").value.trim();
+
+      if (name.length < 2) {
+        showAlert("Please enter your full name.", true);
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showAlert("Please enter a valid Gmail address.", true);
+        return;
+      }
+      if (!/^[0-9]{10}$/.test(phone)) {
+        showAlert("Please enter a valid 10-digit phone number.", true);
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Saving &amp; Opening Test...</span>';
+
+      try {
+        const res = await fetch("/National-Test-Series/draft-student/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ testId: TEST_ID, name, email, phone, sno: LINK_SNO })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          showAlert(data.message || "Could not save details.", true);
+          return;
+        }
+        showAlert("Registered! Opening test...", false);
+        window.location.href = START_URL;
+      } catch (err) {
+        showAlert("Network error. Please try again.", true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i><span>Register &amp; Start Test</span>';
+      }
+    });
+  </script>
+</body>
+</html>

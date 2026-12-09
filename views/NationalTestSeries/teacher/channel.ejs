@@ -85,6 +85,10 @@
             color: #475569;
             font-size: 13px;
             font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
             cursor: pointer;
             transition: all 0.16s ease;
         }
@@ -609,6 +613,331 @@
             font-weight: 600;
             font-size: 14px;
         }
+
+        /* ===== TEACHER DRAFT STUDENTS & RESULTS SECTION ===== */
+        .td-panel {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.03);
+        }
+        body.dark-mode .td-panel {
+            background: #18181f;
+            border-color: #2e2e3a;
+        }
+        .td-toolbar {
+            padding: 16px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        body.dark-mode .td-toolbar { border-bottom-color: #2e2e3a; }
+        .td-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .td-sno-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: nowrap;
+        }
+        .td-icon-chip {
+            height: 38px;
+            padding: 0 12px;
+            flex-shrink: 0;
+        }
+        .td-input, .td-select {
+            height: 38px;
+            padding: 0 12px;
+            border-radius: 10px;
+            border: 1.5px solid #e2e8f0;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 13px;
+            font-weight: 500;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .td-input:focus, .td-select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+        .td-input { min-width: 210px; }
+        body.dark-mode .td-input, body.dark-mode .td-select {
+            background: #111827;
+            border-color: #374151;
+            color: #f1f5f9;
+        }
+        .td-btn {
+            height: 36px;
+            padding: 0 13px;
+            border-radius: 9px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #0f172a;
+            font-size: 12.5px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+        .td-btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+        body.dark-mode .td-btn { background: #1e293b; border-color: #334155; color: #e2e8f0; }
+        .td-btn-primary {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+        .td-btn-primary:hover { background: #1d4ed8; border-color: #1d4ed8; }
+        .td-btn-danger {
+            background: #fef2f2;
+            border-color: #fecaca;
+            color: #dc2626;
+        }
+        .td-btn-danger:hover { background: #dc2626; border-color: #dc2626; color: #ffffff; }
+        .td-btn-excel {
+            background: #15803d;
+            border-color: #15803d;
+            color: #ffffff;
+        }
+        .td-btn-excel:hover { background: #166534; border-color: #166534; color: #ffffff; }
+        #toggleViewModeBtn { display: none; }
+        .td-kpis {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+        .td-kpi {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 15px;
+            padding: 15px 17px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        }
+        body.dark-mode .td-kpi { background: #18181f; border-color: #2e2e3a; }
+        .td-kpi span { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; display: block; }
+        .td-kpi strong { font-size: 22px; font-weight: 800; color: #0f172a; margin-top: 3px; display: block; line-height: 1.15; font-variant-numeric: tabular-nums; }
+        body.dark-mode .td-kpi strong { color: #f8fafc; }
+        .td-kpi-ico {
+            width: 40px;
+            height: 40px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        .td-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            background: #ffffff;
+        }
+        body.dark-mode .td-table-wrap { background: #18181f; }
+        .td-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 780px;
+            font-variant-numeric: tabular-nums;
+        }
+        .td-table th, .td-table td {
+            padding: 10px 13px;
+            text-align: left;
+            border: 1px solid #e2e8f0;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+        .td-table th {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: #334155;
+            background: #f1f5f9;
+            border-bottom: 2px solid #cbd5e1;
+            white-space: nowrap;
+        }
+        .td-table th.excel-row-hdr,
+        .td-table td.excel-row-num {
+            width: 44px;
+            min-width: 44px;
+            text-align: center;
+            background: #f8fafc;
+            color: #64748b;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .td-table tbody tr:nth-child(even) td:not(.excel-row-num) {
+            background: #fafcff;
+        }
+        .td-table tbody tr:hover td {
+            background: #eff6ff !important;
+        }
+        body.dark-mode .td-table th {
+            background: #111827;
+            color: #cbd5e1;
+            border-color: #2e2e3a;
+            border-bottom-color: #475569;
+        }
+        body.dark-mode .td-table td {
+            border-color: #272732;
+            color: #e2e8f0;
+            background: #18181f;
+        }
+        body.dark-mode .td-table td.excel-row-num {
+            background: #111827;
+            color: #94a3b8;
+        }
+        body.dark-mode .td-table tbody tr:nth-child(even) td:not(.excel-row-num) {
+            background: #1c1c26;
+        }
+        body.dark-mode .td-table tbody tr:hover td {
+            background: #1e293b !important;
+        }
+        .td-sheet-title-bar {
+            padding: 12px 16px;
+            background: #f8fafc;
+            border-bottom: 1px solid #cbd5e1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        body.dark-mode .td-sheet-title-bar {
+            background: #111827;
+            border-bottom-color: #2e2e3a;
+        }
+        .td-sheet-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            background: #dcfce7;
+            color: #15803d;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            flex-shrink: 0;
+        }
+        .td-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; }
+        .td-pill-green { background: #f0fdf4; color: #15803d; }
+        .td-pill-red { background: #fef2f2; color: #b91c1c; }
+        .td-pill-blue { background: #eff6ff; color: #1d4ed8; }
+        .td-pill-gray { background: #f1f5f9; color: #475569; }
+        .td-q-box { border: 1px solid #e2e8f0; border-radius: 11px; padding: 11px 13px; background: #f8fafc; margin-bottom: 10px; }
+        body.dark-mode .td-q-box { background: #111827; border-color: #374151; }
+
+        /* Mobile Stacked Cards (shown on phones, hidden on laptop/desktop) */
+        .td-mobile-list {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px;
+        }
+        .td-m-card {
+            border: 1px solid #e2e8f0;
+            border-radius: 13px;
+            padding: 13px 14px;
+            background: #ffffff;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+        body.dark-mode .td-m-card {
+            background: #14141c;
+            border-color: #2e2e3a;
+        }
+        .td-m-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .td-m-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            font-size: 12px;
+            color: #64748b;
+        }
+        .td-m-actions {
+            display: flex;
+            gap: 8px;
+            padding-top: 6px;
+            border-top: 1px dashed #e2e8f0;
+        }
+        body.dark-mode .td-m-actions { border-top-color: #2e2e3a; }
+        .td-m-actions .td-btn { flex: 1; }
+
+        @media (max-width: 1024px) {
+            .td-input { min-width: 170px; }
+        }
+
+        @media (max-width: 768px) {
+            .tests-header {
+                align-items: stretch;
+                gap: 10px;
+                margin-bottom: 14px;
+                padding-bottom: 12px;
+            }
+            .channel-filters {
+                display: flex;
+                flex-wrap: wrap;
+                overflow-x: visible;
+                gap: 6px;
+            }
+            .filter-pill {
+                padding: 6px 11px;
+                font-size: 12px;
+                white-space: nowrap;
+            }
+            .td-kpis {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+            .td-kpi {
+                padding: 11px 12px;
+                gap: 8px;
+            }
+            .td-kpi > div { min-width: 0; }
+            .td-kpi span { font-size: 10px; letter-spacing: 0.03em; }
+            .td-kpi strong { font-size: 18px; }
+            .td-kpi-ico { width: 32px; height: 32px; font-size: 13px; border-radius: 9px; }
+            .td-toolbar { padding: 13px; gap: 10px; }
+            .td-controls { width: 100%; gap: 8px; }
+            .td-input, .td-select { width: 100%; min-width: 0; height: 40px; font-size: 13px; }
+            .td-sno-row { width: 100%; gap: 6px; }
+            .td-sno-row .td-select { flex: 1; min-width: 0; width: auto; }
+            #snoToolbarActions { width: auto; flex-shrink: 0; gap: 6px; }
+            .td-icon-chip { height: 40px; padding: 0 11px; font-size: 12px; }
+            .td-icon-chip .btn-lbl { display: none; }
+            #toggleViewModeBtn { display: inline-flex; width: 100%; justify-content: center; }
+            /* Keep Excel Sheet scrollable on phones; Cards view optional via toggle */
+            body.mobile-cards-mode .td-table-wrap { display: none; }
+            body.mobile-cards-mode .td-mobile-list { display: flex; }
+            .td-table-wrap { display: block; }
+            .td-mobile-list { display: none; }
+        }
     </style>
 </head>
 
@@ -626,6 +955,8 @@
                     <button type="button" class="filter-pill active" data-filter="all">All</button>
                     <button type="button" class="filter-pill" data-filter="live">Live</button>
                     <button type="button" class="filter-pill" data-filter="draft">Draft</button>
+                    <a href="/National-Test-Series/teacher/students" class="filter-pill">Students (<span id="draftStudentsBadge">0</span>)</a>
+                    <a href="/National-Test-Series/teacher/student-results" class="filter-pill">Student Results (<span id="draftResultsBadge">0</span>)</a>
                 </div>
             </div>
 
@@ -691,6 +1022,9 @@
                                                 <% if(!isLive) { %>
                                                     <div class="go-live-test" data-id="<%= test._id %>">Publish (Public)</div>
                                                     <div class="generate-link-test" data-id="<%= test._id %>">Test Link</div>
+                                                    <div class="view-results-test" data-id="<%= test._id %>">Student Results</div>
+                                                <% } else { %>
+                                                    <div class="view-results-test" data-id="<%= test._id %>">Student Results</div>
                                                 <% } %>
                                                 <div class="delete-test" data-id="<%= test._id %>">Delete</div>
                                             </div>
@@ -727,7 +1061,8 @@
                 tempContent.remove();
             }
 
-            let activeStatusFilter = "all";
+            const urlTab = new URLSearchParams(window.location.search).get("tab");
+            let activeStatusFilter = (urlTab === "live" || urlTab === "draft" || urlTab === "all") ? urlTab : "all";
             let currentQuery = "";
 
             function applyChannelFilters() {
@@ -740,14 +1075,47 @@
                 });
             }
 
-            document.querySelectorAll(".filter-pill").forEach(btn => {
+            function setChannelTab(filterName) {
+                activeStatusFilter = filterName || "all";
+                document.querySelectorAll("button.filter-pill[data-filter]").forEach(b => {
+                    b.classList.toggle("active", (b.getAttribute("data-filter") || "all") === activeStatusFilter);
+                });
+                try {
+                    const nextUrl = activeStatusFilter === "all"
+                        ? window.location.pathname
+                        : `${window.location.pathname}?tab=${encodeURIComponent(activeStatusFilter)}`;
+                    window.history.replaceState(null, "", nextUrl);
+                } catch (_) {}
+                applyChannelFilters();
+            }
+
+            async function loadChannelBadgeCounts() {
+                try {
+                    const res = await fetch("/National-Test-Series/api/teacher/draft-dashboard", { credentials: "include" });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) return;
+                    const sBadge = document.getElementById("draftStudentsBadge");
+                    const rBadge = document.getElementById("draftResultsBadge");
+                    if (sBadge) sBadge.textContent = (data.students || []).length;
+                    if (rBadge) rBadge.textContent = (data.attempts || []).length;
+                } catch (err) {
+                    console.error("LOAD BADGE COUNTS ERROR:", err);
+                }
+            }
+
+            document.querySelectorAll("button.filter-pill[data-filter]").forEach(btn => {
                 btn.addEventListener("click", () => {
-                    document.querySelectorAll(".filter-pill").forEach(b => b.classList.remove("active"));
-                    btn.classList.add("active");
-                    activeStatusFilter = btn.getAttribute("data-filter") || "all";
-                    applyChannelFilters();
+                    setChannelTab(btn.getAttribute("data-filter") || "all");
                 });
             });
+
+            setChannelTab(activeStatusFilter);
+            loadChannelBadgeCounts();
+            if (typeof EventSource !== "undefined") {
+                const es = new EventSource("/National-Test-Series/api/teacher/draft-stream", { withCredentials: true });
+                es.addEventListener("draft_update", () => loadChannelBadgeCounts());
+                window.addEventListener("beforeunload", () => es.close());
+            }
 
             const desktopSearchInput = document.getElementById("desktopSearchInput");
             const desktopSearchBtn = document.getElementById("desktopSearchBtn");
@@ -890,15 +1258,28 @@
                                 alert(data.msg || "Could not generate link");
                                 return;
                             }
-                            const fullUrl = window.location.origin + data.shareLink;
-                            document.getElementById('channelLinkInput').value = fullUrl;
-                            document.getElementById('channelLinkOpenBtn').href = fullUrl;
-                            document.getElementById('channelLinkModal').classList.add('show');
+                            const testItemEl = linkOption.closest('.test-item');
+                            const testTitleText = testItemEl?.querySelector('.test-title')?.textContent?.trim() || "Draft Test";
+                            openChannelLinkModalWithSerial(testId, data.shareLink, data.sno || 1, testTitleText);
                         } catch (err) {
                             console.log(err);
                             alert("Server error");
                         }
                         closeAllMenus();
+                    });
+                }
+
+                // View Student Results for this Test (opens dedicated results page)
+                const resultsOption = menu?.querySelector('.view-results-test');
+                if (resultsOption) {
+                    resultsOption.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const testId = resultsOption.getAttribute('data-id');
+                        closeAllMenus();
+                        const dest = testId
+                            ? `/National-Test-Series/teacher/student-results?testId=${encodeURIComponent(testId)}`
+                            : "/National-Test-Series/teacher/student-results";
+                        window.location.href = dest;
                     });
                 }
             });
@@ -908,6 +1289,56 @@
             });
         });
 
+        let currentChTestId = "";
+        let currentChBaseLink = "";
+        let currentChSno = 1;
+        let currentChTestTitle = "Draft Test";
+        let isChAdvancing = false;
+
+        function applyChannelModalSerial(sno) {
+            currentChSno = sno || 1;
+            const sep = currentChBaseLink.includes("?") ? "&" : "?";
+            const fullUrl = window.location.origin + currentChBaseLink + sep + "sno=" + encodeURIComponent(currentChSno);
+            const inp = document.getElementById("channelLinkInput");
+            const openBtn = document.getElementById("channelLinkOpenBtn");
+            const waBtn = document.getElementById("channelWaShareBtn");
+            const badge = document.getElementById("channelSnoBadge");
+            if (inp) inp.value = fullUrl;
+            if (openBtn) openBtn.href = fullUrl;
+            if (badge) badge.textContent = "S.No #" + currentChSno;
+            if (waBtn) {
+                const msg = `${currentChTestTitle} (S.No #${currentChSno}) - Attempt this test on All India Test: ${fullUrl}`;
+                waBtn.href = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+            }
+        }
+
+        function openChannelLinkModalWithSerial(testId, shareLink, sno, testTitle) {
+            currentChTestId = testId || "";
+            currentChBaseLink = shareLink || "";
+            currentChTestTitle = testTitle || "Draft Test";
+            applyChannelModalSerial(sno || 1);
+            document.getElementById("channelLinkModal")?.classList.add("show");
+        }
+
+        async function advanceChannelLinkSerial() {
+            if (!currentChTestId || isChAdvancing) return;
+            isChAdvancing = true;
+            try {
+                const res = await fetch(`/National-Test-Series/next-link-serial/${encodeURIComponent(currentChTestId)}`, {
+                    method: "POST",
+                    credentials: "include"
+                });
+                const data = await res.json();
+                if (res.ok && data.success && data.sno) {
+                    applyChannelModalSerial(data.sno);
+                }
+            } catch (err) {
+                console.error("ADVANCE CHANNEL SERIAL ERROR:", err);
+            } finally {
+                isChAdvancing = false;
+            }
+        }
+
         function closeChannelLinkModal() {
             document.getElementById('channelLinkModal')?.classList.remove('show');
         }
@@ -915,7 +1346,8 @@
         async function copyChannelLink() {
             const inp = document.getElementById('channelLinkInput');
             const btn = document.getElementById('channelLinkCopyBtn');
-            if (!inp || !inp.value) return;
+            if (!inp || !inp.value || isChAdvancing) return;
+            const copiedSno = currentChSno;
             try {
                 await navigator.clipboard.writeText(inp.value);
             } catch {
@@ -923,25 +1355,35 @@
                 document.execCommand('copy');
             }
             if (btn) {
-                btn.textContent = "Copied!";
-                setTimeout(() => btn.textContent = "Copy", 2000);
+                btn.textContent = "Copied! (S.No " + copiedSno + ")";
+                setTimeout(() => btn.textContent = "Copy", 1800);
             }
+            await advanceChannelLinkSerial();
         }
     </script>
 
-    <!-- TEST LINK MODAL -->
+            <!-- TEST LINK MODAL -->
     <div id="channelLinkModal" class="channel-link-overlay" onclick="if(event.target===this) closeChannelLinkModal()">
         <div class="channel-link-box">
             <div class="channel-link-head">
-                <h3>Draft Test Link</h3>
+                <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <h3>Draft Test Link</h3>
+                    <span id="channelSnoBadge" style="background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700;">S.No #1</span>
+                </div>
                 <button type="button" class="channel-link-close" onclick="closeChannelLinkModal()">✕</button>
             </div>
-            <p style="font-size:13px;opacity:.75;">Is link ko share karke students test open kar sakte hain:</p>
+            <p style="font-size:13px;opacity:.75;">Har baar copy ya share karne par naya Serial No (`S.No`) jud jaata hai:</p>
             <div class="channel-link-row">
                 <input type="text" id="channelLinkInput" readonly>
                 <button type="button" class="channel-link-copy" id="channelLinkCopyBtn" onclick="copyChannelLink()">Copy</button>
             </div>
-            <a href="#" id="channelLinkOpenBtn" class="channel-link-open">Open Test</a>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <a href="#" id="channelLinkOpenBtn" class="channel-link-open" style="flex:1;min-width:130px;">Open Test</a>
+                <a href="#" id="channelWaShareBtn" target="_blank" rel="noopener noreferrer" onclick="setTimeout(() => advanceChannelLinkSerial(), 300)" style="flex:1;min-width:130px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:10px;border-radius:10px;background:#f0fdf4;color:#15803d;border:1px solid #86efac;text-decoration:none;font-weight:600;font-size:14px;">
+                    <i class="fab fa-whatsapp" style="color:#25D366;font-size:17px;"></i>
+                    <span>Share Link</span>
+                </a>
+            </div>
         </div>
     </div>
 

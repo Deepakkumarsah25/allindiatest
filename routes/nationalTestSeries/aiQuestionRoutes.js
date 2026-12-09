@@ -131,11 +131,9 @@ function buildPrompt({ mode, topic, pdfText, count, questionType, difficulty, la
       : 'Generate ONLY Multiple Choice questions (type: "MCQ") with 4 distinct options each and exactly 1 correct option.';
 
   const langInstruction =
-    language === "Hindi"
-      ? "Write all questions and options in pure, natural Hindi (Devanagari script)."
-      : language === "Bilingual"
-      ? "Write questions in clear English with Hindi explanation/terms in parentheses where helpful."
-      : "Write all questions and options in clear, accurate English.";
+    language === "English"
+      ? "Write all questions and options in clear, accurate English."
+      : "Write all questions and options in pure, natural Hindi (Devanagari script).";
 
   const sourceBlock =
     mode === "pdf"
@@ -269,7 +267,7 @@ router.post("/ai-generate-questions", handleOptionalPdfUpload, async (req, res) 
     const count = Math.max(1, Math.min(30, parseInt(req.body.count, 10) || 5));
     const questionType = (req.body.questionType || "MCQ").toString().toUpperCase();
     const difficulty = (req.body.difficulty || "Medium").toString();
-    const language = (req.body.language || "English").toString();
+    const language = (req.body.language || "Hindi").toString();
     const marks = Math.max(1, Math.min(100, parseInt(req.body.marks, 10) || 1));
     const hasPdf = Boolean(req.file && req.file.buffer);
     const mode = hasPdf ? "pdf" : "topic";
