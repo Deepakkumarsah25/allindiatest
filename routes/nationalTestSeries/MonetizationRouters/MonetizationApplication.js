@@ -240,17 +240,17 @@ router.get("/api/monetization/check", async (req, res) => {
       highestViews = Math.max(highestViews, test.views || 0);
     });
 
-    if (followers < 500) {
+    if (followers < 1) {
       return res.json({
         success: false,
-        message: `❌ Monetization not available\n\nFollowers: ${followers}/500`
+        message: `❌ Monetization not available\n\nFollowers: ${followers}/1`
       });
     }
 
-    if (highestViews < 1000) {
+    if (highestViews < 10) {
       return res.json({
         success: false,
-        message: `❌ Monetization not available\n\nHighest Views: ${highestViews}/1000`
+        message: `❌ Monetization not available\n\nHighest Views: ${highestViews}/10`
       });
     }
 
