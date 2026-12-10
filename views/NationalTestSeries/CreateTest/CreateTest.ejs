@@ -40,9 +40,21 @@
               <line x1="3" y1="12" x2="3.01" y2="12" />
               <line x1="3" y1="18" x2="3.01" y2="18" />
             </svg>
-            Added Questions
+            <span>Added Questions</span>
+            <span class="mobile-q-count">(<span id="mobileQCount">0</span>)</span>
           </div>
-          <span class="count-badge" id="q-count">0</span>
+          <div class="panel-header-right">
+            <span class="count-badge" id="q-count">0</span>
+            <button type="button" class="btn btn-save mobile-header-save" id="mobileHeaderSaveBtn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z" />
+                <polyline points="17 21 17 13 7 13 7 21" />
+                <polyline points="7 3 7 8 15 8" />
+              </svg>
+              Save All
+            </button>
+          </div>
         </div>
         <div class="panel-body">
           <div id="q-list">
@@ -330,6 +342,8 @@
     const editorPanelTitle = document.getElementById('editorPanelTitle');
     const qListContainer = document.getElementById('q-list');
     const qCountSpan = document.getElementById('q-count');
+    const mobileQCountSpan = document.getElementById('mobileQCount');
+    const mobileHeaderSaveBtn = document.getElementById('mobileHeaderSaveBtn');
     const cancelBtn = document.getElementById('cancelBtn');
     const saveBtn = document.getElementById('saveBtn');
     const toastEl = document.getElementById('toast');
@@ -543,6 +557,7 @@
 
     function renderQuestionList() {
       qCountSpan.textContent = questions.length;
+      if (mobileQCountSpan) mobileQCountSpan.textContent = questions.length;
       if (questions.length === 0) {
         qListContainer.innerHTML = `<div class="empty-state"><div class="empty-icon">?</div>No questions added yet. Add your first question below.</div>`;
         return;
@@ -855,6 +870,7 @@
       });
       cancelBtn.addEventListener('click', cancelAllHandler);
       saveBtn.addEventListener('click', saveAllHandler);
+      if (mobileHeaderSaveBtn) mobileHeaderSaveBtn.addEventListener('click', saveAllHandler);
       document.getElementById('translateBtn').addEventListener('click', translatePlaceholder);
 
       // Manual Modal Events

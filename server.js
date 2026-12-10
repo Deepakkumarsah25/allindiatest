@@ -192,7 +192,7 @@ async function startServer() {
     console.log("✅ MongoDB Connected Successfully");
 
    server.listen(PORT, "0.0.0.0", () => {
-  console.log(`🚀 All India Test Server running on port ${PORT}`);
+  console.log(`🚀 All India Test Server running on port http://localhost:${PORT}`);
   console.log(`📘 Environment: ${process.env.NODE_ENV}`);
   console.log(`📘 Open: /National-Test-Series`);
 });
@@ -201,5 +201,4 @@ async function startServer() {
     process.exit(1);
   }
 }
-
 startServer();

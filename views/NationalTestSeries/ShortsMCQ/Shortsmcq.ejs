@@ -82,7 +82,15 @@
                                         </div>
                                     <% } %>
 
-                                    <div class="question-counter"><%= idx + 1 %> / <%= totalQuestions %></div>
+                                    <div class="header-right-actions">
+                                        <% if (q.testId) { %>
+                                            <a href="/National-Test-Series/test/<%= q.testId %>" class="open-test-link open-test-compact">
+                                                <span>Open Full Test</span>
+                                                <i class="fas fa-arrow-right"></i>
+                                            </a>
+                                        <% } %>
+                                        <div class="question-counter"><%= idx + 1 %> / <%= totalQuestions %></div>
+                                    </div>
                                 </div>
 
                                 <!-- Question -->
@@ -103,25 +111,6 @@
                                         <% }) %>
                                     <% } else { %>
                                         <p style="color:#dc2626;font-size:13px;">No options available for this question.</p>
-                                    <% } %>
-                                </div>
-
-                                <!-- Footer Actions -->
-                                <div class="card-footer-actions">
-                                    <% if (q.teacher && q.teacher._id) { %>
-                                        <a href="/api/profile/<%= q.teacher._id %>" class="profile-link">
-                                            <i class="fas fa-user-circle"></i>
-                                            <span>Teacher Profile</span>
-                                        </a>
-                                    <% } else { %>
-                                        <span></span>
-                                    <% } %>
-
-                                    <% if (q.testId) { %>
-                                        <a href="/National-Test-Series/test/<%= q.testId %>" class="open-test-link">
-                                            <span>Open Full Test</span>
-                                            <i class="fas fa-arrow-right"></i>
-                                        </a>
                                     <% } %>
                                 </div>
                             </div>

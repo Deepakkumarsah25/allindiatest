@@ -17,15 +17,17 @@
         }
 
         :root {
-            --bg-page: #f8fafc;
+            --bg-page: #eef2f7;
             --surface: #ffffff;
             --surface-muted: #f8fafc;
             --ink-900: #0f172a;
             --ink-700: #334155;
-            --ink-500: #64748b;
-            --border: #e2e8f0;
-            --primary: #2563eb;
-            --primary-hover: #1d4ed8;
+            --ink-500: #475569;
+            --border: #cbd5e1;
+            --border-soft: #e2e8f0;
+            --primary: #1d4ed8;
+            --primary-bright: #2563eb;
+            --primary-hover: #1e40af;
             --brand-red: #dc2626;
             --danger: #dc2626;
             --success: #16a34a;
@@ -33,28 +35,32 @@
 
         body {
             min-height: 100vh;
+            min-height: 100dvh;
             font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
             background:
-                radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.08), transparent 36%),
-                radial-gradient(circle at 88% 82%, rgba(220, 38, 38, 0.06), transparent 34%),
+                radial-gradient(circle at 12% 18%, rgba(37, 99, 235, 0.09), transparent 38%),
+                radial-gradient(circle at 88% 82%, rgba(15, 23, 42, 0.06), transparent 36%),
                 var(--bg-page);
             color: var(--ink-900);
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 24px;
+            padding: 24px 16px;
+            overflow-x: hidden;
             -webkit-font-smoothing: antialiased;
         }
 
         .auth-shell {
             width: 100%;
-            max-width: 1060px;
+            max-width: 1020px;
             display: grid;
-            grid-template-columns: 0.96fr 1.04fr;
+            grid-template-columns: 0.94fr 1.06fr;
             background: var(--surface);
             border-radius: 24px;
-            border: 1px solid var(--border);
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+            border: 1.5px solid var(--border);
+            box-shadow:
+                0 24px 60px rgba(15, 23, 42, 0.1),
+                0 4px 12px rgba(15, 23, 42, 0.04);
             overflow: hidden;
         }
 
@@ -204,32 +210,16 @@
             background: var(--surface);
         }
 
-        .mobile-brand-bar {
+        .mobile-hero {
             display: none;
-            align-items: center;
-            gap: 10px;
-            text-decoration: none;
-            color: var(--ink-900);
-            margin-bottom: 18px;
-        }
-
-        .mobile-brand-bar i {
-            font-size: 20px;
-            color: var(--brand-red);
-        }
-
-        .mobile-brand-bar span {
-            font-size: 17px;
-            font-weight: 800;
-            letter-spacing: -0.02em;
         }
 
         .header {
-            margin-bottom: 22px;
+            margin-bottom: 20px;
         }
 
         .header h1 {
-            font-size: 27px;
+            font-size: 26px;
             font-weight: 800;
             color: var(--ink-900);
             letter-spacing: -0.025em;
@@ -244,13 +234,13 @@
 
         .google-auth-btn {
             width: 100%;
-            height: 46px;
+            height: 48px;
             padding: 0 18px;
             border-radius: 12px;
             border: 1.5px solid var(--border);
             background: var(--surface);
             color: var(--ink-900);
-            font-size: 14px;
+            font-size: 14.5px;
             font-weight: 600;
             font-family: inherit;
             display: flex;
@@ -263,8 +253,8 @@
 
         .google-auth-btn:hover:not(:disabled) {
             background: #f8fafc;
-            border-color: #cbd5e1;
-            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+            border-color: #94a3b8;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.07);
         }
 
         .google-auth-btn:disabled {
@@ -279,7 +269,7 @@
             margin: 16px 0;
             color: var(--ink-500);
             font-size: 12.5px;
-            font-weight: 500;
+            font-weight: 600;
         }
 
         .auth-divider::before,
@@ -287,7 +277,7 @@
             content: "";
             flex: 1;
             height: 1px;
-            background: var(--border);
+            background: var(--border-soft);
         }
 
         .form-row {
@@ -308,18 +298,38 @@
 
         .form-group label {
             margin-bottom: 6px;
-            font-weight: 600;
-            font-size: 13px;
-            color: var(--ink-700);
+            font-weight: 700;
+            font-size: 13.5px;
+            color: var(--ink-900);
+        }
+
+        .input-wrapper {
+            position: relative;
+            width: 100%;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-prefix {
+            position: absolute;
+            left: 14px;
+            color: var(--ink-500);
+            font-size: 14px;
+            pointer-events: none;
+            transition: color 0.15s ease;
+        }
+
+        .input-wrapper:focus-within .input-prefix {
+            color: var(--primary);
         }
 
         .form-group input {
             width: 100%;
-            height: 44px;
-            padding: 0 14px;
+            height: 46px;
+            padding: 0 14px 0 40px;
             border-radius: 12px;
             border: 1.5px solid var(--border);
-            background: var(--surface-muted);
+            background: #ffffff;
             font-size: 14.5px;
             font-family: inherit;
             color: var(--ink-900);
@@ -336,31 +346,26 @@
         .form-group input:focus {
             background: var(--surface);
             border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+            box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.12);
         }
 
         .password-group {
             margin-bottom: 8px;
         }
 
-        .password-group .input-wrapper {
-            position: relative;
-            width: 100%;
-        }
-
         .password-group input {
-            padding-right: 46px;
+            padding-right: 48px;
         }
 
         .toggle-password {
             position: absolute;
-            right: 8px;
+            right: 7px;
             top: 50%;
             transform: translateY(-50%);
-            width: 34px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
             border: none;
-            border-radius: 50%;
+            border-radius: 10px;
             background: transparent;
             color: var(--ink-500);
             display: flex;
@@ -371,7 +376,7 @@
         }
 
         .toggle-password:hover {
-            background: #e2e8f0;
+            background: #f1f5f9;
             color: var(--ink-900);
         }
 
@@ -446,11 +451,11 @@
 
         .submit-btn {
             width: 100%;
-            height: 46px;
+            height: 50px;
             margin-top: 16px;
             border: none;
             border-radius: 12px;
-            background: var(--primary);
+            background: linear-gradient(135deg, var(--primary-bright) 0%, var(--primary) 100%);
             color: #ffffff;
             font-size: 15px;
             font-weight: 700;
@@ -460,14 +465,14 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
-            transition: background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+            box-shadow: 0 8px 18px rgba(29, 78, 216, 0.25);
+            transition: background 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
         }
 
         .submit-btn:hover:not(:disabled) {
-            background: var(--primary-hover);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-hover) 100%);
             transform: translateY(-1px);
-            box-shadow: 0 10px 22px rgba(37, 99, 235, 0.28);
+            box-shadow: 0 10px 22px rgba(29, 78, 216, 0.32);
         }
 
         .submit-btn:disabled {
@@ -518,8 +523,8 @@
         @media (max-width: 880px) {
             body {
                 align-items: flex-start;
-                padding: 0;
-                background: #ffffff;
+                padding: 0 0 calc(28px + env(safe-area-inset-bottom, 0px)) 0;
+                background: var(--bg-page);
             }
             .auth-shell {
                 grid-template-columns: 1fr;
@@ -527,35 +532,109 @@
                 border-radius: 0;
                 border: none;
                 box-shadow: none;
+                background: transparent;
             }
             .brand-panel {
                 display: none;
             }
+            .mobile-hero {
+                display: block;
+                background: linear-gradient(145deg, #0f172a 0%, #1e3a8a 60%, #2563eb 100%);
+                color: #ffffff;
+                padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px;
+            }
+            .mobile-hero-inner {
+                max-width: 480px;
+                margin: 0 auto;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+            }
             .mobile-brand-bar {
                 display: inline-flex;
-                margin-bottom: 12px;
+                align-items: center;
+                gap: 11px;
+                text-decoration: none;
+                color: #ffffff;
+            }
+            .mobile-brand-badge {
+                width: 38px;
+                height: 38px;
+                border-radius: 11px;
+                background: rgba(255, 255, 255, 0.16);
+                border: 1px solid rgba(255, 255, 255, 0.25);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 16px;
+                color: #fca5a5;
+                flex-shrink: 0;
+            }
+            .mobile-brand-text strong {
+                display: block;
+                font-size: 16px;
+                font-weight: 800;
+                letter-spacing: -0.02em;
+                line-height: 1.2;
+            }
+            .mobile-brand-text span {
+                display: block;
+                font-size: 10.5px;
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+                color: rgba(255, 255, 255, 0.78);
+            }
+            .mobile-home-chip {
+                font-size: 12px;
+                font-weight: 700;
+                color: #ffffff;
+                text-decoration: none;
+                padding: 6px 12px;
+                border-radius: 999px;
+                background: rgba(255, 255, 255, 0.14);
+                border: 1px solid rgba(255, 255, 255, 0.24);
+                white-space: nowrap;
             }
             .register-container {
-                padding: 18px 22px 26px;
+                width: calc(100% - 28px);
+                max-width: 480px;
+                margin: 16px auto 0;
+                padding: 24px 20px 22px;
+                border-radius: 20px;
+                border: 1.5px solid var(--border);
+                box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+                background: var(--surface);
             }
         }
 
         @media (max-width: 540px) {
-            body {
-                padding: 0;
+            .mobile-hero {
+                padding: calc(12px + env(safe-area-inset-top, 0px)) 14px 12px;
             }
             .register-container {
-                padding: 14px 16px 22px;
+                width: calc(100% - 24px);
+                margin-top: 14px;
+                padding: 20px 16px 18px;
+                border-radius: 18px;
             }
             .header {
                 margin-bottom: 16px;
             }
             .header h1 {
-                font-size: 22px;
+                font-size: 21px;
+            }
+            .header p {
+                font-size: 13px;
             }
             .form-row {
                 grid-template-columns: 1fr;
                 gap: 12px;
+            }
+            .form-group input {
+                height: 48px;
+                font-size: 16px;
             }
         }
     </style>
@@ -599,13 +678,24 @@
             </div>
         </aside>
 
+        <!-- MOBILE BRAND BANNER -->
+        <div class="mobile-hero">
+            <div class="mobile-hero-inner">
+                <a href="/National-Test-Series" class="mobile-brand-bar">
+                    <div class="mobile-brand-badge"><i class="fas fa-book-open"></i></div>
+                    <div class="mobile-brand-text">
+                        <strong>All India Test</strong>
+                        <span>RIDTECH Platform</span>
+                    </div>
+                </a>
+                <a href="/National-Test-Series" class="mobile-home-chip">
+                    <i class="fas fa-home" style="margin-right:4px;"></i> Home
+                </a>
+            </div>
+        </div>
+
         <!-- RIGHT SIGNUP FORM -->
         <main class="register-container">
-            <a href="/National-Test-Series" class="mobile-brand-bar">
-                <i class="fas fa-book-open"></i>
-                <span>All India Test</span>
-            </a>
-
             <div class="header">
                 <h1>Join All India Test</h1>
                 <p>Create your free account to get started.</p>
@@ -615,19 +705,28 @@
                 <div class="form-row">
                     <div class="form-group" id="fullNameGroup">
                         <label for="fullName">Full name *</label>
-                        <input type="text" id="fullName" name="name" placeholder="Enter your name" autocomplete="name" required>
+                        <div class="input-wrapper">
+                            <i class="fas fa-user input-prefix"></i>
+                            <input type="text" id="fullName" name="name" placeholder="Enter your name" autocomplete="name" required>
+                        </div>
                     </div>
 
                     <div class="form-group" id="emailGroup">
                         <label for="email">Email Address *</label>
-                        <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+                        <div class="input-wrapper">
+                            <i class="fas fa-envelope input-prefix"></i>
+                            <input type="email" id="email" name="email" autocomplete="email" placeholder="you@example.com" required>
+                        </div>
                     </div>
                 </div>
 
                 <div class="form-row single-col">
                     <div class="form-group" id="mobileGroup">
                         <label for="mobile">Mobile number *</label>
-                        <input type="tel" id="mobile" name="phone" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" required>
+                        <div class="input-wrapper">
+                            <i class="fas fa-phone input-prefix"></i>
+                            <input type="tel" id="mobile" name="phone" placeholder="10-digit mobile number" inputmode="numeric" maxlength="10" required>
+                        </div>
                     </div>
                 </div>
                 <input type="hidden" id="role" name="role" value="student">
@@ -647,6 +746,7 @@
                 <div class="form-group password-group" id="passwordGroup">
                     <label for="password">Password *</label>
                     <div class="input-wrapper">
+                        <i class="fas fa-lock input-prefix"></i>
                         <input type="password" id="password" name="password" placeholder="Create a password (min 6 characters)" autocomplete="new-password" required>
                         <button type="button" class="toggle-password" id="togglePasswordBtn" aria-label="Show password">
                             <i class="fas fa-eye" id="toggleIcon"></i>
@@ -766,6 +866,10 @@
             }
             strengthLabel.textContent = val.length < 6 ? "Use 6+ characters" : labels[Math.max(score - 1, 0)];
         }
+
+        mobile.addEventListener("input", function () {
+            this.value = this.value.replace(/\D+/g, "").slice(0, 10);
+        });
 
         password.addEventListener("input", updatePasswordStrength);
 
