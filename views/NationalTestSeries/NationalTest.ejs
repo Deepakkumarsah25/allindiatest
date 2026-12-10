@@ -124,9 +124,10 @@
 
                                                     <div class="video-actions">
 
-                                                        <div class="like-wrapper">
+                                                        <div class="like-wrapper" onclick="event.stopPropagation()" onpointerdown="event.stopPropagation()">
 
                                                             <button
+                                                                type="button"
                                                                 class="like-btn <%= (user && test.likedBy?.includes(user._id)) ? 'liked' : '' %>"
                                                                 onclick="event.stopPropagation(); toggleLike(this, '<%= test._id %>')">
 
@@ -140,13 +141,14 @@
 
                                                         </div>
 
-                                                        <button class="like-btn"
+                                                        <button type="button" class="like-btn"
+                                                            onpointerdown="event.stopPropagation()"
                                                             onclick="event.stopPropagation(); shareTest('<%= test._id %>', '<%= test.name %>')">
                                                             <i class="fas fa-share-alt"></i>
                                                         </button>
 
                                                         <!-- 🔥 MENU -->
-                                                        <div class="menu-wrapper">
+                                                        <div class="menu-wrapper" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
                                                             <button type="button" class="like-btn menu-btn" aria-label="More options">
                                                                 <i class="fas fa-ellipsis-v"></i>
                                                             </button>
@@ -184,15 +186,16 @@
                                                     </div>
 
                                                 </div>
-                                                <div class="channel-name" <% if (test.createdBy && test.createdBy._id) {
-                                                    %>
-
-                                                    onclick="event.stopPropagation();
-                                                    window.location.href='/api/profile/<%= test.createdBy._id %>'"
-                                                        <% } %>
-                                                            >
-
+                                                <div class="channel-name">
+                                                    <% if (test.createdBy && test.createdBy._id) { %>
+                                                        <span class="teacher-profile-link" style="cursor:pointer;"
+                                                            onpointerdown="event.stopPropagation()"
+                                                            onclick="event.stopPropagation(); window.location.href='/api/profile/<%= test.createdBy._id %>'">
                                                             <%= test.createdBy?.name %>
+                                                        </span>
+                                                    <% } else { %>
+                                                        <span><%= test.createdBy?.name %></span>
+                                                    <% } %>
 
                                                                 <% if (test.createdBy && test.createdBy._id) {
                                                                     const viewerFollowsCreatorInline = Boolean(
@@ -211,9 +214,10 @@
                                                                         👥 <%= test.createdBy.followers?.length || 0 %>
                                                                     </span> followers
 
-                                                                    <button class="follow-inline-btn btn-outline theme-primary <%= viewerFollowsCreatorInline ? 'is-following' : '' %>"
+                                                                    <button type="button" class="follow-inline-btn btn-outline theme-primary <%= viewerFollowsCreatorInline ? 'is-following' : '' %>"
                                                                         id="followBtnInline-<%= test.createdBy._id %>"
                                                                         data-follow-teacher="<%= test.createdBy._id %>"
+                                                                        onpointerdown="event.stopPropagation()"
                                                                         onclick="event.stopPropagation(); followUser('<%= test.createdBy._id %>')">
                                                                         <%= viewerFollowsCreatorInline ? "Following" : "Follow" %>
                                                                     </button>
@@ -262,7 +266,36 @@
                 </div>
             </div>
 
+            <div id="ntToastStack" class="nt-toast-stack" aria-live="polite"></div>
+
             <script>
+                function showNtNotice(title, message, type) {
+                    const stack = document.getElementById("ntToastStack");
+                    if (!stack) return;
+                    const kind = type || "info";
+                    const iconClass =
+                        kind === "warn" ? "fa-user-shield" :
+                        kind === "error" ? "fa-circle-exclamation" :
+                        kind === "success" ? "fa-circle-check" : "fa-circle-info";
+                    stack.innerHTML = "";
+                    const el = document.createElement("div");
+                    el.className = `nt-toast ${kind}`;
+                    el.innerHTML = `
+                        <div class="nt-toast-ico"><i class="fas ${iconClass}"></i></div>
+                        <div class="nt-toast-body">
+                            <div class="nt-toast-title"></div>
+                            <div class="nt-toast-msg"></div>
+                        </div>
+                        <button type="button" class="nt-toast-close" aria-label="Close">&times;</button>
+                    `;
+                    el.querySelector(".nt-toast-title").textContent = title || "Notice";
+                    el.querySelector(".nt-toast-msg").textContent = message || "";
+                    el.querySelector(".nt-toast-close").addEventListener("click", () => el.remove());
+                    stack.appendChild(el);
+                    setTimeout(() => {
+                        if (el.parentNode) el.remove();
+                    }, 3200);
+                }
 
                 async function toggleLike(btn, testId) {
 
@@ -279,13 +312,12 @@
 
                         // 🔐 LOGIN REQUIRED
                         if (res.status === 401 || data.loginRequired) {
-
-                            alert("Please login first");
-
-                            window.location.href =
-                                "/login?redirect=" +
-                                encodeURIComponent(window.location.pathname);
-
+                            showNtNotice("Login Required", "Please login first to like this test.", "warn");
+                            setTimeout(() => {
+                                window.location.href =
+                                    "/login?redirect=" +
+                                    encodeURIComponent(window.location.pathname);
+                            }, 900);
                             return;
                         }
 
@@ -651,10 +683,13 @@
 
                 function handleCardClick(e, testId, testName) {
                     if (
+                        e.target.closest("button") ||
+                        e.target.closest("a") ||
+                        e.target.closest(".video-actions") ||
                         e.target.closest(".menu-wrapper") ||
                         e.target.closest(".menu-dropdown") ||
                         e.target.closest(".channel-avatar") ||
-                        e.target.closest(".channel-name") ||
+                        e.target.closest(".teacher-profile-link") ||
                         e.target.closest(".like-wrapper") ||
                         e.target.closest(".like-btn") ||
                         e.target.closest(".follow-inline-btn")
@@ -675,7 +710,7 @@
                 async function followUser(teacherId) {
 
                     if (!teacherId) {
-                        alert("Teacher ID missing ❌");
+                        showNtNotice("Unavailable", "Teacher profile is not available.", "error");
                         return;
                     }
 
@@ -694,15 +729,23 @@
                         });
 
                         if (res.status === 401) {
-                            alert("Login required 🔐");
-                            window.location.href = "/login?redirect=" + encodeURIComponent(window.location.pathname);
+                            showNtNotice("Login Required", "Please login first to follow educators.", "warn");
+                            setTimeout(() => {
+                                window.location.href = "/login?redirect=" + encodeURIComponent(window.location.pathname);
+                            }, 900);
                             return;
                         }
 
                         const data = await res.json();
 
                         if (!data.success) {
-                            if (data.msg) alert(data.msg);
+                            const msgText = data.msg || "Could not update follow status.";
+                            const isSelfFollow = /yourself/i.test(msgText);
+                            showNtNotice(
+                                isSelfFollow ? "Own Channel" : "Notice",
+                                isSelfFollow ? "You cannot follow your own channel." : msgText,
+                                "warn"
+                            );
                             return;
                         }
 

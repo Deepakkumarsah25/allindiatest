@@ -446,6 +446,7 @@
             cursor: pointer;
             min-width: 0;
             overflow: visible;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .video-card::before {
@@ -461,7 +462,12 @@
 
         .video-card:hover::before,
         .video-card.menu-open::before {
-            background-color: #dcdcdc;
+            background-color: #f1f5f9;
+        }
+
+        .video-card:has(.video-actions:hover, .like-btn:hover, .follow-inline-btn:hover, .follow-btn:hover, .channel-avatar:hover, .teacher-profile-link:hover, .menu-btn:hover, .like-btn:active, .follow-inline-btn:active, .follow-btn:active)::before,
+        body.dark-mode .video-card:has(.video-actions:hover, .like-btn:hover, .follow-inline-btn:hover, .follow-btn:hover, .channel-avatar:hover, .teacher-profile-link:hover, .menu-btn:hover, .like-btn:active, .follow-inline-btn:active, .follow-btn:active)::before {
+            background-color: transparent !important;
         }
 
         .video-card:hover {
@@ -1659,6 +1665,82 @@
             background: rgba(37, 99, 235, 0.18);
             color: #93c5fd;
             border-color: #3b82f6;
+        }
+
+        /* Custom Floating Toast Notification */
+        .nt-toast-stack {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 4000;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: calc(100% - 28px);
+            max-width: 410px;
+            pointer-events: none;
+        }
+        .nt-toast {
+            pointer-events: auto;
+            background: #ffffff;
+            color: #0f172a;
+            border: 1px solid #cbd5e1;
+            border-left: 4px solid #2563eb;
+            border-radius: 14px;
+            padding: 13px 14px;
+            box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            animation: ntToastSlide 0.22s ease-out;
+        }
+        .nt-toast.warn { border-left-color: #d97706; }
+        .nt-toast.error { border-left-color: #dc2626; }
+        .nt-toast.success { border-left-color: #16a34a; }
+        .nt-toast-ico {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            flex-shrink: 0;
+            background: #eff6ff;
+            color: #2563eb;
+        }
+        .nt-toast.warn .nt-toast-ico { background: #fef3c7; color: #d97706; }
+        .nt-toast.error .nt-toast-ico { background: #fef2f2; color: #dc2626; }
+        .nt-toast.success .nt-toast-ico { background: #f0fdf4; color: #16a34a; }
+        .nt-toast-body { flex: 1; min-width: 0; }
+        .nt-toast-title { font-size: 13.5px; font-weight: 700; color: #0f172a; line-height: 1.3; }
+        .nt-toast-msg { font-size: 12.5px; color: #475569; margin-top: 2px; line-height: 1.4; }
+        .nt-toast-close {
+            border: none;
+            background: transparent;
+            color: #64748b;
+            font-size: 15px;
+            cursor: pointer;
+            padding: 2px 4px;
+            line-height: 1;
+        }
+        .nt-toast-close:hover { color: #0f172a; }
+        body.dark-mode .nt-toast {
+            background: #1e293b;
+            border-color: #334155;
+            color: #f8fafc;
+        }
+        body.dark-mode .nt-toast-title { color: #f8fafc; }
+        body.dark-mode .nt-toast-msg { color: #cbd5e1; }
+        @keyframes ntToastSlide {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @media (max-width: 768px) {
+            .nt-toast-stack {
+                bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+            }
         }
 
         body.dark-mode .menu-dropdown div {
