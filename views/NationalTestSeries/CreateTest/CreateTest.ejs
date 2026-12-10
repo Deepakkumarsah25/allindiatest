@@ -28,7 +28,7 @@
     <div class="grid">
 
       <!-- LEFT: Added Questions panel -->
-      <div class="panel">
+      <div class="panel added-questions-panel is-empty" id="addedQuestionsPanel">
         <div class="panel-header">
           <div class="panel-header-left">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -344,6 +344,7 @@
     const qCountSpan = document.getElementById('q-count');
     const mobileQCountSpan = document.getElementById('mobileQCount');
     const mobileHeaderSaveBtn = document.getElementById('mobileHeaderSaveBtn');
+    const addedQuestionsPanel = document.getElementById('addedQuestionsPanel');
     const cancelBtn = document.getElementById('cancelBtn');
     const saveBtn = document.getElementById('saveBtn');
     const toastEl = document.getElementById('toast');
@@ -558,6 +559,9 @@
     function renderQuestionList() {
       qCountSpan.textContent = questions.length;
       if (mobileQCountSpan) mobileQCountSpan.textContent = questions.length;
+      if (addedQuestionsPanel) {
+        addedQuestionsPanel.classList.toggle('is-empty', questions.length === 0);
+      }
       if (questions.length === 0) {
         qListContainer.innerHTML = `<div class="empty-state"><div class="empty-icon">?</div>No questions added yet. Add your first question below.</div>`;
         return;
@@ -857,6 +861,9 @@
       aiPreviewQuestions = [];
       showAiInputStep();
       showToast(`${addedCount} AI question${addedCount > 1 ? 's' : ''} test mein add ho gaye.`);
+      if (window.innerWidth <= 820 && addedQuestionsPanel) {
+        setTimeout(() => addedQuestionsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      }
     }
 
     function init() {

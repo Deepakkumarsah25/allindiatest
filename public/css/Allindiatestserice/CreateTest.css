@@ -1172,6 +1172,9 @@ textarea.form-control {
   .container {
     padding: 14px 14px 32px;
   }
+  .added-questions-panel.is-empty {
+    display: none;
+  }
   .mobile-q-count {
     display: inline;
   }

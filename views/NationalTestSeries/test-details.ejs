@@ -227,6 +227,12 @@
         align-items: center;
         justify-content: space-between;
         gap: 16px;
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+      }
+      .thumbnail-box:hover {
+        border-color: var(--border-strong);
+        background: #f1f5f9;
       }
 
       .thumb-left {
@@ -741,7 +747,7 @@
             <label class="field-label">
               Cover Thumbnail <span class="label-note">(optional)</span>
             </label>
-            <div class="thumbnail-box">
+            <div class="thumbnail-box" id="thumbnailDropZone">
               <div class="thumb-left">
                 <div class="thumb-preview-frame" id="thumbPreviewBox">
                   16:9
@@ -833,6 +839,7 @@
       const thumbTitleText = document.getElementById("thumbTitleText");
       const removeThumbBtn = document.getElementById("removeThumbBtn");
       const thumbnailInput = document.getElementById("thumbnailInput");
+      const thumbnailDropZone = document.getElementById("thumbnailDropZone");
       const uploadThumbBtn = document.getElementById("uploadThumbBtn");
 
       function showToast(message, isError = false) {
@@ -1077,14 +1084,23 @@
         syncShareButtonStyle();
       }
 
+      if (thumbnailDropZone && thumbnailInput) {
+        thumbnailDropZone.addEventListener("click", (e) => {
+          if (e.target.closest("#removeThumbBtn") || e.target === thumbnailInput) return;
+          thumbnailInput.click();
+        });
+      }
+
       if (uploadThumbBtn && thumbnailInput) {
-        uploadThumbBtn.addEventListener("click", () => {
+        uploadThumbBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
           thumbnailInput.click();
         });
       }
 
       if (removeThumbBtn) {
-        removeThumbBtn.addEventListener("click", () => {
+        removeThumbBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
           resetThumbnailUI();
           showToast("Thumbnail removed");
         });
