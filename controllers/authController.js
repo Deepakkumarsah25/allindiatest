@@ -494,7 +494,7 @@ exports.verifyOTP = async (req, res) => {
       });
     }
 
-    // 🔥 OTP clear karo
+    // Clear used OTP fields after verification
     user.otp = null;
     user.otpExpiry = null;
     await user.save();

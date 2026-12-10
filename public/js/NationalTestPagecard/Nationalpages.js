@@ -170,7 +170,7 @@ if (startTime) {
         })
         .catch(err => {
             console.error("Submit Error:", err);
-            alert("❌ Submit failed!");
+            alert("Submission failed. Please try again.");
         });
 }
 
@@ -420,10 +420,10 @@ document.addEventListener("visibilitychange", function () {
         tabChangeCount++;
 
         if (tabChangeCount === 1) {
-            alert("⚠ Warning: Do not change tab during the test.");
+            alert("Proctoring Warning: Switching tabs is not permitted during the test.");
         } 
         else if (tabChangeCount >= 2) {
-            alert("❌ Tab changed again. Test is being submitted.");
+            alert("Exam Integrity Notice: Multiple tab switches detected. Your test is being submitted automatically.");
 
             if (timerInterval) {
                 clearInterval(timerInterval);

@@ -163,13 +163,13 @@
                             const data = await res.json();
 
                             if (res.status === 401) {
-                                alert("Please login first 🔐");
+                                alert("Please sign in to continue.");
                                 window.location.href = "/login";
                                 return;
                             }
 
                             if (!res.ok || !data.success) {
-                                alert(data.msg || "Failed to clear history ❌");
+                                alert(data.msg || "Unable to clear history. Please try again.");
                                 return;
                             }
 
@@ -177,7 +177,7 @@
 
                         } catch (err) {
                             console.error(err);
-                            alert("Server error ❌");
+                            alert("An unexpected server error occurred. Please try again.");
                         }
                     });
                 }
@@ -221,7 +221,7 @@
                             const historyId = deleteOption.getAttribute('data-id');
 
                             if (!historyId) {
-                                alert("Invalid history ID ❌");
+                                alert("Invalid history record.");
                                 return;
                             }
 
@@ -237,16 +237,16 @@
 
                                 const data = await res.json(); // 🔥 IMPORTANT
 
-                                // 🔐 LOGIN REQUIRED
+                                // Login required
                                 if (res.status === 401) {
-                                    alert("Please login first 🔐");
+                                    alert("Please sign in to continue.");
                                     window.location.href = "/login";
                                     return;
                                 }
 
-                                // ❌ ERROR
+                                // Error handling
                                 if (!res.ok || !data.success) {
-                                    alert(data.msg || "Delete failed ❌");
+                                    alert(data.msg || "Unable to delete this history item.");
                                     return;
                                 }
 
@@ -267,7 +267,7 @@
 
                             } catch (err) {
                                 console.error("DELETE ERROR:", err);
-                                alert("Server error ❌");
+                                alert("An unexpected server error occurred. Please try again.");
                             }
 
                             closeAllMenus();

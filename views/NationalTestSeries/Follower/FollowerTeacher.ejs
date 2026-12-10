@@ -1580,7 +1580,7 @@ const safeTestName = String(t.name || "").replace(/\\/g, "\\\\").replace(/'/g, "
                             });
 
                             if (res.status === 401) {
-                                alert("Login required 🔐");
+                                alert("Please sign in to continue.");
                                 window.location.href = "/login?redirect=" + encodeURIComponent(window.location.pathname);
                                 return;
                             }
@@ -1742,12 +1742,12 @@ const safeTestName = String(t.name || "").replace(/\\/g, "\\\\").replace(/'/g, "
                     });
                     const data = await res.json();
                     if (res.status === 401) {
-                        alert("Please login first 🔐");
+                        alert("Please sign in to continue.");
                         window.location.href = "/login";
                         return;
                     }
                     if (!res.ok || !data.success || !data.shareLink) {
-                        alert(data.msg || "Could not generate link ❌");
+                        alert(data.msg || "Unable to generate share link. Please try again.");
                         return;
                     }
                     const fullUrl = window.location.origin + data.shareLink;
@@ -1756,7 +1756,7 @@ const safeTestName = String(t.name || "").replace(/\\/g, "\\\\").replace(/'/g, "
                     document.getElementById("profileDraftLinkModal").style.display = "flex";
                 } catch (err) {
                     console.log(err);
-                    alert("Server error ❌");
+                    alert("An unexpected server error occurred. Please try again.");
                 }
             }
 
@@ -1954,7 +1954,7 @@ const safeTestName = String(t.name || "").replace(/\\/g, "\\\\").replace(/'/g, "
                     <h3 style="font-size:17px;font-weight:700;">🔗 Draft Test Link</h3>
                     <button type="button" onclick="document.getElementById('profileDraftLinkModal').style.display='none'" style="width:30px;height:30px;border-radius:50%;border:1px solid #cbd5e1;background:#f8fafc;cursor:pointer;">✕</button>
                 </div>
-                <p style="font-size:13px;color:#64748b;">Is link ko share karke students test open kar sakte hain:</p>
+                <p style="font-size:13px;color:#64748b;">Share this link with your students to grant test access:</p>
                 <div style="display:flex;gap:8px;margin:14px 0;">
                     <input type="text" id="profileDraftLinkInput" readonly style="flex:1;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;color:#1d4ed8;background:#f8fafc;outline:none;">
                     <button type="button" id="profileDraftCopyBtn" onclick="(async()=>{const i=document.getElementById('profileDraftLinkInput');try{await navigator.clipboard.writeText(i.value);}catch{i.select();document.execCommand('copy');}this.textContent='✅ Copied!';setTimeout(()=>this.textContent='📋 Copy',2000);})()" style="padding:10px 14px;border:none;border-radius:10px;background:#2563eb;color:#fff;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap;">📋 Copy</button>

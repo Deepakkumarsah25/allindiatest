@@ -720,7 +720,7 @@
         const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
         const recognition = new SpeechRecognition();
 
-        recognition.lang = "en-IN"; // "hi-IN" bhi use kar sakte ho
+        recognition.lang = "en-IN"; // Supports "hi-IN" as well
         recognition.continuous = false;
         recognition.interimResults = false;
 
@@ -736,7 +736,7 @@
             voicePopup.classList.add("active");
         });
 
-        // 🎯 RESULT (SINGLE — duplicate hata diya)
+        // Single recognition result handler
         recognition.onresult = (event) => {
 
             const transcript = event.results[0][0].transcript
@@ -784,12 +784,11 @@
         };
 
     } else {
-        alert("❌ Browser support nahi karta voice recognition");
+        alert("Voice search is not supported in your current browser.");
     }
 
-    // 📱 MOBILE SEARCH FIX
-
-    const overlaySearchBtn = document.querySelector(".voice-search-btn"); // mic ke bagal wala button nahi chahiye
+    // Mobile search overlay integration
+    const overlaySearchBtn = document.querySelector(".voice-search-btn"); // Hide duplicate button next to mic
     const overlayInputField = document.getElementById("overlaySearchInput");
 
     // 🔍 ENTER PRESS

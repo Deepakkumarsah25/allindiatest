@@ -864,7 +864,7 @@ router.post("/generate-link/:id", async (req, res) => {
     if (test.status === "published") {
       return res.status(400).json({
         success: false,
-        msg: "Live test ke liye draft test link nahi banta"
+        msg: "Share links for draft access are only available while the test is in draft mode."
       });
     }
 

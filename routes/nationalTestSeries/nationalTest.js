@@ -893,7 +893,7 @@ router.get("/history", async (req, res) => {
 
     let history = [];
 
-    // 🔥 पहले user check
+    // Check user history first
     let user = await User.findById(userId)
       .populate({
         path: "viewHistory.test",
@@ -903,7 +903,7 @@ router.get("/history", async (req, res) => {
     if (user && user.viewHistory.length > 0) {
       history = user.viewHistory;
     } else {
-      // 🔥 फिर teacher check
+      // Fallback to teacher history
       let teacher = await Teacher.findById(userId)
         .populate({
           path: "viewHistory.test",
@@ -915,7 +915,7 @@ router.get("/history", async (req, res) => {
       }
     }
 
-    // 🔥 null test हटाओ
+    // Filter out deleted or missing test references
     history = history.filter(item => item.test);
 
     res.render("NationalTestSeries/History", {

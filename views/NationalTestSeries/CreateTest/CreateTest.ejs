@@ -246,7 +246,7 @@
         <div id="mcq-section" class="form-section">
           <div class="options-title">
             <span>Options (MCQ)</span>
-            <span class="options-hint">● Correct option par tick karein</span>
+            <span class="options-hint">Select the correct option</span>
           </div>
           <div class="options-grid" id="options-grid">
             <div class="option-item">
@@ -696,7 +696,7 @@
     function setSelectedPdf(file) {
       if (!file) return;
       if (file.type !== 'application/pdf' && !file.name.toLowerCase().endsWith('.pdf')) {
-        showToast('Sirf PDF file upload karein');
+        showToast('Please upload a PDF file only.');
         return;
       }
       selectedPdfFile = file;
@@ -706,7 +706,7 @@
     }
 
     function renderAiPreview() {
-      aiPreviewCountText.textContent = `${aiPreviewQuestions.length} Questions Generated — Confirm karne par test mein add ho jayenge`;
+      aiPreviewCountText.textContent = `${aiPreviewQuestions.length} Questions Generated — Confirm to add them to your test`;
       aiPreviewList.innerHTML = aiPreviewQuestions.map((q, idx) => {
         const optsHtml = (q.options || []).map((opt, oi) => `
           <div class="ai-preview-opt ${opt.isCorrect ? 'correct' : ''}">
@@ -773,11 +773,11 @@
       if (aiMode === 'topic') {
         const topic = document.getElementById('aiTopicInput').value.trim();
         if (!topic) {
-          showToast('Topic likhein ya PDF tab select karein');
+          showToast('Please enter a topic or select the PDF tab.');
           return;
         }
       } else if (!selectedPdfFile) {
-        showToast('Pehle PDF file upload karein');
+        showToast('Please upload a PDF file first.');
         return;
       }
 
@@ -816,7 +816,7 @@
 
         const data = await res.json();
         if (!res.ok || !data.success) {
-          throw new Error(data.msg || 'Questions generate nahi ho paye');
+          throw new Error(data.msg || 'Unable to generate questions. Please try again.');
         }
 
         aiPreviewQuestions = data.questions || [];
@@ -853,14 +853,14 @@
       });
 
       if (addedCount === 0) {
-        showToast('Kam se kam 1 question select karein');
+        showToast('Please select at least one question.');
         return;
       }
 
       renderQuestionList();
       aiPreviewQuestions = [];
       showAiInputStep();
-      showToast(`${addedCount} AI question${addedCount > 1 ? 's' : ''} test mein add ho gaye.`);
+      showToast(`${addedCount} AI question${addedCount > 1 ? 's' : ''} added to your test.`);
       if (window.innerWidth <= 820 && addedQuestionsPanel) {
         setTimeout(() => addedQuestionsPanel.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
       }

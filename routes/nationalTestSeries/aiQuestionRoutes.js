@@ -259,7 +259,7 @@ router.post("/ai-generate-questions", handleOptionalPdfUpload, async (req, res) 
     if (!groqApiKey) {
       return res.status(500).json({
         success: false,
-        msg: "GROQ_API_KEY .env file mein set nahi hai.",
+        msg: "AI service configuration is missing. Please contact support.",
       });
     }
 
@@ -296,7 +296,7 @@ router.post("/ai-generate-questions", handleOptionalPdfUpload, async (req, res) 
       if (pdfText.length < 30) {
         return res.status(400).json({
           success: false,
-          msg: "Is PDF se readable text extract nahi ho paya (ye scanned image PDF ho sakta hai). Text-based PDF upload karein.",
+          msg: "Unable to extract readable text from this PDF. Please upload a text-based PDF rather than a scanned image.",
         });
       }
     }
@@ -324,7 +324,7 @@ router.post("/ai-generate-questions", handleOptionalPdfUpload, async (req, res) 
     if (!questions.length) {
       return res.status(500).json({
         success: false,
-        msg: "Groq AI se questions generate nahi ho paye. Kripya dobara try karein.",
+        msg: "Unable to generate questions at the moment. Please try again.",
       });
     }
 

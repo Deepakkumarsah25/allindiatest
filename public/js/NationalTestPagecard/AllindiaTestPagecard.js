@@ -368,7 +368,7 @@ function submitQuiz() {
                     b.disabled = false;
                     b.textContent = "Submit Test";
                 });
-                alert(err.message || "❌ Submit failed!");
+                alert(err.message || "Submission failed. Please try again.");
             });
         return;
     }
@@ -431,7 +431,7 @@ function submitQuiz() {
                 err
             );
 
-            alert("❌ Submit failed!");
+            alert("Submission failed. Please try again.");
 
         });
 }
@@ -658,7 +658,7 @@ const isDraftExamGuardEnabled = Boolean(window.isDraftTest || window.isDraftStud
 if (isDraftExamGuardEnabled) {
 document.addEventListener("visibilitychange", function () {
 
-    // Sirf tab hide hone par count badhao
+    // Increment count only when tab becomes hidden
     if (document.hidden) {
 
         tabChangeCount++;
@@ -668,7 +668,7 @@ document.addEventListener("visibilitychange", function () {
 
             setTimeout(() => {
                 alert(
-                    "⚠ Warning!\n\nTest ke dauran dusre tab ya application me mat jaiye.\nAgli baar tab change karne par test automatically submit ho jayega."
+                    "Proctoring Warning:\n\nSwitching tabs or leaving the test window is not permitted. On the next tab switch, your test will be submitted automatically."
                 );
             }, 300);
 
@@ -680,7 +680,7 @@ document.addEventListener("visibilitychange", function () {
             setTimeout(() => {
 
                 alert(
-                    "❌ Aap dusri baar tab change kar chuke hain.\nTest submit kiya ja raha hai."
+                    "Exam Integrity Notice:\n\nMultiple tab switches detected. Your test is now being submitted automatically."
                 );
 
                 if (timerInterval) {
@@ -706,7 +706,7 @@ function backToTestService() {
 if (isDraftExamGuardEnabled) {
 window.addEventListener("beforeunload", function (e) {
 
-    // Agar already submit ho chuka hai to dobara mat karo
+    // Skip duplicate submission if already submitted
     if (localStorage.getItem("quizSubmitted") === "true") return;
 
     // Mark as submitted (duplicate submit avoid)
