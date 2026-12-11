@@ -6,6 +6,7 @@ const User = require("../../models/user");
 const Teacher = require("../../models/Teacher");
 const Organisation = require("../../models/Organisation");
 const TeacherTest = require("../../models/teacherTestModel");
+const SupportRequest = require("../../models/SupportRequest");
 const { sendEmail } = require("../../utils/sendEmail");
 const upload = require("../../middlewares/upload");
 const cloudinary = require("../../config/cloudinary");
@@ -258,6 +259,233 @@ router.get("/setting/privacy-dashboard", async (req, res) => {
   } catch (err) {
     console.error("PRIVACY DASHBOARD PAGE ERROR:", err);
     res.status(500).send("Error loading privacy dashboard");
+  }
+});
+
+// ================= HELP CENTER PAGE =================
+router.get("/help", async (req, res) => {
+  try {
+    const resolved = await resolveAuthenticatedAccount(req);
+    const activeUser = res.locals.user || resolved?.doc || null;
+    res.render("NationalTestSeries/help/help.ejs", {
+      user: activeUser,
+      initialTopic: typeof req.query.topic === "string" ? req.query.topic : ""
+    });
+  } catch (err) {
+    console.error("HELP PAGE LOAD ERROR:", err);
+    res.render("NationalTestSeries/help/help.ejs", {
+      user: res.locals.user || null,
+      initialTopic: ""
+    });
+  }
+});
+
+// ================= SUBMIT HELP / SUPPORT REQUEST =================
+router.post("/api/help/submit", async (req, res) => {
+  try {
+    const resolved = await resolveAuthenticatedAccount(req);
+    const name = String(req.body?.name || resolved?.doc?.name || "").trim();
+    const email = String(req.body?.email || resolved?.doc?.email || "").toLowerCase().trim();
+    const category = String(req.body?.category || "Other").trim();
+    const subject = String(req.body?.subject || "").trim();
+    const message = String(req.body?.message || "").trim();
+
+    if (name.length < 2) {
+      return res.status(400).json({ success: false, msg: "Please enter your full name." });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ success: false, msg: "Please enter a valid email address." });
+    }
+    if (subject.length < 3) {
+      return res.status(400).json({ success: false, msg: "Please enter a brief subject for your request." });
+    }
+    if (message.length < 10) {
+      return res.status(400).json({ success: false, msg: "Please describe your issue in at least 10 characters." });
+    }
+
+    const allowedCategories = new Set([
+      "Account & Login",
+      "Creating Tests & AI",
+      "Draft Links & S.No",
+      "Results & Ranking",
+      "Monetization & Payouts",
+      "Technical Issue",
+      "Other"
+    ]);
+    const cleanCategory = allowedCategories.has(category) ? category : "Other";
+    const ticketCode = `HLP-${Date.now().toString(36).toUpperCase().slice(-6)}${Math.floor(10 + Math.random() * 90)}`;
+
+    const created = await SupportRequest.create({
+      ticketCode,
+      userId: resolved?.doc?._id || null,
+      name,
+      email,
+      category: cleanCategory,
+      subject,
+      message
+    });
+
+    return res.json({
+      success: true,
+      ticketCode: created.ticketCode,
+      msg: "Your support request has been submitted successfully."
+    });
+  } catch (err) {
+    console.error("HELP SUBMIT ERROR:", err);
+    return res.status(500).json({ success: false, msg: "Unable to submit your request right now. Please try again." });
+  }
+});
+
+// ================= AI HELP CHATBOT ASSISTANT =================
+const SITE_HELP_SYSTEM_PROMPT = `You are the official AI Help Assistant for "All India Test (RIDTECH)".
+Your job is to give clear, accurate, step-by-step help about ALL features of this exact platform:
+
+1. Creating Tests & AI Generator (/National-Test-Series/cre & /test-details):
+   - Users can generate MCQs/True-False/Mixed questions via Topic Prompt or PDF Upload (up to 15 MB), or add questions manually via "+ Create Test".
+   - Default AI language is Hindi (English is also available).
+   - After clicking "Save All", teachers enter Test Name, Duration (default 60 minutes), optional Description, and click anywhere on the Cover Thumbnail box to pick an image.
+   - Choose "Share Link" (saves private Draft with S.No tracking) or "Publish (Test)" (publishes publicly on All India Test).
+
+2. Your Channel, Draft Links & S.No Tracking (/National-Test-Series/teacher/channel):
+   - Tabs: All, Live, Draft, Students (/National-Test-Series/teacher/students), and Student Results (/National-Test-Series/teacher/student-results).
+   - First draft link starts at S.No #1 (?sno=1). Every Copy / WhatsApp Share creates a new S.No so different batches/dates stay separated.
+   - In Student Results, teachers can rename an S.No ("Edit Name") or delete an S.No. Deleting all S.Nos resets the counter so the next link restarts from S.No #1.
+
+3. Student Verification, Live Results & Automatic Ranking:
+   - Draft links require student Gmail verification ("Verify Gmail") or quick one-time "New Registration" (Full Name, Gmail, 10-digit Phone). Details are private to that teacher only.
+   - Student Results & Registered Students update live in real time without page reload.
+   - Results are automatically ranked (#1, #2, #3...): highest Score first, and on tied scores the student with shorter completion time ranks higher. Teachers can view full answers, copy the group link, and export CSV/Excel.
+
+4. Taking Exams & Palette Colors:
+   - Green = Answered, Gray = Not Attempted, Blue = Marked (via Mark button), White = Visited.
+   - Last question hides "Next" button automatically so students click "Submit Test".
+   - Draft/Private tests enforce tab-switch warning & auto-submit on repeated tab switch; Public tests allow normal browsing without tab-switch auto-submit.
+
+5. Monetization & Payouts (/setting?section=monetization, /monetization/apply, /monetization/earnings):
+   - Eligibility: at least 1 Follower + 10 Views on any test.
+   - Creators submit PAN & Bank/UPI details. Once approved, each test card earns ₹10 automatically per 100 views.
+   - Creators can view earnings, withdraw payouts, or edit bank/UPI details from /monetization/earnings.
+
+6. Account, Navigation & Shorts MCQ:
+   - Login (/login), Sign Up (/Signup/form.html), Forgot Password (/forgot-password), Shorts MCQ (/shorts-mcq), Library, History (/National-Test-Series/history), Display Settings (Light/Dark Mode).
+
+Rules:
+- Reply in the user's language (English if asked in English, natural Hinglish/Hindi if asked in Hindi/Hinglish).
+- Keep answers concise, structured with clear bullet points, and directly actionable.
+- Never invent features that don't exist.`;
+
+function buildContextualActions(text) {
+  const q = String(text || "").toLowerCase();
+  const actions = [];
+  const add = (label, href) => {
+    if (!actions.some((a) => a.href === href)) actions.push({ label, href });
+  };
+  if (/create|ai|pdf|question|thumbnail|draft.*save/.test(q)) add("Create Test", "/National-Test-Series/cre");
+  if (/result|rank|sno|s\.no|csv|excel|score|mark/.test(q)) add("Student Results", "/National-Test-Series/teacher/student-results");
+  if (/student.*list|register|verify.*gmail/.test(q)) add("Registered Students", "/National-Test-Series/teacher/students");
+  if (/channel|publish|draft|link/.test(q)) add("Your Channel", "/National-Test-Series/teacher/channel");
+  if (/monetiz|earn|payout|withdraw|bank|upi|pan|view|follower/.test(q)) add("Monetization & Earnings", "/monetization/earnings");
+  if (/setting|privacy|dark|theme|password|login|account|signup/.test(q)) add("Open Settings", "/setting");
+  if (/short|mcq|practice/.test(q)) add("Shorts MCQ", "/shorts-mcq");
+  return actions.slice(0, 3);
+}
+
+function buildLocalHelpFallback(message) {
+  const q = String(message || "").toLowerCase();
+  if (/monetiz|earn|payout|withdraw|upi|pan|bank/.test(q)) {
+    return "To enable **Monetization**:\n- Make sure your account has at least **1 Follower** and **10 Views** on a test.\n- Open **Settings → Channel Monetization → Apply for Monetization** and submit your PAN & Bank/UPI details.\n- Once approved, you automatically earn **₹10 per 100 views** per test card and can request withdrawals or update bank details from **Earnings & Payouts**.";
+  }
+  if (/s\.?no|serial|draft link|share link|copy/.test(q)) {
+    return "How **Draft Links & S.No Tracking** work:\n- Your first Draft Test link starts at **S.No #1** (`?sno=1`). Each time you copy or WhatsApp-share a link, a new `S.No` is created for that batch.\n- In **Student Results**, select a Test and `S.No` to rename (`Edit Name`) or delete it.\n- Deleting all `S.No` groups automatically resets the counter back to **S.No #1**.";
+  }
+  if (/result|rank|score|excel|csv|live/.test(q)) {
+    return "How **Student Results & Automatic Ranking** work:\n- **Live Auto-Sync:** New student submissions appear automatically without refreshing the page.\n- **Automatic Ranking:** Students are ranked `#1, #2, #3...` by highest **Score** first; if marks are tied, the student with the **faster completion time** ranks higher.\n- You can inspect full answers, copy that batch's link, and export CSV directly from **Student Results**.";
+  }
+  if (/create|ai|pdf|question|thumbnail|duration/.test(q)) {
+    return "How to **Create & Publish a Test**:\n- Go to **Create Test** (`/National-Test-Series/cre`) to generate questions from a **Topic** or **PDF** (default language: Hindi) or click **+ Create Test** to add manual questions.\n- Click **Save All** to go to Test Details, set Test Name, Time (default 60 min), click anywhere on **Cover Thumbnail** to upload an image, then choose **Share Link** (Draft) or **Publish (Test)** (Public).";
+  }
+  if (/color|palette|green|blue|gray|white|tab|cheat|proctor|exam/.test(q)) {
+    return "Exam **Question Palette Colors & Tab Rules**:\n- **Green:** Answered | **Gray:** Not Attempted | **Blue:** Marked (`Mark` button) | **White:** Visited.\n- On the final question, the **Next** button hides automatically so you can click **Submit Test**.\n- Draft tests enforce tab-switch warnings & auto-submit; Public All India Tests do not auto-submit on tab changes.";
+  }
+  if (/login|sign|password|account|theme|dark|setting/.test(q)) {
+    return "Account & Settings help:\n- Sign in via Email/Password or **Continue with Google** on `/login` (`/Signup/form.html` for new accounts, `/forgot-password` for OTP reset).\n- Toggle **Light / Dark Mode** from Profile Menu → **Display Settings**, and manage preferences or monetization from **Settings**.";
+  }
+  return "Hi! I can help you with anything on **All India Test (RIDTECH)** — including **Creating Tests with AI/PDF**, **Draft Links & S.No Tracking**, **Live Student Results & Ranking**, **Exam Rules**, **Monetization & Payouts**, or **Account Settings**. Ask your question anytime or open a direct shortcut below!";
+}
+
+router.post("/api/help/chat", async (req, res) => {
+  try {
+    const userMsg = String(req.body?.message || "").trim();
+    if (!userMsg) {
+      return res.status(400).json({ success: false, msg: "Please enter a message." });
+    }
+
+    const history = Array.isArray(req.body?.history)
+      ? req.body.history
+          .slice(-8)
+          .filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string")
+          .map((m) => ({ role: m.role, content: m.content.slice(0, 1200) }))
+      : [];
+
+    const actions = buildContextualActions(userMsg);
+    const groqApiKey = (process.env.GROQ_API_KEY || "").trim();
+
+    if (groqApiKey) {
+      const candidateModels = process.env.GROQ_MODEL
+        ? [process.env.GROQ_MODEL]
+        : ["llama-3.3-70b-versatile", "openai/gpt-oss-120b", "openai/gpt-oss-20b"];
+
+      for (const modelName of candidateModels) {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 14000);
+          const aiRes = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            signal: controller.signal,
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${groqApiKey}`
+            },
+            body: JSON.stringify({
+              model: modelName,
+              temperature: 0.35,
+              max_tokens: 650,
+              messages: [
+                { role: "system", content: SITE_HELP_SYSTEM_PROMPT },
+                ...history,
+                { role: "user", content: userMsg }
+              ]
+            })
+          });
+          clearTimeout(timeoutId);
+
+          if (aiRes.ok) {
+            const aiJson = await aiRes.json();
+            const replyText = String(aiJson?.choices?.[0]?.message?.content || "").trim();
+            if (replyText) {
+              return res.json({
+                success: true,
+                reply: replyText,
+                actions: actions.length ? actions : buildContextualActions(replyText),
+                source: "ai"
+              });
+            }
+          }
+        } catch (aiErr) {
+          console.warn("HELP CHAT MODEL FALLBACK:", modelName, aiErr.message);
+        }
+      }
+    }
+
+    return res.json({
+      success: true,
+      reply: buildLocalHelpFallback(userMsg),
+      actions,
+      source: "assistant"
+    });
+  } catch (err) {
+    console.error("HELP CHAT ERROR:", err);
+    return res.status(500).json({ success: false, msg: "Unable to respond right now. Please try again." });
   }
 });
 
