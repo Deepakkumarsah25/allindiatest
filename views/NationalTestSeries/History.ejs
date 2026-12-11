@@ -45,6 +45,12 @@
                         "linear-gradient(135deg,#5ee7df,#b490ca)",
                         "linear-gradient(135deg,#ff9966,#ff5e62)"
                     ];
+                    function formatViews(views) {
+                        const v = Number(views) || 0;
+                        if (v >= 1000000) return (v / 1000000).toFixed(1).replace(".0", "") + "M";
+                        if (v >= 1000) return (v / 1000).toFixed(1).replace(".0", "") + "K";
+                        return String(v);
+                    }
                     %>
 
                         <div class="history-header">
@@ -85,33 +91,26 @@
                                                     <span><%= testName %></span>
                                                 </div>
                                             <% } %>
+                                            <span class="history-duration-badge"><%= (item.test.duration || 60) %>:00</span>
                                         </div>
 
                                         <div class="history-details">
-                                            <div class="history-avatar" style="overflow:hidden;">
-                                                <% if (item.test.createdBy && item.test.createdBy.profileImage && item.test.createdBy.profileImage.trim() !== '') { %>
-                                                    <img src="<%= item.test.createdBy.profileImage %>" alt="<%= authorName %>" style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />
-                                                <% } else { %>
-                                                    <%= authorName.charAt(0).toUpperCase() %>
-                                                <% } %>
-                                            </div>
                                             <div class="history-info">
                                                 <div class="history-title-row">
                                                     <div class="history-title">
                                                         <%= testName %>
                                                     </div>
                                                     <div class="history-actions">
-                                                        <span class="three-dots" onclick="event.stopPropagation()">⋮</span>
+                                                        <span class="three-dots" onclick="event.stopPropagation()" aria-label="More actions"><i class="fas fa-ellipsis-v"></i></span>
                                                         <div class="action-menu">
                                                             <div class="delete-item" data-id="<%= item._id %>">
-                                                                Delete
+                                                                <i class="fas fa-trash-alt"></i> Remove
                                                             </div>
                                                         </div>
                                                     </div>
                                                 </div>
-                                                <div class="history-meta">
-                                                    <%= authorName %> • <%= item.test.subject || "General" %>
-                                                </div>
+                                                <div class="history-channel"><%= authorName %></div>
+                                                <div class="history-meta"><%= formatViews(item.test.views || 0) %> views</div>
                                             </div>
                                         </div>
 

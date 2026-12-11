@@ -147,6 +147,10 @@ app.get("/create-test", (req, res) => {
   res.redirect("/National-Test-Series/cre");
 });
 
+app.get("/ebook", (req, res) => {
+  res.redirect("/National-Test-Series/library");
+});
+
 // ========== AUTH & USER ROUTES (for Login / Signup / Logout) ==========
 const authRoutes = require("./routes/authRoutes");
 const userRoutes = require("./routes/userRoutes");

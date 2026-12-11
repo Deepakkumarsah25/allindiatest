@@ -8,7 +8,13 @@ const Teacher = require("../../models/Teacher"); // 🔥 ADD THIS
 const Organisation = require("../../models/Organisation");
 const TeacherDraftStudent = require("../../models/TeacherDraftStudent");
 const DraftTestAttempt = require("../../models/DraftTestAttempt");
+const SavedTest = require("../../models/SavedTest");
 const { emitTeacherDraftEvent } = require("../../utils/draftLiveEvents");
+const {
+  buildUserInterestProfile,
+  rankTestsForUser,
+  recordSessionAffinity
+} = require("../../utils/recommendationEngine");
 
 function getLoggedCreatorId(req) {
   if (req.session?.userId) return req.session.userId.toString();
@@ -83,246 +89,16 @@ router.get("/", async (req, res) => {
 
 
 
-    // ================= RECOMMENDATION SYSTEM =================
-
-    const userId = req.session.userId;
-
-    if (userId) {
-
-      // ================= FIND CURRENT USER =================
-
-      let currentUser =
-        await User.findById(userId)
-        .populate("viewHistory.test");
-
-
-
-      // ================= TEACHER LOGIN SUPPORT =================
-
-      if (!currentUser) {
-
-        currentUser =
-          await Teacher.findById(userId)
-          .populate("viewHistory.test");
-
-      }
-
-
-
-      // ================= IF USER HISTORY EXISTS =================
-
-      if (
-
-        currentUser &&
-        currentUser.viewHistory &&
-        currentUser.viewHistory.length > 0
-
-      ) {
-
-        let subjectCount = {};
-        let teacherCount = {};
-
-
-
-        // ================= HISTORY LOOP =================
-
-        currentUser.viewHistory.forEach(item => {
-
-          if (!item.test) return;
-
-
-
-          // ================= SUBJECT COUNT =================
-
-          if (item.test.subject) {
-
-            const sub =
-              item.test.subject
-              .toLowerCase();
-
-            subjectCount[sub] =
-              (subjectCount[sub] || 0) + 1;
-
-          }
-
-
-
-          // ================= TEACHER COUNT =================
-
-          if (item.test.createdBy) {
-
-            const teacherId =
-              item.test.createdBy.toString();
-
-            teacherCount[teacherId] =
-              (teacherCount[teacherId] || 0) + 1;
-
-          }
-
-        });
-
-
-
-        // ================= FIND TOP SUBJECT =================
-
-        let topSubject = "";
-        let maxSubject = 0;
-
-        for (let sub in subjectCount) {
-
-          if (subjectCount[sub] > maxSubject) {
-
-            maxSubject =
-              subjectCount[sub];
-
-            topSubject =
-              sub;
-
-          }
-
-        }
-
-
-
-        // ================= FIND TOP TEACHER =================
-
-        let topTeacher = "";
-        let maxTeacher = 0;
-
-        for (let teacher in teacherCount) {
-
-          if (teacherCount[teacher] > maxTeacher) {
-
-            maxTeacher =
-              teacherCount[teacher];
-
-            topTeacher =
-              teacher;
-
-          }
-
-        }
-
-
-
-        // ================= FINAL SORTING =================
-
-        tests.sort((a, b) => {
-
-          let scoreA = 0;
-          let scoreB = 0;
-
-
-
-          // ================= SUBJECT MATCH =================
-
-          if (
-
-            topSubject &&
-            a.subject &&
-            a.subject.toLowerCase().includes(topSubject)
-
-          ) {
-
-            scoreA += 1000;
-
-          }
-
-          if (
-
-            topSubject &&
-            b.subject &&
-            b.subject.toLowerCase().includes(topSubject)
-
-          ) {
-
-            scoreB += 1000;
-
-          }
-
-
-
-          // ================= SAME TEACHER BOOST =================
-
-          if (
-
-            topTeacher &&
-            a.createdBy &&
-            a.createdBy._id &&
-            a.createdBy._id.toString() === topTeacher
-
-          ) {
-
-            scoreA += 2000;
-
-          }
-
-          if (
-
-            topTeacher &&
-            b.createdBy &&
-            b.createdBy._id &&
-            b.createdBy._id.toString() === topTeacher
-
-          ) {
-
-            scoreB += 2000;
-
-          }
-
-
-
-          // ================= RELATED NAME BOOST =================
-
-          if (
-
-            topSubject &&
-            a.name &&
-            a.name.toLowerCase().includes(topSubject)
-
-          ) {
-
-            scoreA += 300;
-
-          }
-
-          if (
-
-            topSubject &&
-            b.name &&
-            b.name.toLowerCase().includes(topSubject)
-
-          ) {
-
-            scoreB += 300;
-
-          }
-
-
-
-          // ================= TRENDING BONUS =================
-
-          scoreA += (a.views || 0) * 0.2;
-          scoreB += (b.views || 0) * 0.2;
-
-
-
-          // ================= LIKE BONUS =================
-
-          scoreA += (a.likes || 0) * 5;
-          scoreB += (b.likes || 0) * 5;
-
-
-
-          return scoreB - scoreA;
-
-        });
-
-      }
-
+    // ================= AUTO-RECOMMENDATION SYSTEM =================
+    const profile = await buildUserInterestProfile(req, tests);
+    tests = rankTestsForUser(tests, profile);
+
+    const loggedUserId = getLoggedCreatorId(req);
+    let savedTestIds = [];
+    if (loggedUserId && mongoose.Types.ObjectId.isValid(loggedUserId)) {
+      const savedDocs = await SavedTest.find({ userId: loggedUserId }).select("testId").lean();
+      savedTestIds = savedDocs.map((s) => s.testId.toString());
     }
-
-
 
     // ================= RENDER PAGE =================
 
@@ -330,7 +106,8 @@ router.get("/", async (req, res) => {
       "NationalTestSeries/NationalTest",
       {
         tests,
-        user: res.locals.user
+        user: res.locals.user,
+        savedTestIds
       }
     );
 
@@ -489,11 +266,19 @@ async function renderTestPlayer(req, res, test, options = {}) {
   test.views += 50;
   await test.save();
 
-  // 🔥 HISTORY SAVE (FINAL FIX)
-  const userId = req.session.userId;
+  // Record session affinity + persistent viewHistory for auto-recommendations
+  recordSessionAffinity(req, {
+    testId: test._id,
+    name: test.name,
+    subject: test.subject,
+    description: test.description,
+    teacherId: test.createdBy
+  });
+
+  const userId = getLoggedCreatorId(req);
 
   if (userId) {
-    // ✅ user me save
+    // Save to User history
     await User.findByIdAndUpdate(userId, {
       $push: {
         viewHistory: {
@@ -503,7 +288,7 @@ async function renderTestPlayer(req, res, test, options = {}) {
       }
     });
 
-    // ✅ teacher me save
+    // Save to Teacher history
     await Teacher.findByIdAndUpdate(userId, {
       $push: {
         viewHistory: {
@@ -834,6 +619,14 @@ router.post("/draft-test/submit", async (req, res) => {
       submittedAt: attempt.submittedAt
     };
 
+    recordSessionAffinity(req, {
+      testId: test._id,
+      name: test.name,
+      subject: test.subject,
+      description: test.description,
+      teacherId: test.createdBy
+    });
+
     req.session.save(() => {
       emitTeacherDraftEvent(test.createdBy, "attempt_submitted", {
         attemptId: attempt._id.toString(),
@@ -987,4 +780,93 @@ router.post("/history/clear", async (req, res) => {
     res.status(500).json({ success: false });
   }
 });
+
+// ================= SAVE / UNSAVE TEST TO LIBRARY =================
+router.post("/save/:id", async (req, res) => {
+  try {
+    const userId = getLoggedCreatorId(req);
+    if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(401).json({
+        success: false,
+        loginRequired: true,
+        message: "Please login first to save tests to your Library."
+      });
+    }
+
+    const testId = req.params.id;
+    if (!mongoose.Types.ObjectId.isValid(testId)) {
+      return res.status(400).json({ success: false, message: "Invalid test ID." });
+    }
+
+    const test = await Test.findById(testId).select("_id name").lean();
+    if (!test) {
+      return res.status(404).json({ success: false, message: "Test not found." });
+    }
+
+    const existing = await SavedTest.findOne({ userId, testId });
+    if (existing) {
+      await SavedTest.deleteOne({ _id: existing._id });
+      return res.json({
+        success: true,
+        saved: false,
+        message: "Removed from Library."
+      });
+    }
+
+    await SavedTest.create({ userId, testId });
+    return res.json({
+      success: true,
+      saved: true,
+      message: "Saved to Library."
+    });
+  } catch (err) {
+    if (err && err.code === 11000) {
+      return res.json({ success: true, saved: true, message: "Saved to Library." });
+    }
+    console.log("SAVE TEST ERROR:", err);
+    return res.status(500).json({ success: false, message: "Server error while saving test." });
+  }
+});
+
+// ================= LIBRARY PAGE (ALL USER SAVED TESTS) =================
+router.get("/library", async (req, res) => {
+  try {
+    const userId = getLoggedCreatorId(req);
+    let savedTests = [];
+
+    if (userId && mongoose.Types.ObjectId.isValid(userId)) {
+      const savedRows = await SavedTest.find({ userId })
+        .sort({ createdAt: -1 })
+        .populate({
+          path: "testId",
+          populate: {
+            path: "createdBy",
+            select: "_id name followers profileImage"
+          }
+        })
+        .lean();
+
+      savedTests = savedRows
+        .filter((row) => row && row.testId)
+        .map((row) => ({
+          savedAt: row.createdAt,
+          test: row.testId
+        }));
+    }
+
+    res.render("NationalTestSeries/Library", {
+      savedTests,
+      user: res.locals.user || null,
+      isLoggedIn: Boolean(userId)
+    });
+  } catch (err) {
+    console.log("LIBRARY PAGE ERROR:", err);
+    res.render("NationalTestSeries/Library", {
+      savedTests: [],
+      user: res.locals.user || null,
+      isLoggedIn: false
+    });
+  }
+});
+
 module.exports = router;

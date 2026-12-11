@@ -723,25 +723,25 @@
         /* Extra small devices */
         @media (max-width: 480px) {
             .ig-profile-card {
-                padding: 16px;
+                padding: 16px 12px calc(92px + env(safe-area-inset-bottom, 0px)) 12px;
             }
 
             .video-title {
-                font-size: 14px;
+                font-size: 14.5px;
             }
 
             .channel-name {
-                font-size: 12px;
+                font-size: 12.5px;
             }
 
             .video-stats {
-                font-size: 11px;
+                font-size: 12px;
             }
 
             .channel-avatar {
-                width: 36px;
-                height: 36px;
-                font-size: 16px;
+                width: 34px;
+                height: 34px;
+                font-size: 15px;
             }
         }
 
@@ -1104,6 +1104,110 @@
             font-size: 15px;
             font-weight: 700;
             cursor: pointer;
+        }
+
+        /* High-specificity card text visibility & polish (overrides shared header CSS) */
+        .profile-main-wrapper .ig-profile-card {
+            padding-bottom: 72px;
+        }
+        .profile-main-wrapper .tests-grid {
+            overflow: visible;
+            align-items: start;
+        }
+        .profile-main-wrapper .test-card {
+            display: flex;
+            flex-direction: column;
+            height: auto;
+            min-height: 0;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 14px;
+            padding: 10px;
+            transition: box-shadow 0.16s ease, border-color 0.16s ease;
+        }
+        .profile-main-wrapper .test-card::before {
+            display: none;
+        }
+        .profile-main-wrapper .test-card:hover {
+            border-color: #cbd5e1;
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.07);
+        }
+        .profile-main-wrapper .test-card .thumbnail {
+            width: 100%;
+            height: auto;
+            aspect-ratio: 16 / 9;
+            flex-shrink: 0;
+        }
+        .profile-main-wrapper .test-card .video-details {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 10px 2px 2px;
+            margin-top: 0;
+            width: 100%;
+            min-width: 0;
+            overflow: visible;
+            flex-shrink: 0;
+        }
+        .profile-main-wrapper .test-card .video-info {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            overflow: visible;
+        }
+        .profile-main-wrapper .test-card .video-title {
+            color: #0f172a !important;
+            font-size: 15.5px;
+            font-weight: 700;
+            line-height: 1.38;
+            opacity: 1;
+            visibility: visible;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .profile-main-wrapper .test-card .channel-name,
+        .profile-main-wrapper .test-card .video-stats {
+            color: #475569 !important;
+            opacity: 1;
+            visibility: visible;
+        }
+        .profile-main-wrapper .test-card .like-btn {
+            width: 32px;
+            height: 32px;
+            background: #f1f5f9;
+            color: #1e293b;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .profile-main-wrapper .test-card .like-btn.liked {
+            background: #ffe7e7;
+            color: #dc2626;
+        }
+        body.dark-mode .profile-main-wrapper .test-card {
+            background: #18181f;
+            border-color: #2e2e3a;
+        }
+        body.dark-mode .profile-main-wrapper .test-card .video-title {
+            color: #f8fafc !important;
+        }
+        body.dark-mode .profile-main-wrapper .test-card .channel-name,
+        body.dark-mode .profile-main-wrapper .test-card .video-stats {
+            color: #cbd5e1 !important;
+        }
+        body.dark-mode .profile-main-wrapper .test-card .like-btn {
+            background: rgba(255, 255, 255, 0.12);
+            color: #f8fafc;
+        }
+        @media (max-width: 768px) {
+            .profile-main-wrapper .ig-profile-card {
+                padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+            }
         }
     </style>
 </head>

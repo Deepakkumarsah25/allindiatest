@@ -1,7 +1,9 @@
-/* Uniform card layout matching /National-Test-Series */
+/* YouTube-style Horizontal History Row Layout */
 .history-container {
     width: 100%;
-    padding: 16px 24px 48px 24px;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 4px 0 28px 0;
     font-family: 'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }
 
@@ -9,18 +11,19 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 18px;
-    padding-bottom: 14px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
     border-bottom: 1px solid #e5e5e5;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 10px;
 }
 
 .history-header h2 {
-    font-size: 20px;
-    font-weight: 700;
-    color: #0f172a;
+    font-size: 24px;
+    font-weight: 800;
+    color: #0f0f0f;
     margin: 0;
+    letter-spacing: -0.02em;
 }
 
 .history-header-actions {
@@ -33,10 +36,10 @@
     border: 1px solid #e2e8f0;
     background: #ffffff;
     color: #0f172a;
-    padding: 7px 14px;
+    padding: 7px 13px;
     border-radius: 999px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
     transition: background 0.15s ease, border-color 0.15s ease;
 }
@@ -47,62 +50,38 @@
 }
 
 .history-group-title {
-    margin: 22px 0 14px;
+    margin: 18px 0 12px;
     font-size: 16px;
     font-weight: 700;
-    color: #0f172a;
+    color: #0f0f0f;
 }
 
-/* Uniform 3 / 2 / 1 Grid */
+/* Vertical List of Horizontal Row Cards */
 .history-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
     width: 100%;
-}
-
-@media (min-width: 769px) and (max-width: 1080px) {
-    .history-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 22px 18px;
-    }
-}
-
-@media (min-width: 1081px) {
-    .history-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 22px 18px;
-    }
 }
 
 .history-item {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 14px;
     position: relative;
     z-index: 1;
     cursor: pointer;
     min-width: 0;
-    overflow: visible;
-}
-
-.history-item::before {
-    content: "";
-    position: absolute;
-    inset: -10px;
-    border-radius: 16px;
-    background-color: transparent;
-    z-index: -1;
-    pointer-events: none;
+    padding: 6px;
+    margin: -6px;
+    border-radius: 12px;
     transition: background-color 0.16s ease;
 }
 
-.history-item:hover::before,
-.history-item:has(.action-menu.show)::before {
-    background-color: #dcdcdc;
-}
-
-.history-item:hover {
-    z-index: 5;
+.history-item:hover,
+.history-item:has(.action-menu.show) {
+    background-color: #f2f2f2;
 }
 
 .history-item:has(.action-menu.show) {
@@ -111,9 +90,9 @@
 
 .history-thumb {
     position: relative;
-    width: 100%;
+    width: 240px;
     aspect-ratio: 16 / 9;
-    border-radius: 12px;
+    border-radius: 10px;
     overflow: hidden;
     background: #e5e5e5;
     flex-shrink: 0;
@@ -127,11 +106,6 @@
     object-fit: cover;
     object-position: center;
     display: block;
-    transition: transform 0.2s ease;
-}
-
-.history-item:hover .history-thumb img {
-    transform: none;
 }
 
 .history-thumb-placeholder {
@@ -143,35 +117,36 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 18px;
+    padding: 12px;
     color: #ffffff;
-    font-size: clamp(18px, 2vw, 22px);
+    font-size: 16px;
     font-weight: 700;
-    line-height: 1.35;
+    line-height: 1.3;
     text-transform: capitalize;
     word-break: break-word;
 }
 
-.history-details {
-    display: flex;
-    align-items: flex-start;
-    margin-top: 10px;
-    gap: 11px;
+.history-duration-badge {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    background: rgba(15, 15, 15, 0.84);
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 4px;
+    letter-spacing: 0.01em;
+    pointer-events: none;
 }
 
-.history-avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: #9e8f8f;
-    flex-shrink: 0;
+.history-details {
+    flex: 1;
+    min-width: 0;
     display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 700;
-    font-size: 14px;
-    color: #ffffff;
-    text-transform: uppercase;
+    align-items: flex-start;
+    margin-top: 0;
 }
 
 .history-info {
@@ -183,44 +158,56 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
 }
 
 .history-title {
     flex: 1;
     min-width: 0;
-    font-weight: 600;
-    font-size: 15.5px;
-    line-height: 1.38;
-    color: #0f172a;
-    margin-bottom: 4px;
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.32;
+    color: #0f0f0f;
+    margin-bottom: 5px;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+    word-break: break-word;
+}
+
+.history-channel {
+    font-size: 13px;
+    color: #606060;
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .history-meta {
-    font-size: 13px;
+    font-size: 12.5px;
     color: #606060;
+    line-height: 1.35;
+    margin-top: 2px;
 }
 
 .history-actions {
     position: relative;
     flex-shrink: 0;
+    margin-top: -2px;
 }
 
 .three-dots {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 18px;
-    font-weight: 700;
-    color: #475569;
-    background: #f3f3f3;
+    font-size: 15px;
+    color: #0f0f0f;
+    background: transparent;
     cursor: pointer;
     transition: background 0.15s ease;
 }
@@ -232,15 +219,15 @@
 .action-menu {
     position: absolute;
     right: 0;
-    top: calc(100% + 6px);
+    top: calc(100% + 4px);
     background: #ffffff;
     border: 1px solid #e2e8f0;
     border-radius: 10px;
-    padding: 6px;
+    padding: 5px;
     box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
     z-index: 500;
     display: none;
-    min-width: 130px;
+    min-width: 145px;
 }
 
 .action-menu.show {
@@ -248,11 +235,14 @@
 }
 
 .action-menu div {
-    padding: 8px 12px;
-    font-size: 13.5px;
+    padding: 8px 11px;
+    font-size: 13px;
     font-weight: 600;
-    border-radius: 6px;
+    border-radius: 7px;
     cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
     transition: background 0.15s ease;
 }
 
@@ -272,7 +262,7 @@ body.dark-mode .history-header {
 body.dark-mode .history-header h2,
 body.dark-mode .history-group-title,
 body.dark-mode .history-title {
-    color: #ffffff;
+    color: #f8fafc;
 }
 
 body.dark-mode .history-header button {
@@ -281,37 +271,91 @@ body.dark-mode .history-header button {
     color: #ffffff;
 }
 
+body.dark-mode .history-channel,
 body.dark-mode .history-meta {
     color: #aaaaaa;
 }
 
-body.dark-mode .history-item:hover::before,
-body.dark-mode .history-item:has(.action-menu.show)::before {
-    background-color: rgba(255, 255, 255, 0.11);
+body.dark-mode .history-item:hover,
+body.dark-mode .history-item:has(.action-menu.show) {
+    background-color: rgba(255, 255, 255, 0.08);
 }
 
 body.dark-mode .three-dots {
-    background: #2a2a2a;
-    color: #ffffff;
+    color: #f8fafc;
+}
+
+body.dark-mode .three-dots:hover {
+    background: rgba(255, 255, 255, 0.12);
 }
 
 body.dark-mode .action-menu {
-    background: #202020;
-    border-color: #303030;
+    background: #202026;
+    border-color: #303038;
 }
 
-/* Mobile adjustments */
+body.dark-mode .action-menu div:hover {
+    background: rgba(220, 38, 38, 0.16);
+}
+
+/* Mobile adjustments matching compact YouTube History rows */
 @media (max-width: 768px) {
     .history-container {
-        padding: 12px 14px calc(84px + env(safe-area-inset-bottom, 0px)) 14px;
+        padding: 2px 0 20px 0;
     }
 
     .history-header h2 {
-        font-size: 18px;
+        font-size: 22px;
     }
 
     .history-header button {
-        padding: 6px 12px;
+        padding: 5px 11px;
         font-size: 12px;
+    }
+
+    .history-group-title {
+        margin: 14px 0 10px;
+        font-size: 15px;
+    }
+
+    .history-grid {
+        gap: 12px;
+    }
+
+    .history-item {
+        gap: 10px;
+        padding: 4px;
+        margin: -4px;
+    }
+
+    .history-thumb {
+        width: 152px;
+        border-radius: 9px;
+    }
+
+    .history-thumb-placeholder {
+        font-size: 13px;
+        padding: 8px;
+    }
+
+    .history-title {
+        font-size: 14px;
+        line-height: 1.3;
+        margin-bottom: 4px;
+        -webkit-line-clamp: 3;
+    }
+
+    .history-channel {
+        font-size: 12px;
+    }
+
+    .history-meta {
+        font-size: 12px;
+    }
+
+    .three-dots {
+        width: 26px;
+        height: 26px;
+        font-size: 14px;
     }
 }

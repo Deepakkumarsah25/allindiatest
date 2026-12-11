@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Feedback | All India Test</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="/css/Allindiatestserice/testserice.css">
+    <link rel="icon" type="image/jpeg" href="/assets/Allindiatest/nationaltesticon1.jpeg">
+    <style>
+        .fdb-wrap {
+            width: 100%;
+            max-width: 520px;
+            margin: 18px auto 36px;
+        }
+
+        .fdb-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 22px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+        }
+        body.dark-mode .fdb-card {
+            background: #18181f;
+            border-color: #2e2e3a;
+            color: #f8fafc;
+        }
+
+        .fdb-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+        .fdb-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 19px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        .fdb-title-ico {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: #eff6ff;
+            color: #2563eb;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+        }
+        body.dark-mode .fdb-title { color: #f8fafc; }
+        body.dark-mode .fdb-title-ico { background: rgba(37, 99, 235, 0.2); color: #93c5fd; }
+
+        .fdb-close-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #475569;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            font-size: 14px;
+            transition: background-color 0.15s ease;
+        }
+        .fdb-close-btn:hover { background: #e2e8f0; }
+        body.dark-mode .fdb-close-btn {
+            background: #1e293b;
+            border-color: #334155;
+            color: #cbd5e1;
+        }
+
+        /* Compact Stars */
+        .fdb-stars-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .fdb-stars {
+            display: inline-flex;
+            gap: 6px;
+        }
+        .fdb-star {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            border: 1px solid #e2e8f0;
+            background: #f8fafc;
+            color: #cbd5e1;
+            font-size: 17px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            -webkit-tap-highlight-color: transparent;
+            transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+        }
+        .fdb-star.active {
+            background: #fefce8;
+            border-color: #f59e0b;
+            color: #f59e0b;
+        }
+        body.dark-mode .fdb-star {
+            background: #11131a;
+            border-color: #334155;
+            color: #475569;
+        }
+        body.dark-mode .fdb-star.active {
+            background: rgba(245, 158, 11, 0.18);
+            border-color: #f59e0b;
+            color: #fbbf24;
+        }
+        .fdb-rating-pill {
+            font-size: 12.5px;
+            font-weight: 700;
+            color: #d97706;
+            background: #fefce8;
+            border: 1px solid #fde68a;
+            padding: 4px 10px;
+            border-radius: 999px;
+            white-space: nowrap;
+        }
+        body.dark-mode .fdb-rating-pill {
+            background: rgba(245, 158, 11, 0.15);
+            border-color: rgba(251, 191, 36, 0.35);
+            color: #fbbf24;
+        }
+
+        /* 4 Single-Row Category Chips */
+        .fdb-cats {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 7px;
+            margin-bottom: 14px;
+        }
+        .fdb-cat {
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background: #ffffff;
+            color: #475569;
+            font-size: 12.5px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            padding: 0 6px;
+            -webkit-tap-highlight-color: transparent;
+            transition: all 0.15s ease;
+        }
+        .fdb-cat.active {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+        body.dark-mode .fdb-cat {
+            background: #11131a;
+            border-color: #334155;
+            color: #cbd5e1;
+        }
+        body.dark-mode .fdb-cat.active {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .fdb-user-chip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 12.5px;
+            color: #475569;
+            margin-bottom: 12px;
+        }
+        body.dark-mode .fdb-user-chip {
+            background: #11131a;
+            border-color: #2e2e3a;
+            color: #94a3b8;
+        }
+        .fdb-edit-user {
+            border: none;
+            background: transparent;
+            color: #2563eb;
+            font-weight: 700;
+            font-size: 12px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .fdb-fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .fdb-input, .fdb-textarea {
+            width: 100%;
+            padding: 11px 13px;
+            border-radius: 12px;
+            border: 1.5px solid #cbd5e1;
+            background: #f8fafc;
+            color: #0f172a;
+            font-family: inherit;
+            font-size: 14.5px;
+            outline: none;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+        .fdb-input:focus, .fdb-textarea:focus {
+            background: #ffffff;
+            border-color: #2563eb;
+        }
+        body.dark-mode .fdb-input, body.dark-mode .fdb-textarea {
+            background: #11131a;
+            border-color: #334155;
+            color: #f8fafc;
+        }
+        .fdb-textarea {
+            min-height: 115px;
+            resize: vertical;
+            line-height: 1.5;
+            margin-bottom: 14px;
+        }
+
+        .fdb-alert {
+            display: none;
+            padding: 10px 13px;
+            border-radius: 11px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .fdb-alert.show { display: block; }
+        .fdb-alert.ok { background: #f0fdf4; border: 1px solid #86efac; color: #166534; }
+        .fdb-alert.err { background: #fef2f2; border: 1px solid #fca5a5; color: #991b1b; }
+        body.dark-mode .fdb-alert.ok { background: rgba(22, 163, 74, 0.16); border-color: rgba(134, 239, 172, 0.35); color: #86efac; }
+        body.dark-mode .fdb-alert.err { background: rgba(220, 38, 38, 0.16); border-color: rgba(252, 165, 165, 0.35); color: #fca5a5; }
+
+        .fdb-submit {
+            width: 100%;
+            height: 46px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            color: #ffffff;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.22);
+        }
+        .fdb-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+
+        .fdb-history {
+            margin-top: 16px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 14px 16px;
+        }
+        body.dark-mode .fdb-history {
+            background: #18181f;
+            border-color: #2e2e3a;
+        }
+        .fdb-history-hd {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 10px;
+        }
+        body.dark-mode .fdb-history-hd { color: #cbd5e1; }
+        .fdb-hist-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .fdb-hist-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 11px;
+            border-radius: 10px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+        body.dark-mode .fdb-hist-row {
+            background: #11131a;
+            border-color: #2e2e3a;
+        }
+        .fdb-hist-msg {
+            color: #0f172a;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+            min-width: 0;
+        }
+        body.dark-mode .fdb-hist-msg { color: #e2e8f0; }
+        .fdb-hist-star {
+            color: #f59e0b;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 768px) {
+            .fdb-wrap { margin: 4px auto 24px; }
+            .fdb-card { border-radius: 16px; padding: 16px 14px; }
+            .fdb-title { font-size: 17.5px; }
+            .fdb-star { width: 36px; height: 36px; font-size: 16px; }
+            .fdb-cats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .fdb-fields { grid-template-columns: 1fr; }
+            .fdb-input, .fdb-textarea { font-size: 16px; }
+        }
+    </style>
+</head>
+
+<body>
+    <%- include("../../common/allindiatestheader.ejs") %>
+
+    <% const hasUserInfo = Boolean(user && user.name && user.email); %>
+
+    <div id="tempFeedbackContent" style="display:none;">
+        <div class="fdb-wrap">
+            <div class="fdb-card">
+                <div class="fdb-top">
+                    <div class="fdb-title">
+                        <span class="fdb-title-ico"><i class="fas fa-comment-dots"></i></span>
+                        <span>Feedback</span>
+                    </div>
+                    <a href="/National-Test-Series" class="fdb-close-btn" aria-label="Back to Home" title="Back to Home">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </div>
+
+                <div id="fdbAlert" class="fdb-alert" role="alert"></div>
+
+                <form id="feedbackForm" novalidate>
+                    <div class="fdb-stars-row">
+                        <div class="fdb-stars" id="fdbStars">
+                            <button type="button" class="fdb-star active" data-rating="1" aria-label="1 star"><i class="fas fa-star"></i></button>
+                            <button type="button" class="fdb-star active" data-rating="2" aria-label="2 stars"><i class="fas fa-star"></i></button>
+                            <button type="button" class="fdb-star active" data-rating="3" aria-label="3 stars"><i class="fas fa-star"></i></button>
+                            <button type="button" class="fdb-star active" data-rating="4" aria-label="4 stars"><i class="fas fa-star"></i></button>
+                            <button type="button" class="fdb-star active" data-rating="5" aria-label="5 stars"><i class="fas fa-star"></i></button>
+                        </div>
+                        <span class="fdb-rating-pill" id="fdbRatingText">5 / 5 ★</span>
+                    </div>
+                    <input type="hidden" id="fdbRatingVal" value="5" />
+
+                    <div class="fdb-cats" id="fdbCategoryPills">
+                        <button type="button" class="fdb-cat active" data-cat="App Experience">General</button>
+                        <button type="button" class="fdb-cat" data-cat="Feature Suggestion">Suggestion</button>
+                        <button type="button" class="fdb-cat" data-cat="Bug Report">Bug</button>
+                        <button type="button" class="fdb-cat" data-cat="Test & Exam Quality">Exam / AI</button>
+                    </div>
+                    <input type="hidden" id="fdbCategoryVal" value="App Experience" />
+
+                    <% if (hasUserInfo) { %>
+                        <div class="fdb-user-chip" id="fdbUserChip">
+                            <span><i class="fas fa-user-check" style="color:#2563eb;margin-right:5px;"></i> <strong><%= user.name %></strong></span>
+                            <button type="button" class="fdb-edit-user" id="fdbToggleFields">Edit info</button>
+                        </div>
+                    <% } %>
+
+                    <div class="fdb-fields" id="fdbUserFields" style="<%= hasUserInfo ? 'display:none;' : '' %>">
+                        <input type="text" id="fdbName" class="fdb-input" required placeholder="Your Name" value="<%= (user && user.name) ? user.name : '' %>" />
+                        <input type="email" id="fdbEmail" class="fdb-input" required placeholder="Your Email" value="<%= (user && user.email) ? user.email : '' %>" />
+                    </div>
+
+                    <textarea id="fdbMessage" class="fdb-textarea" required maxlength="2000" placeholder="Write your feedback..."></textarea>
+
+                    <button type="submit" class="fdb-submit" id="fdbSubmitBtn">
+                        <i class="fas fa-paper-plane"></i>
+                        <span id="fdbSubmitLbl">Send Feedback</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="fdb-history" id="fdbHistoryCard" style="<%= (Array.isArray(recentFeedbacks) && recentFeedbacks.length) ? '' : 'display:none;' %>">
+                <div class="fdb-history-hd">Recent Feedback</div>
+                <div class="fdb-hist-list" id="fdbHistoryList">
+                    <% if (Array.isArray(recentFeedbacks) && recentFeedbacks.length) { %>
+                        <% recentFeedbacks.slice(0, 5).forEach(function(item) { %>
+                            <div class="fdb-hist-row">
+                                <span class="fdb-hist-msg"><%= item.message %></span>
+                                <span class="fdb-hist-star"><%= item.rating || 5 %> ★</span>
+                            </div>
+                        <% }); %>
+                    <% } %>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const dynamicContent = document.getElementById("dynamicContent");
+            const tempContent = document.getElementById("tempFeedbackContent");
+            if (dynamicContent && tempContent) {
+                const wrap = tempContent.querySelector(".fdb-wrap");
+                if (wrap) {
+                    dynamicContent.innerHTML = "";
+                    dynamicContent.appendChild(wrap);
+                }
+                tempContent.remove();
+            }
+
+            const starBtns = document.querySelectorAll(".fdb-star[data-rating]");
+            const ratingInput = document.getElementById("fdbRatingVal");
+            const ratingText = document.getElementById("fdbRatingText");
+
+            starBtns.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const num = Math.max(1, Math.min(5, Number(btn.getAttribute("data-rating")) || 5));
+                    if (ratingInput) ratingInput.value = String(num);
+                    starBtns.forEach((s) => s.classList.toggle("active", Number(s.getAttribute("data-rating")) <= num));
+                    if (ratingText) ratingText.textContent = num + " / 5 ★";
+                });
+            });
+
+            const catBtns = document.querySelectorAll(".fdb-cat[data-cat]");
+            const catInput = document.getElementById("fdbCategoryVal");
+            catBtns.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    catBtns.forEach((b) => b.classList.remove("active"));
+                    btn.classList.add("active");
+                    if (catInput) catInput.value = btn.getAttribute("data-cat") || "App Experience";
+                });
+            });
+
+            document.getElementById("fdbToggleFields")?.addEventListener("click", () => {
+                const fields = document.getElementById("fdbUserFields");
+                const chip = document.getElementById("fdbUserChip");
+                if (fields) fields.style.display = "grid";
+                if (chip) chip.style.display = "none";
+            });
+
+            const form = document.getElementById("feedbackForm");
+            const alertBox = document.getElementById("fdbAlert");
+            const submitBtn = document.getElementById("fdbSubmitBtn");
+            const submitLbl = document.getElementById("fdbSubmitLbl");
+            const msgInput = document.getElementById("fdbMessage");
+            const historyCard = document.getElementById("fdbHistoryCard");
+            const historyList = document.getElementById("fdbHistoryList");
+
+            function esc(str) {
+                return String(str == null ? "" : str)
+                    .replace(/&/g, "&amp;")
+                    .replace(/</g, "&lt;")
+                    .replace(/>/g, "&gt;")
+                    .replace(/"/g, "&quot;");
+            }
+
+            function showAlert(msg, isError) {
+                if (!alertBox) return;
+                alertBox.textContent = msg;
+                alertBox.className = "fdb-alert show " + (isError ? "err" : "ok");
+            }
+
+            form?.addEventListener("submit", async (e) => {
+                e.preventDefault();
+                if (alertBox) alertBox.className = "fdb-alert";
+
+                const name = document.getElementById("fdbName").value.trim();
+                const email = document.getElementById("fdbEmail").value.trim();
+                const rating = Number(ratingInput?.value || 5);
+                const category = catInput?.value || "App Experience";
+                const message = msgInput.value.trim();
+
+                if (name.length < 2) {
+                    const fields = document.getElementById("fdbUserFields");
+                    if (fields) fields.style.display = "grid";
+                    return showAlert("Please enter your name.", true);
+                }
+                if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                    const fields = document.getElementById("fdbUserFields");
+                    if (fields) fields.style.display = "grid";
+                    return showAlert("Please enter a valid email.", true);
+                }
+                if (message.length < 5) return showAlert("Please write at least 5 characters.", true);
+
+                submitBtn.disabled = true;
+                submitLbl.textContent = "Sending...";
+                try {
+                    const res = await fetch("/api/feedback/submit", {
+                        method: "POST",
+                        credentials: "include",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ name, email, rating, category, message, pageUrl: window.location.pathname })
+                    });
+                    const data = await res.json();
+                    if (!res.ok || !data.success) {
+                        return showAlert(data.msg || "Unable to submit feedback.", true);
+                    }
+
+                    showAlert(`Feedback sent! (${data.feedbackCode})`, false);
+                    msgInput.value = "";
+
+                    if (historyCard && historyList && data.feedback) {
+                        historyCard.style.display = "";
+                        const row = document.createElement("div");
+                        row.className = "fdb-hist-row";
+                        row.innerHTML = `<span class="fdb-hist-msg">${esc(data.feedback.message)}</span><span class="fdb-hist-star">${data.feedback.rating || 5} ★</span>`;
+                        historyList.prepend(row);
+                    }
+                } catch {
+                    showAlert("Network error. Please try again.", true);
+                } finally {
+                    submitBtn.disabled = false;
+                    submitLbl.textContent = "Send Feedback";
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

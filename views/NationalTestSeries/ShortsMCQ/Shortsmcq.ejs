@@ -43,6 +43,10 @@
                         <% const pct = Math.round(((idx + 1) / totalQuestions) * 100); %>
                         <div class="short"
                              data-index="<%= idx %>"
+                             data-test-id="<%= q.testId || '' %>"
+                             data-test-name="<%= q.testName || '' %>"
+                             data-subject="<%= q.subject || '' %>"
+                             data-teacher-id="<%= (q.teacher && q.teacher._id) ? q.teacher._id : '' %>"
                              data-search="<%= ((q.text || '') + ' ' + (q.teacher?.name || '') + ' ' + (q.testName || '') + ' ' + (q.subject || '')).toLowerCase() %>">
                             <div class="creative-card">
                                 <!-- Progress Bar -->
@@ -177,6 +181,22 @@
             if (answeredEl) answeredEl.textContent = answeredTotal;
             if (correctEl) correctEl.textContent = correctTotal;
             if (streakEl) streakEl.textContent = currentStreak;
+
+            // Send lightweight engagement signal so Shorts & Home adapt to user interest
+            const slideEl = btn.closest(".short");
+            if (slideEl) {
+                fetch("/api/shorts-mcq/engage", {
+                    method: "POST",
+                    keepalive: true,
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        testId: slideEl.getAttribute("data-test-id") || "",
+                        testName: slideEl.getAttribute("data-test-name") || "",
+                        subject: slideEl.getAttribute("data-subject") || "",
+                        teacherId: slideEl.getAttribute("data-teacher-id") || ""
+                    })
+                }).catch(() => {});
+            }
         }
 
         document.addEventListener("DOMContentLoaded", function () {

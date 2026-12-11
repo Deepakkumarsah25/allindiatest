@@ -11,6 +11,26 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/Allindiatestserice/testserice.css">
     <link rel="icon" type="image/png" href="/assets/Allindiatest/nationaltesticon1.jpeg">
+    <style>
+        .save-btn {
+            color: #475569;
+            transition: transform 0.14s ease, color 0.15s ease, background-color 0.15s ease;
+        }
+        .save-btn:hover {
+            color: #0f172a;
+        }
+        .save-btn.saved {
+            color: #0f172a;
+            background: #e2e8f0;
+        }
+        body.dark-mode .save-btn {
+            color: #cbd5e1;
+        }
+        body.dark-mode .save-btn.saved {
+            color: #60a5fa;
+            background: rgba(59, 130, 246, 0.18);
+        }
+    </style>
 
 </head>
 
@@ -29,6 +49,7 @@
         if (views >= 1000) return (views/1000).toFixed(1).replace('.0','') + "K";
         return views;
         }
+        const savedTestIdSet = new Set(Array.isArray(typeof savedTestIds !== "undefined" ? savedTestIds : null) ? savedTestIds.map(String) : []);
         %>
         <%- include("common/allindiatestheader.ejs") %>
 
@@ -73,6 +94,7 @@
                                 <div class="video-card" data-test-id="<%= test._id %>"
                                     data-test-name="<%= test.name.toLowerCase() %>"
                                     data-subject="<%= test.subject?.toLowerCase() || '' %>"
+                                    data-description="<%= (test.description || '').toLowerCase() %>"
                                     data-teacher="<%= (test.createdBy?.name || test.teacher?.name || '').toLowerCase() %>"
                                     onclick="handleCardClick(event, '<%= test._id %>', '<%= test.name %>')">
                                     <% const gradients=[ "linear-gradient(135deg,#667eea,#764ba2)"
@@ -147,41 +169,16 @@
                                                             <i class="fas fa-share-alt"></i>
                                                         </button>
 
-                                                        <!-- 🔥 MENU -->
-                                                        <div class="menu-wrapper" onpointerdown="event.stopPropagation()" onclick="event.stopPropagation()">
-                                                            <button type="button" class="like-btn menu-btn" aria-label="More options">
-                                                                <i class="fas fa-ellipsis-v"></i>
-                                                            </button>
-
-                                                            <div class="menu-dropdown">
-                                                                <% if (test.createdBy && test.createdBy._id) {
-                                                                    const viewerFollowsCreator = Boolean(
-                                                                        typeof user !== "undefined" && user && user._id &&
-                                                                        Array.isArray(test.createdBy.followers) &&
-                                                                        test.createdBy.followers.some(f => {
-                                                                            if (!f) return false;
-                                                                            const fid = f.user ? f.user.toString() : (f._id ? f._id.toString() : "");
-                                                                            return fid === user._id.toString();
-                                                                        })
-                                                                    ); %>
-
-                                                                    <button type="button" class="follow-btn btn-outline theme-primary <%= viewerFollowsCreator ? 'is-following' : '' %>"
-                                                                        id="followBtn-<%= test.createdBy._id %>"
-                                                                        data-follow-teacher="<%= test.createdBy._id %>"
-                                                                        onclick="event.stopPropagation(); followUser('<%= test.createdBy._id %>')">
-                                                                        <%= viewerFollowsCreator ? "Following" : "Follow" %>
-                                                                    </button>
-
-                                                                    <% } else { %>
-
-                                                                        <span style="color:red;">No Teacher</span>
-
-                                                                        <% } %>
-                                                                            <!-- <div
-                                                                                onclick="openComments('<%= test._id %>')">
-                                                                                💬 Comment</div> -->
-                                                            </div>
-                                                        </div>
+                                                        <% const isSavedTest = savedTestIdSet.has(test._id.toString()); %>
+                                                        <button type="button"
+                                                            class="like-btn save-btn <%= isSavedTest ? 'saved' : '' %>"
+                                                            data-save-test="<%= test._id %>"
+                                                            onpointerdown="event.stopPropagation()"
+                                                            onclick="event.stopPropagation(); toggleSaveTest(this, '<%= test._id %>')"
+                                                            title="<%= isSavedTest ? 'Saved in Library' : 'Save to Library' %>"
+                                                            aria-label="<%= isSavedTest ? 'Saved in Library' : 'Save to Library' %>">
+                                                            <i class="<%= isSavedTest ? 'fas' : 'far' %> fa-bookmark"></i>
+                                                        </button>
 
                                                     </div>
 
@@ -337,6 +334,53 @@
                     }
 
                 }
+
+                async function toggleSaveTest(btn, testId) {
+                    if (!testId) return;
+                    btn.disabled = true;
+                    try {
+                        const res = await fetch(`/National-Test-Series/save/${testId}`, {
+                            method: "POST",
+                            credentials: "same-origin"
+                        });
+                        const data = await res.json();
+
+                        if (res.status === 401 || data.loginRequired) {
+                            showNtNotice("Login Required", "Please login first to save tests to your Library.", "warn");
+                            setTimeout(() => {
+                                window.location.href = "/login?redirect=" + encodeURIComponent(window.location.pathname);
+                            }, 900);
+                            return;
+                        }
+
+                        if (!res.ok || !data.success) {
+                            showNtNotice("Error", data.message || "Unable to save this test.", "error");
+                            return;
+                        }
+
+                        const isSaved = Boolean(data.saved);
+                        document.querySelectorAll(`[data-save-test="${testId}"]`).forEach((b) => {
+                            b.classList.toggle("saved", isSaved);
+                            b.title = isSaved ? "Saved in Library" : "Save to Library";
+                            b.setAttribute("aria-label", b.title);
+                            const icon = b.querySelector("i");
+                            if (icon) {
+                                icon.className = (isSaved ? "fas" : "far") + " fa-bookmark";
+                            }
+                        });
+
+                        showNtNotice(
+                            isSaved ? "Saved to Library" : "Removed",
+                            isSaved ? "You can find this test anytime in your Library." : "Test removed from your Library.",
+                            isSaved ? "success" : "info"
+                        );
+                    } catch (err) {
+                        console.log("SAVE ERROR:", err);
+                        showNtNotice("Network Error", "Could not update Library right now.", "error");
+                    } finally {
+                        btn.disabled = false;
+                    }
+                }
                 let selectedTestId = null;
 
                 function openTestPopup(testId, testName) {
@@ -440,6 +484,7 @@
                         if (!isDown) return;
                         isDown = false;
                         chipsRow.classList.remove("dragging");
+                        setTimeout(() => { hasDragged = false; }, 0);
                     });
 
                     chipsRow.addEventListener("click", (e) => {
@@ -463,109 +508,210 @@
                 let currentChipFilter = "all";
                 let currentSearchQuery = "";
 
-                function filterVideos() {
+                const CHIP_FILTER_KEYWORDS = {
+                    ssc: ["ssc", "cgl", "chsl", "mts", "cpo", "gd", "stenographer", "staff selection"],
+                    banking: ["bank", "banking", "ibps", "sbi", "rbi", "po", "clerk", "nabard", "insurance", "lic"],
+                    railway: ["railway", "rrb", "ntpc", "group d", "alp", "loco pilot", "rpf"],
+                    upsc: ["upsc", "ias", "ips", "ifs", "civil service", "cse", "nda", "cds", "capf", "epfo"],
+                    neet: ["neet", "mbbs", "aiims", "medical", "biology", "botany", "zoology"],
+                    jee: ["jee", "iit", "nit", "engineering", "btech", "physics", "chemistry", "calculus"],
+                    state: ["state", "pcs", "bpsc", "uppsc", "mppsc", "rpsc", "ras", "ukpsc", "hpsc", "ppsc", "wbcs", "jpsc", "cgpsc", "patwari", "lekhpal", "tehsildar", "vdo"],
+                    police: ["police", "defence", "defense", "army", "navy", "airforce", "air force", "agniveer", "constable", "daroga", "sub inspector", "bsf", "crpf", "cisf", "itbp", "ssb", "afcat"],
+                    teaching: ["teach", "teaching", "ctet", "tet", "uptet", "stet", "htet", "reet", "kvs", "nvs", "dsssb", "bed", "b.ed", "prt", "tgt", "pgt", "pedagogy"],
+                    computer: ["computer", "it", "python", "java", "javascript", "js", "html", "css", "c++", "sql", "coding", "programming", "react", "node", "ccc", "o level", "dca", "adca", "ms office", "excel", "tally", "software", "web"],
+                    mock: ["mock", "practice", "model paper", "test series", "full length", "mini test", "quiz"],
+                    previous: ["previous", "pyq", "past paper", "old paper", "last year", "solved paper", "memory based"],
+                    class10: ["class 10", "10th", "matric", "high school", "cbse 10", "bseb 10", "ncert 10"],
+                    class12: ["class 12", "12th", "inter", "intermediate", "cbse 12", "bseb 12", "ncert 12"],
+                    entrance: ["entrance", "cuet", "clat", "cat", "mat", "gate", "jam", "polytechnic", "iti", "navodaya", "sainik"],
+                    competitive: ["competitive", "gk", "gs", "general knowledge", "general studies", "current affairs", "reasoning", "aptitude", "math", "english", "hindi", "polity", "history", "geography", "economics", "science"]
+                };
 
+                function cardMatchesChip(fullText, chipKey) {
+                    if (!chipKey || chipKey === "all") return true;
+                    const normalized = fullText.toLowerCase();
+                    const keywords = CHIP_FILTER_KEYWORDS[chipKey] || [chipKey];
+                    return keywords.some((kw) => {
+                        const term = kw.toLowerCase().trim();
+                        if (!term) return false;
+                        if (term.length <= 3 && /^[a-z0-9]+$/i.test(term)) {
+                            const escaped = term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+                            return new RegExp(`\\b${escaped}\\b`, "i").test(normalized);
+                        }
+                        return normalized.includes(term);
+                    });
+                }
+
+                function setActiveExamChip(filterKey) {
+                    currentChipFilter = filterKey || "all";
+                    document.querySelectorAll("#chipsRow .chip").forEach((el) => {
+                        const isMatch = (el.getAttribute("data-filter") || "all") === currentChipFilter;
+                        el.classList.toggle("active", isMatch);
+                        if (isMatch && typeof el.scrollIntoView === "function") {
+                            el.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+                        }
+                    });
+                    filterVideos();
+                }
+
+                function getMatchScore(text, query) {
+                    text = text.toLowerCase();
+                    let score = 0;
+                    if (text.includes(query)) score += 100;
+                    const tokens = query.split(/\s+/).filter(Boolean);
+                    const words = text.split(/\s+/);
+                    tokens.forEach((tok) => {
+                        if (words.some((w) => w.startsWith(tok))) score += 50;
+                        else if (words.some((w) => w.includes(tok))) score += 20;
+                    });
+                    return score;
+                }
+
+                function getLetterFallbackScore(title, subject, teacher, desc, query) {
+                    const cleanQ = query.replace(/\s+/g, "").toLowerCase();
+                    if (!cleanQ) return 0;
+                    const titleStr = String(title || "").toLowerCase();
+                    const metaStr = `${subject || ""} ${teacher || ""} ${desc || ""}`.toLowerCase();
+                    const combined = `${titleStr} ${metaStr}`;
+
+                    let score = 0;
+                    // Bigram (2-letter chunk) matching first
+                    for (let i = 0; i < cleanQ.length - 1; i++) {
+                        const pair = cleanQ.slice(i, i + 2);
+                        if (titleStr.includes(pair)) score += 35;
+                        else if (metaStr.includes(pair)) score += 15;
+                    }
+                    // Individual distinct letter matching (prioritize title)
+                    const uniqueChars = Array.from(new Set(cleanQ.split("")));
+                    uniqueChars.forEach((ch) => {
+                        if (titleStr.includes(ch)) score += 15;
+                        else if (combined.includes(ch)) score += 5;
+                    });
+                    return score;
+                }
+
+                function filterVideos() {
                     const grid = document.querySelector(".video-grid");
                     const infoDiv = document.getElementById("searchResultInfo");
+                    if (!grid) return;
 
-                    // 🔥 ORIGINAL ALL CARDS
-                    const cards = Array.from(
-                        grid.querySelectorAll(".video-card")
-                    );
+                    const cards = Array.from(grid.querySelectorAll(".video-card"));
+                    const q = currentSearchQuery.trim().toLowerCase().replace(/[.,!?;:"']/g, "");
 
-                    const q =
-                        currentSearchQuery
-                            .trim()
-                            .toLowerCase()
-                            .replace(/[.,!?;:"']/g, "");
-
-                    function getMatchScore(text, query) {
-
-                        text = text.toLowerCase();
-
-                        let score = 0;
-
-                        if (text.includes(query)) {
-                            score += 100;
-                        }
-
-                        const words = text.split(" ");
-
-                        words.forEach(word => {
-
-                            if (word.startsWith(query)) {
-                                score += 50;
-                            }
-
-                            if (word.includes(query)) {
-                                score += 20;
-                            }
-
-                        });
-
-                        return score;
-                    }
-
-                    // 🔥 SEARCH EMPTY = SHOW ALL
                     if (q === "") {
+                        let visibleCount = 0;
+                        cards.forEach((card) => {
+                            card.style.order = "";
+                            const title = (card.getAttribute("data-test-name") || "").toLowerCase();
+                            const teacher = (card.getAttribute("data-teacher") || "").toLowerCase();
+                            const subject = (card.getAttribute("data-subject") || "").toLowerCase();
+                            const desc = (card.getAttribute("data-description") || "").toLowerCase();
+                            const fullText = `${title} ${teacher} ${subject} ${desc}`;
 
-                        cards.forEach(card => {
-
-                            card.style.display = "flex";
-
+                            if (cardMatchesChip(fullText, currentChipFilter)) {
+                                card.style.display = "flex";
+                                visibleCount++;
+                            } else {
+                                card.style.display = "none";
+                            }
                         });
 
                         if (infoDiv) {
-                            infoDiv.style.display = "none";
+                            if (visibleCount === 0 && cards.length > 0 && currentChipFilter !== "all") {
+                                const activeChip = document.querySelector("#chipsRow .chip.active");
+                                const chipLabel = (activeChip ? activeChip.textContent.trim() : "selected filter")
+                                    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                                infoDiv.innerHTML = `
+                                    <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:36px 16px;text-align:center;">
+                                        <div style="font-size:16px;font-weight:700;opacity:0.9;">No tests found for "${chipLabel}"</div>
+                                        <button type="button" onclick="setActiveExamChip('all')" style="padding:8px 18px;border-radius:999px;border:none;background:#2563eb;color:#fff;font-size:13px;font-weight:600;cursor:pointer;">Show All Exams</button>
+                                    </div>
+                                `;
+                                infoDiv.style.display = "block";
+                            } else {
+                                infoDiv.style.display = "none";
+                                infoDiv.innerHTML = "";
+                            }
                         }
-
                         return;
                     }
 
-                    // 🔥 FILTER
-                    cards.forEach(card => {
-
-                        const title =
-                            (card.getAttribute("data-test-name") || "")
-                                .toLowerCase();
-
-                        const teacher =
-                            (card.getAttribute("data-teacher") || "")
-                                .toLowerCase();
-
-                        const subject =
-                            (card.getAttribute("data-subject") || "")
-                                .toLowerCase();
-
-                        const fullText =
-                            `${title} ${teacher} ${subject}`;
-
-                        const score =
-                            getMatchScore(fullText, q);
-
-                        // 🔥 MATCH
-                        if (score > 0) {
-
-                            card.style.display = "flex";
-
-                        }
-
-                        // ❌ NO MATCH
-                        else {
-
-                            card.style.display = "none";
-
-                        }
-
+                    // Tier 1: Direct / substring / word match (within active chip if set, else all cards)
+                    const cardMeta = cards.map((card) => {
+                        const title = (card.getAttribute("data-test-name") || "").toLowerCase();
+                        const teacher = (card.getAttribute("data-teacher") || "").toLowerCase();
+                        const subject = (card.getAttribute("data-subject") || "").toLowerCase();
+                        const desc = (card.getAttribute("data-description") || "").toLowerCase();
+                        const fullText = `${title} ${teacher} ${subject} ${desc}`;
+                        const matchesChip = cardMatchesChip(fullText, currentChipFilter);
+                        return {
+                            card,
+                            matchesChip,
+                            exactScore: getMatchScore(fullText, q),
+                            letterScore: getLetterFallbackScore(title, subject, teacher, desc, q)
+                        };
                     });
+
+                    let scoped = cardMeta.filter((m) => m.matchesChip);
+                    if (scoped.length === 0) scoped = cardMeta;
+
+                    const exactMatches = scoped.filter((m) => m.exactScore > 0);
+                    const letterMatches = exactMatches.length === 0
+                        ? cardMeta.filter((m) => m.letterScore > 0)
+                        : [];
 
                     if (infoDiv) {
                         infoDiv.style.display = "none";
+                        infoDiv.innerHTML = "";
                     }
 
+                    if (exactMatches.length > 0) {
+                        const matchedSet = new Map(exactMatches.map((m) => [m.card, m.exactScore]));
+                        cards.forEach((card) => {
+                            const score = matchedSet.get(card);
+                            if (score) {
+                                card.style.display = "flex";
+                                card.style.order = String(-score);
+                            } else {
+                                card.style.display = "none";
+                                card.style.order = "";
+                            }
+                        });
+                        return;
+                    }
+
+                    // Tier 2: Letter match fallback when no full word/substring matches
+                    if (letterMatches.length > 0) {
+                        const letterSet = new Map(letterMatches.map((m) => [m.card, m.letterScore]));
+                        cards.forEach((card) => {
+                            const score = letterSet.get(card);
+                            if (score) {
+                                card.style.display = "flex";
+                                card.style.order = String(-score);
+                            } else {
+                                card.style.display = "none";
+                                card.style.order = "";
+                            }
+                        });
+                        return;
+                    }
+
+                    // Tier 3: Nothing matches at all -> keep full index page cards visible
+                    cards.forEach((card) => {
+                        card.style.display = "flex";
+                        card.style.order = "";
+                    });
                 }
-                // Attach chip click events (delegation because chips may be moved)
-                // 🔥 ONLY ONE EVENT SYSTEM
+
+                // Chip click delegation (works after DOM move into #dynamicContent)
+                document.addEventListener("click", function (e) {
+                    const chip = e.target.closest("#chipsRow .chip");
+                    if (!chip) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    const filterKey = chip.getAttribute("data-filter") || "all";
+                    setActiveExamChip(filterKey);
+                });
 
                 function closeAllCardMenus() {
                     document.querySelectorAll(".menu-wrapper.active").forEach(m => m.classList.remove("active"));
@@ -607,11 +753,10 @@
                 if (overlaySearchInput) {
 
                     overlaySearchInput.addEventListener("input", function () {
-
-                        currentSearchQuery = this.value.trim();
-
-                        filterVideos();
-
+                        if (this.value.trim() === "") {
+                            currentSearchQuery = "";
+                            filterVideos();
+                        }
                     });
 
                     overlaySearchInput.addEventListener("keypress", function (e) {
@@ -654,27 +799,19 @@
 
                 }, 150);
 
-                // 🔥 LIVE RESET
+                // Reset cleanly when search box is cleared; submit search via Search button or Enter
                 if (desktopSearchInput) {
 
                     desktopSearchInput.addEventListener("input", function () {
-
-                        // agar search empty
                         if (this.value.trim() === "") {
-
                             currentSearchQuery = "";
-
-                            // URL clean
                             window.history.replaceState(
                                 {},
                                 "",
                                 window.location.pathname
                             );
-
-                            // sab cards wapas
                             filterVideos();
                         }
-
                     });
 
                 }

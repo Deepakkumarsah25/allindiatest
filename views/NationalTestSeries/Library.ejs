@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Library | All India Test · RIDTECH</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="/css/Allindiatestserice/testserice.css">
+    <link rel="icon" type="image/jpeg" href="/assets/Allindiatest/nationaltesticon1.jpeg">
+    <style>
+        .lib-wrap {
+            width: 100%;
+            max-width: 1220px;
+            margin: 0 auto;
+            padding: 6px 0 40px;
+        }
+
+        .lib-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .lib-title-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .lib-title-ico {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: #eff6ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+        body.dark-mode .lib-title-ico {
+            background: rgba(37, 99, 235, 0.2);
+            color: #93c5fd;
+        }
+        .lib-title-group h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        body.dark-mode .lib-title-group h1 { color: #f8fafc; }
+
+        .lib-count-pill {
+            font-size: 12.5px;
+            font-weight: 700;
+            padding: 4px 11px;
+            border-radius: 999px;
+            background: #f1f5f9;
+            color: #475569;
+        }
+        body.dark-mode .lib-count-pill {
+            background: #1e293b;
+            color: #cbd5e1;
+        }
+
+        .lib-search {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 12px;
+            padding: 0 12px;
+            height: 40px;
+            min-width: 240px;
+        }
+        .lib-search i { color: #64748b; font-size: 13px; }
+        .lib-search input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-family: inherit;
+            font-size: 14px;
+            color: #0f172a;
+        }
+        body.dark-mode .lib-search {
+            background: #18181f;
+            border-color: #334155;
+        }
+        body.dark-mode .lib-search input { color: #f8fafc; }
+
+        .lib-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+        .lib-card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            overflow: hidden;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.14s ease, box-shadow 0.16s ease;
+        }
+        .lib-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+        }
+        body.dark-mode .lib-card {
+            background: #18181f;
+            border-color: #2e2e3a;
+        }
+
+        .lib-thumb {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            overflow: hidden;
+            background: #e2e8f0;
+            position: relative;
+        }
+        .lib-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .lib-thumb-ph {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .lib-body {
+            padding: 12px 14px 14px;
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+        }
+        .lib-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #4c6ef5;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        .lib-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+        .lib-info { flex: 1; min-width: 0; }
+        .lib-info-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 8px;
+        }
+        .lib-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        body.dark-mode .lib-name { color: #f8fafc; }
+
+        .lib-meta {
+            margin-top: 4px;
+            font-size: 12.5px;
+            color: #64748b;
+        }
+        body.dark-mode .lib-meta { color: #94a3b8; }
+
+        .lib-unsave-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: none;
+            background: #e2e8f0;
+            color: #0f172a;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .lib-unsave-btn:hover { background: #fee2e2; color: #dc2626; }
+        body.dark-mode .lib-unsave-btn {
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
+        }
+
+        .lib-empty {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 46px 20px;
+            text-align: center;
+            max-width: 480px;
+            margin: 24px auto;
+        }
+        body.dark-mode .lib-empty {
+            background: #18181f;
+            border-color: #2e2e3a;
+        }
+        .lib-empty-ico {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 14px;
+            border-radius: 16px;
+            background: #eff6ff;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+        .lib-empty h2 { font-size: 19px; font-weight: 800; margin-bottom: 6px; color: #0f172a; }
+        body.dark-mode .lib-empty h2 { color: #f8fafc; }
+        .lib-empty p { font-size: 13.5px; color: #64748b; margin-bottom: 18px; line-height: 1.5; }
+        body.dark-mode .lib-empty p { color: #94a3b8; }
+        .lib-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            background: #2563eb;
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 1024px) {
+            .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 768px) {
+            .lib-grid { grid-template-columns: 1fr; gap: 14px; }
+            .lib-title-group h1 { font-size: 19px; }
+            .lib-search { width: 100%; min-width: 0; }
+            .lib-search input { font-size: 16px; }
+        }
+    </style>
+</head>
+
+<body>
+    <%
+        const gradients = [
+            "linear-gradient(135deg,#667eea,#764ba2)",
+            "linear-gradient(135deg,#f093fb,#f5576c)",
+            "linear-gradient(135deg,#4facfe,#00f2fe)",
+            "linear-gradient(135deg,#43e97b,#38f9d7)",
+            "linear-gradient(135deg,#fa709a,#fee140)",
+            "linear-gradient(135deg,#30cfd0,#330867)",
+            "linear-gradient(135deg,#5ee7df,#b490ca)",
+            "linear-gradient(135deg,#ff9966,#ff5e62)"
+        ];
+        function timeAgo(date) {
+            const seconds = Math.floor((new Date() - new Date(date)) / 1000);
+            const intervals = { year: 31536000, month: 2592000, day: 86400, hour: 3600, minute: 60 };
+            for (const key in intervals) {
+                const val = Math.floor(seconds / intervals[key]);
+                if (val >= 1) return val + " " + key + (val > 1 ? "s" : "") + " ago";
+            }
+            return "just now";
+        }
+    %>
+    <%- include("../common/allindiatestheader.ejs") %>
+
+    <div id="tempLibraryContent" style="display:none;">
+        <div class="lib-wrap">
+            <div class="lib-topbar">
+                <div class="lib-title-group">
+                    <span class="lib-title-ico"><i class="fas fa-bookmark"></i></span>
+                    <h1>Library</h1>
+                    <span class="lib-count-pill" id="libCountPill"><%= (savedTests || []).length %> saved</span>
+                </div>
+
+                <% if (savedTests && savedTests.length > 0) { %>
+                    <div class="lib-search">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="libSearchInput" placeholder="Search saved tests..." autocomplete="off" />
+                    </div>
+                <% } %>
+            </div>
+
+            <% if (!isLoggedIn) { %>
+                <div class="lib-empty">
+                    <div class="lib-empty-ico"><i class="fas fa-bookmark"></i></div>
+                    <h2>Sign in to view your Library</h2>
+                    <p>Save any test card using the bookmark icon and access all your saved tests right here.</p>
+                    <a href="/login?redirect=/National-Test-Series/library" class="lib-cta">
+                        <i class="fas fa-sign-in-alt"></i> Log in
+                    </a>
+                </div>
+            <% } else if (!savedTests || savedTests.length === 0) { %>
+                <div class="lib-empty" id="libEmptyState">
+                    <div class="lib-empty-ico"><i class="far fa-bookmark"></i></div>
+                    <h2>No saved tests yet</h2>
+                    <p>Tap the bookmark icon on any test card to save it to your Library.</p>
+                    <a href="/National-Test-Series" class="lib-cta">
+                        <i class="fas fa-compass"></i> Browse Tests
+                    </a>
+                </div>
+            <% } else { %>
+                <div class="lib-grid" id="libGrid">
+                    <% savedTests.forEach(function(item) {
+                        const t = item.test;
+                        if (!t) return;
+                        const testName = t.name || "Untitled Test";
+                        let hash = 0;
+                        for (let i = 0; i < testName.length; i++) { hash += testName.charCodeAt(i); }
+                        const bgColor = gradients[hash % gradients.length];
+                        const creatorName = t.createdBy?.name || "RIDTECH";
+                    %>
+                        <div class="lib-card"
+                            data-test-id="<%= t._id %>"
+                            data-search="<%= (testName + ' ' + creatorName + ' ' + (t.subject || '')).toLowerCase() %>"
+                            onclick="window.location.href='/National-Test-Series/test/<%= t._id %>'">
+                            <div class="lib-thumb">
+                                <% if (t.thumbnail && t.thumbnail.trim() !== "") { %>
+                                    <img src="<%= t.thumbnail %>" alt="<%= testName %>" />
+                                <% } else { %>
+                                    <div class="lib-thumb-ph" style="background:<%= bgColor %>"><%= testName %></div>
+                                <% } %>
+                            </div>
+                            <div class="lib-body">
+                                <div class="lib-avatar">
+                                    <% if (t.createdBy?.profileImage && t.createdBy.profileImage.trim() !== "") { %>
+                                        <img src="<%= t.createdBy.profileImage %>" alt="<%= creatorName %>" />
+                                    <% } else { %>
+                                        <%= creatorName.charAt(0).toUpperCase() %>
+                                    <% } %>
+                                </div>
+                                <div class="lib-info">
+                                    <div class="lib-info-top">
+                                        <div class="lib-name"><%= testName %></div>
+                                        <button type="button"
+                                            class="lib-unsave-btn"
+                                            title="Remove from Library"
+                                            aria-label="Remove from Library"
+                                            onclick="event.stopPropagation(); removeSavedTest(this, '<%= t._id %>')">
+                                            <i class="fas fa-bookmark"></i>
+                                        </button>
+                                    </div>
+                                    <div class="lib-meta">
+                                        <%= creatorName %> • <%= t.views || 0 %> views • Saved <%= timeAgo(item.savedAt || t.createdAt) %>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } %>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const dynamicContent = document.getElementById("dynamicContent");
+            const tempContent = document.getElementById("tempLibraryContent");
+            if (dynamicContent && tempContent) {
+                const wrap = tempContent.querySelector(".lib-wrap");
+                if (wrap) {
+                    dynamicContent.innerHTML = "";
+                    dynamicContent.appendChild(wrap);
+                }
+                tempContent.remove();
+            }
+
+            const searchInput = document.getElementById("libSearchInput");
+            searchInput?.addEventListener("input", function () {
+                const q = this.value.trim().toLowerCase();
+                document.querySelectorAll("#libGrid .lib-card").forEach((card) => {
+                    const hay = card.getAttribute("data-search") || "";
+                    card.style.display = (!q || hay.includes(q)) ? "flex" : "none";
+                });
+            });
+        });
+
+        async function removeSavedTest(btn, testId) {
+            if (!testId) return;
+            btn.disabled = true;
+            try {
+                const res = await fetch(`/National-Test-Series/save/${testId}`, {
+                    method: "POST",
+                    credentials: "same-origin"
+                });
+                const data = await res.json();
+                if (res.ok && data.success && !data.saved) {
+                    const card = btn.closest(".lib-card");
+                    if (card) card.remove();
+                    const remaining = document.querySelectorAll("#libGrid .lib-card").length;
+                    const pill = document.getElementById("libCountPill");
+                    if (pill) pill.textContent = remaining + " saved";
+                    if (remaining === 0) {
+                        window.location.reload();
+                    }
+                }
+            } catch (err) {
+                console.log("REMOVE SAVED ERROR:", err);
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>

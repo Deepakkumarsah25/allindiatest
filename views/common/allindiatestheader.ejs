@@ -548,7 +548,7 @@
             item.classList.add('active');
 
             if (nav === "home") window.location.href = "/National-Test-Series";
-            else if (nav === "library") window.location.href = "/ebook/?search=&filter=all&sort=newest";
+            else if (nav === "library") window.location.href = "/National-Test-Series/library";
             else if (nav === "subscriptions") window.location.href = "/subscriptions";
             else if (nav === "shorts") window.location.href = "/shorts-mcq";
             else if (nav === "you") {
@@ -571,7 +571,7 @@
                 window.location.href = "/National-Test-Series";
             }
             else if (nav === "library") {
-                window.location.href = "/ebook/?search=&filter=all&sort=newest";
+                window.location.href = "/National-Test-Series/library";
             }
             else if (nav === "history") {
                 window.location.href = "/National-Test-Series/history";
@@ -595,7 +595,7 @@
                 window.location.href = "/National-Test-Series";
             }
             else if (nav === "library") {
-                window.location.href = "/ebook/?search=&filter=all&sort=newest";
+                window.location.href = "/National-Test-Series/library";
             }
             else if (nav === "history") {
                 window.location.href = "/National-Test-Series/history";
@@ -609,6 +609,10 @@
 
     document.getElementById("helpBtn")?.addEventListener("click", () => {
         window.location.href = "/help";
+    });
+
+    document.getElementById("feedbackBtn")?.addEventListener("click", () => {
+        window.location.href = "/feedback";
     });
 
     // sara opection par pink karega 
@@ -631,7 +635,7 @@
         else if (path.includes("/history")) {
             document.querySelectorAll('[data-nav="history"]').forEach(el => el.classList.add('active'));
         }
-        else if (path.includes("/ebook")) {
+        else if (path.includes("/library") || path.includes("/ebook")) {
             document.querySelectorAll('[data-nav="library"]').forEach(el => el.classList.add('active'));
         }
         else if (path.includes("/subscriptions")) {
